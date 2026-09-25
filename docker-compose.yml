@@ -1,0 +1,57 @@
+services:
+  # ----------------------------------------------------------------------------
+  # Next.js 16 Web Application (CardioAI Clinical & Administration Platform)
+  # ----------------------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cardioai-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # Supabase PostgreSQL Connection Strings
+      - DATABASE_URL=${DATABASE_URL}
+      - DIRECT_URL=${DIRECT_URL}
+      # Supabase Client Keys
+      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      # Authentication & Security
+      - JWT_SECRET=${JWT_SECRET}
+      # ML Service internal networking (calls backend container on port 8000)
+      - ML_API_URL=http://backend:8000
+      - ML_API_KEY=${ML_API_KEY}
+      - NODE_ENV=production
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - cardioai-network
+
+  # ----------------------------------------------------------------------------
+  # Python ML Inference Microservice (FastAPI + Scikit-Learn + XGBoost)
+  # ----------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cardioai-ml-service
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - ML_API_KEY=${ML_API_KEY}
+    networks:
+      - cardioai-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  cardioai-network:
+    driver: bridge
