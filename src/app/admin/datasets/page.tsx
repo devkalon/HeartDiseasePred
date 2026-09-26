@@ -25,11 +25,11 @@ const DATASETS = [
     name: 'Combined 5-Center Clinical Cohort',
     category: 'Structured Biomarkers',
     source: 'UCI, Statlog, Hungarian, Swiss, Long Beach VA',
-    records: '1,190 patients',
+    records: '1,190 Multi-Center Research Records (Benchmark Cohort)',
     features: '11 Standardized Clinical Biomarkers',
     size: '142 KB',
     status: 'active',
-    type: 'Benchmark Registry',
+    type: 'Research Benchmark Registry',
     format: 'CSV',
     clinicalTarget: 'Coronary Angiographic CAD (>50% Stenosis)'
   },

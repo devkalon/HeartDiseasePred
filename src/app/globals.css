@@ -1,7 +1,23 @@
 @import "tailwindcss";
 
-/* tw-animate-css inlined */
-@property --tw-animation-delay{syntax:"*";inherits:false;initial-value:0s}@property --tw-animation-direction{syntax:"*";inherits:false;initial-value:normal}@property --tw-animation-duration{syntax:"*";inherits:false}@property --tw-animation-fill-mode{syntax:"*";inherits:false;initial-value:none}@property --tw-animation-iteration-count{syntax:"*";inherits:false;initial-value:1}@property --tw-enter-blur{syntax:"*";inherits:false;initial-value:0}@property --tw-enter-opacity{syntax:"*";inherits:false;initial-value:1}@property --tw-enter-rotate{syntax:"*";inherits:false;initial-value:0}@property --tw-enter-scale{syntax:"*";inherits:false;initial-value:1}@property --tw-enter-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-enter-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-exit-blur{syntax:"*";inherits:false;initial-value:0}@property --tw-exit-opacity{syntax:"*";inherits:false;initial-value:1}@property --tw-exit-rotate{syntax:"*";inherits:false;initial-value:0}@property --tw-exit-scale{syntax:"*";inherits:false;initial-value:1}@property --tw-exit-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-exit-translate-y{syntax:"*";inherits:false;initial-value:0}@theme inline{--animation-delay-0: 0s; --animation-delay-75: 75ms; --animation-delay-100: .1s; --animation-delay-150: .15s; --animation-delay-200: .2s; --animation-delay-300: .3s; --animation-delay-500: .5s; --animation-delay-700: .7s; --animation-delay-1000: 1s; --animation-repeat-0: 0; --animation-repeat-1: 1; --animation-repeat-infinite: infinite; --animation-direction-normal: normal; --animation-direction-reverse: reverse; --animation-direction-alternate: alternate; --animation-direction-alternate-reverse: alternate-reverse; --animation-fill-mode-none: none; --animation-fill-mode-forwards: forwards; --animation-fill-mode-backwards: backwards; --animation-fill-mode-both: both; --animate-in: enter var(--tw-animation-duration,var(--tw-duration,.15s))var(--tw-ease,ease)var(--tw-animation-delay,0s)var(--tw-animation-iteration-count,1)var(--tw-animation-direction,normal)var(--tw-animation-fill-mode,none); --animate-out: exit var(--tw-animation-duration,var(--tw-duration,.15s))var(--tw-ease,ease)var(--tw-animation-delay,0s)var(--tw-animation-iteration-count,1)var(--tw-animation-direction,normal)var(--tw-animation-fill-mode,none); @keyframes enter { from { opacity: var(--tw-enter-opacity,1); transform: translate3d(var(--tw-enter-translate-x,0),var(--tw-enter-translate-y,0),0)scale3d(var(--tw-enter-scale,1),var(--tw-enter-scale,1),var(--tw-enter-scale,1))rotate(var(--tw-enter-rotate,0)); filter: blur(var(--tw-enter-blur,0)); }}@keyframes exit { to { opacity: var(--tw-exit-opacity,1); transform: translate3d(var(--tw-exit-translate-x,0),var(--tw-exit-translate-y,0),0)scale3d(var(--tw-exit-scale,1),var(--tw-exit-scale,1),var(--tw-exit-scale,1))rotate(var(--tw-exit-rotate,0)); filter: blur(var(--tw-exit-blur,0)); }}--animate-accordion-down: accordion-down var(--tw-animation-duration,var(--tw-duration,.2s))var(--tw-ease,ease-out)var(--tw-animation-delay,0s)var(--tw-animation-iteration-count,1)var(--tw-animation-direction,normal)var(--tw-animation-fill-mode,none); --animate-accordion-up: accordion-up var(--tw-animation-duration,var(--tw-duration,.2s))var(--tw-ease,ease-out)var(--tw-animation-delay,0s)var(--tw-animation-iteration-count,1)var(--tw-animation-direction,normal)var(--tw-animation-fill-mode,none); --animate-collapsible-down: collapsible-down var(--tw-animation-duration,var(--tw-duration,.2s))var(--tw-ease,ease-out)var(--tw-animation-delay,0s)var(--tw-animation-iteration-count,1)var(--tw-animation-direction,normal)var(--tw-animation-fill-mode,none); --animate-collapsible-up: collapsible-up var(--tw-animation-duration,var(--tw-duration,.2s))var(--tw-ease,ease-out)var(--tw-animation-delay,0s)var(--tw-animation-iteration-count,1)var(--tw-animation-direction,normal)var(--tw-animation-fill-mode,none); @keyframes accordion-down { from { height: 0; }to { height: var(--radix-accordion-content-height,var(--bits-accordion-content-height,var(--reka-accordion-content-height,var(--kb-accordion-content-height,var(--ngp-accordion-content-height,auto))))); }}@keyframes accordion-up { from { height: var(--radix-accordion-content-height,var(--bits-accordion-content-height,var(--reka-accordion-content-height,var(--kb-accordion-content-height,var(--ngp-accordion-content-height,auto))))); }to { height: 0; }}@keyframes collapsible-down { from { height: 0; }to { height: var(--radix-collapsible-content-height,var(--bits-collapsible-content-height,var(--reka-collapsible-content-height,var(--kb-collapsible-content-height,auto)))); }}@keyframes collapsible-up { from { height: var(--radix-collapsible-content-height,var(--bits-collapsible-content-height,var(--reka-collapsible-content-height,var(--kb-collapsible-content-height,auto)))); }to { height: 0; }}--animate-caret-blink: caret-blink 1.25s ease-out infinite; @keyframes caret-blink { 0%,70%,100% { opacity: 1; }20%,50% { opacity: 0; }}}@utility animation-duration-*{--tw-animation-duration: calc(--value(number)*1ms); --tw-animation-duration: --value(--animation-duration-*,[duration],"initial",[*]); animation-duration: calc(--value(number)*1ms); animation-duration: --value(--animation-duration-*,[duration],"initial",[*]);}@utility delay-*{animation-delay: calc(--value(number)*1ms); animation-delay: --value(--animation-delay-*,[duration],"initial",[*]); --tw-animation-delay: calc(--value(number)*1ms); --tw-animation-delay: --value(--animation-delay-*,[duration],"initial",[*]);}@utility repeat-*{animation-iteration-count: --value(--animation-repeat-*,number,"initial",[*]); --tw-animation-iteration-count: --value(--animation-repeat-*,number,"initial",[*]);}@utility direction-*{animation-direction: --value(--animation-direction-*,"initial",[*]); --tw-animation-direction: --value(--animation-direction-*,"initial",[*]);}@utility fill-mode-*{animation-fill-mode: --value(--animation-fill-mode-*,"initial",[*]); --tw-animation-fill-mode: --value(--animation-fill-mode-*,"initial",[*]);}@utility running{animation-play-state: running;}@utility paused{animation-play-state: paused;}@utility fade-in{--tw-enter-opacity: 0;}@utility fade-in-*{--tw-enter-opacity: calc(--value(number)/100);}@utility fade-out{--tw-exit-opacity: 0;}@utility fade-out-*{--tw-exit-opacity: calc(--value(number)/100);}@utility zoom-in{--tw-enter-scale: 0;}@utility zoom-in-*{--tw-enter-scale: calc(--value(number)*1%);}@utility zoom-out{--tw-exit-scale: 0;}@utility zoom-out-*{--tw-exit-scale: calc(--value(number)*1%);}@utility slide-in-from-top{--tw-enter-translate-y: -100%;}@utility slide-in-from-top-*{--tw-enter-translate-y: calc(--value(integer)*var(--spacing)*-1);}@utility slide-in-from-bottom{--tw-enter-translate-y: 100%;}@utility slide-in-from-bottom-*{--tw-enter-translate-y: calc(--value(integer)*var(--spacing));}@utility slide-in-from-left{--tw-enter-translate-x: -100%;}@utility slide-in-from-left-*{--tw-enter-translate-x: calc(--value(integer)*var(--spacing)*-1);}@utility slide-in-from-right{--tw-enter-translate-x: 100%;}@utility slide-in-from-right-*{--tw-enter-translate-x: calc(--value(integer)*var(--spacing));}@utility slide-out-to-top{--tw-exit-translate-y: -100%;}@utility slide-out-to-top-*{--tw-exit-translate-y: calc(--value(integer)*var(--spacing)*-1);}@utility slide-out-to-bottom{--tw-exit-translate-y: 100%;}@utility slide-out-to-bottom-*{--tw-exit-translate-y: calc(--value(integer)*var(--spacing));}@utility slide-out-to-left{--tw-exit-translate-x: -100%;}@utility slide-out-to-left-*{--tw-exit-translate-x: calc(--value(integer)*var(--spacing)*-1);}@utility slide-out-to-right{--tw-exit-translate-x: 100%;}@utility slide-out-to-right-*{--tw-exit-translate-x: calc(--value(integer)*var(--spacing));}
+/* Base animation tokens */
+@property --tw-animation-delay{syntax:"*";inherits:false;initial-value:0s}
+@property --tw-animation-direction{syntax:"*";inherits:false;initial-value:normal}
+@property --tw-animation-duration{syntax:"*";inherits:false}
+@property --tw-animation-fill-mode{syntax:"*";inherits:false;initial-value:none}
+@property --tw-animation-iteration-count{syntax:"*";inherits:false;initial-value:1}
+@property --tw-enter-blur{syntax:"*";inherits:false;initial-value:0}
+@property --tw-enter-opacity{syntax:"*";inherits:false;initial-value:1}
+@property --tw-enter-rotate{syntax:"*";inherits:false;initial-value:0}
+@property --tw-enter-scale{syntax:"*";inherits:false;initial-value:1}
+@property --tw-enter-translate-x{syntax:"*";inherits:false;initial-value:0}
+@property --tw-enter-translate-y{syntax:"*";inherits:false;initial-value:0}
+@property --tw-exit-blur{syntax:"*";inherits:false;initial-value:0}
+@property --tw-exit-opacity{syntax:"*";inherits:false;initial-value:1}
+@property --tw-exit-rotate{syntax:"*";inherits:false;initial-value:0}
+@property --tw-exit-scale{syntax:"*";inherits:false;initial-value:1}
+@property --tw-exit-translate-x{syntax:"*";inherits:false;initial-value:0}
+@property --tw-exit-translate-y{syntax:"*";inherits:false;initial-value:0}
 
 @custom-variant dark (&:is(.dark *));
 
@@ -40,181 +56,234 @@
   --color-popover: hsl(var(--popover));
   --color-card-foreground: hsl(var(--card-foreground));
   --color-card: hsl(var(--card));
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.375rem;
 }
 
 :root {
-  /* High-Contrast Clinical Light Theme */
-  --background: 216 33% 97%;      /* #F4F6F9 - Sterile clean clinic */
-  --foreground: 222 47% 11%;      /* #0F172A - Dense precision slate */
+  /* Apple-Inspired Healthcare Light Theme — Minimalist, Clean, Humane */
+  --background: 240 5% 97%;           /* #F5F5F7 — Apple Off-White */
+  --foreground: 240 6% 12%;           /* #1D1D1F — Deep Graphite */
   
-  --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
+  --card: 0 0% 100%;                  /* #FFFFFF — Pure Clean White */
+  --card-foreground: 240 6% 12%;
   
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
+  --popover-foreground: 240 6% 12%;
   
-  --primary: 354 84% 54%;         /* #EF3B4F - Arterial Crimson */
+  --primary: 211 100% 45%;            /* #0071E3 — Apple Healthcare Blue */
   --primary-foreground: 0 0% 100%;
   
-  --secondary: 201 96% 32%;       /* #0284C7 - Signal Cyan */
-  --secondary-foreground: 0 0% 100%;
+  --secondary: 240 4% 94%;            /* #EFEFF1 */
+  --secondary-foreground: 240 6% 12%;
   
-  --muted: 214 32% 91%;
-  --muted-foreground: 215 16% 47%;
+  --muted: 240 5% 93%;                /* #ECECEF */
+  --muted-foreground: 240 4% 46%;     /* #6E6E73 — Apple Muted Slate */
   
-  --accent: 158 79% 42%;          /* #10B981 - Bio Emerald */
-  --accent-foreground: 0 0% 100%;
+  --accent: 211 100% 96%;             /* #F0F6FF — Subtle Blue Wash */
+  --accent-foreground: 211 100% 42%;
   
-  --destructive: 0 84% 60%;
+  --destructive: 0 100% 59%;          /* #FF3B30 — Apple Red */
   --destructive-foreground: 0 0% 100%;
   
-  --border: 214 25% 88%;
-  --input: 214 25% 88%;
-  --ring: 354 84% 54%;
+  --border: 240 5% 90%;               /* #E5E5EA — Apple Hairline */
+  --input: 240 5% 88%;
+  --ring: 211 100% 45%;
   
-  --chart-1: 354 84% 54%;
-  --chart-2: 201 96% 32%;
-  --chart-3: 158 79% 42%;
-  --chart-4: 38 92% 50%;
-  --chart-5: 271 91% 65%;
+  --chart-1: 211 100% 45%;            /* #0071E3 — Blue */
+  --chart-2: 174 72% 40%;             /* #14A085 — Healthcare Teal */
+  --chart-3: 142 69% 45%;             /* #34C759 — Apple Green */
+  --chart-4: 35 100% 50%;             /* #FF9500 — Amber */
+  --chart-5: 280 68% 58%;             /* #AF52DE — Purple */
   
-  --radius: 0.65rem;
+  --radius: 0.875rem;                 /* 14px — Squircle curve */
   
   --sidebar: 0 0% 100%;
-  --sidebar-foreground: 222 47% 11%;
-  --sidebar-primary: 354 84% 54%;
+  --sidebar-foreground: 240 6% 12%;
+  --sidebar-primary: 211 100% 45%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 214 32% 91%;
-  --sidebar-accent-foreground: 222 47% 11%;
-  --sidebar-border: 214 25% 88%;
-  --sidebar-ring: 354 84% 54%;
+  --sidebar-accent: 240 5% 95%;
+  --sidebar-accent-foreground: 240 6% 12%;
+  --sidebar-border: 240 5% 91%;
+  --sidebar-ring: 211 100% 45%;
 }
 
 .dark {
-  /* Obsidian Instrument Chassis (Surgical Observatory) */
-  --background: 222 47% 4%;       /* #05080E - Deep obsidian */
-  --foreground: 210 40% 98%;      /* #F8FAFC - Titanium surgical white */
+  /* Apple-Inspired Space Gray / Dark Slate Theme */
+  --background: 240 6% 8%;            /* #141416 — Space Black */
+  --foreground: 0 0% 98%;             /* #F5F5F7 */
   
-  --card: 222 47% 7%;             /* #0A0F1A - Instrument card chassis */
-  --card-foreground: 210 40% 98%;
+  --card: 240 5% 12%;                 /* #1E1E20 — Apple Dark Card */
+  --card-foreground: 0 0% 98%;
   
-  --popover: 222 47% 7%;
-  --popover-foreground: 210 40% 98%;
+  --popover: 240 5% 12%;
+  --popover-foreground: 0 0% 98%;
   
-  --primary: 354 86% 56%;         /* #F43F5E - Arterial pulse red */
-  --primary-foreground: 210 40% 98%;
+  --primary: 211 100% 52%;            /* #0A84FF — Vivid Dark Blue */
+  --primary-foreground: 0 0% 100%;
   
-  --secondary: 199 89% 48%;       /* #0EA5E9 - Vitreous Telemetry Cyan */
-  --secondary-foreground: 210 40% 98%;
+  --secondary: 240 4% 17%;            /* #2C2C2E */
+  --secondary-foreground: 0 0% 98%;
   
-  --muted: 222 47% 11%;           /* #0F172A - Console slate */
-  --muted-foreground: 215 20% 65%;
+  --muted: 240 4% 16%;
+  --muted-foreground: 240 4% 62%;     /* #98989D */
   
-  --accent: 158 64% 52%;          /* #10B981 - Bio rhythm normal emerald */
-  --accent-foreground: 210 40% 98%;
+  --accent: 211 100% 18%;
+  --accent-foreground: 211 100% 70%;
   
-  --destructive: 0 72% 51%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive: 0 85% 60%;           /* #FF453A */
+  --destructive-foreground: 0 0% 100%;
   
-  --border: 222 35% 15%;          /* Fine hairline caliper border */
-  --input: 222 35% 15%;
-  --ring: 354 86% 56%;
+  --border: 240 4% 20%;               /* #333336 */
+  --input: 240 4% 22%;
+  --ring: 211 100% 52%;
   
-  --chart-1: 354 86% 56%;
-  --chart-2: 199 89% 48%;
-  --chart-3: 158 64% 52%;
-  --chart-4: 38 92% 50%;
-  --chart-5: 271 91% 65%;
+  --chart-1: 211 100% 52%;
+  --chart-2: 174 72% 48%;
+  --chart-3: 142 69% 52%;
+  --chart-4: 35 100% 55%;
+  --chart-5: 280 68% 65%;
   
-  --sidebar: 222 47% 5%;
-  --sidebar-foreground: 210 40% 98%;
-  --sidebar-primary: 354 86% 56%;
-  --sidebar-primary-foreground: 210 40% 98%;
-  --sidebar-accent: 222 47% 11%;
-  --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-border: 222 35% 15%;
-  --sidebar-ring: 354 86% 56%;
+  --sidebar: 240 6% 9%;
+  --sidebar-foreground: 0 0% 98%;
+  --sidebar-primary: 211 100% 52%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 240 4% 16%;
+  --sidebar-accent-foreground: 0 0% 98%;
+  --sidebar-border: 240 4% 19%;
+  --sidebar-ring: 211 100% 52%;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/40;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary;
-    background-image: 
-      radial-gradient(ellipse at 50% 0%, rgba(239, 68, 68, 0.05) 0%, transparent 60%),
-      radial-gradient(ellipse at 100% 100%, rgba(14, 165, 233, 0.04) 0%, transparent 60%);
-    background-attachment: fixed;
+    @apply bg-background text-foreground font-sans antialiased selection:bg-primary/15 selection:text-primary;
+    letter-spacing: -0.011em;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -0.022em;
   }
 }
 
-/* Diagnostic & Clinical Utilities */
+/* Apple-Inspired Healthcare Design Utilities */
 @layer utilities {
-  /* Precision Console Surfaces */
-  .console-panel {
-    @apply bg-card/85 backdrop-blur-xl border border-border/80 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.5)];
+  /* Apple Squircle Card with Subdued Ambient Shadow */
+  .apple-card {
+    @apply bg-card text-card-foreground rounded-2xl border border-black/[0.06] dark:border-white/[0.08] shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-all;
   }
 
-  .console-deck {
-    @apply bg-muted/40 border border-border/60 rounded-xl;
+  .apple-card-hover {
+    @apply hover:shadow-[0_6px_24px_rgba(0,0,0,0.06)] hover:border-black/[0.1] dark:hover:border-white/[0.15] transition-all;
   }
 
-  .telemetry-tag {
-    @apply font-mono text-[11px] tracking-wider uppercase px-2 py-0.5 rounded border font-medium;
+  /* Frosted Glass Navbar & Headers */
+  .apple-glass {
+    @apply bg-background/80 backdrop-blur-xl border-b border-black/[0.05] dark:border-white/[0.08];
   }
 
-  /* Text Gradients */
-  .text-arterial {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-red-500 via-rose-400 to-amber-400;
-  }
-  
-  .text-cyan-glow {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-sky-400 to-blue-500;
+  /* Tabular numbers for clinical metrics */
+  .tabular-metrics {
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Pulse Glows */
-  .glow-crimson {
-    filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.45));
+  /* Legacy utility sanitization to clean Apple light aesthetic */
+  .glass-card {
+    @apply bg-card text-card-foreground rounded-2xl border border-black/[0.06] dark:border-white/[0.08] shadow-[0_2px_8px_rgba(0,0,0,0.03)];
   }
 
-  .glow-cyan {
-    filter: drop-shadow(0 0 16px rgba(14, 165, 233, 0.4));
+  .clinical-surface {
+    @apply bg-card text-card-foreground rounded-2xl border border-black/[0.06] dark:border-white/[0.08] shadow-xs;
+  }
+
+  .text-gradient {
+    @apply text-foreground;
+  }
+
+  /* Smooth Subdued Pulse */
+  @keyframes apple-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.85; transform: scale(1.02); }
+  }
+
+  .animate-apple-pulse {
+    animation: apple-pulse 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
 }
 
-/* Heartbeat ECG Keyframe Pulse */
-@keyframes cardiac-sweep {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+/* Apple-like refined scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
 }
 
-.animate-cardiac-sweep {
-  animation: cardiac-sweep 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@keyframes pulse-ring {
-  0% { transform: scale(0.95); opacity: 0.8; }
-  50% { transform: scale(1.05); opacity: 0.3; }
-  100% { transform: scale(0.95); opacity: 0.8; }
-}
-
-.animate-pulse-ring {
-  animation: pulse-ring 2s ease-in-out infinite;
-}
-
-/* Hide scrollbar */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* ============================================================
+   A4 CLINICAL REPORT PRINT STYLESHEET
+   ============================================================ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 15mm 12mm 15mm;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 10pt !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide entire interactive UI, navigations, buttons, headers, footers */
+  header, nav, footer, button, .no-print, [role="navigation"], [data-sidebar], .theme-toggle {
+    display: none !important;
+  }
+
+  /* Ensure the printable report is isolated and full-width */
+  #clinical-printable-report {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    border: none !important;
+    visibility: visible !important;
+  }
+
+  .print-page-break {
+    page-break-before: always !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
 }

@@ -243,9 +243,9 @@ def predict_ecg(request: ECGPredictionRequest):
 
 @app.get("/api/v1/models")
 def list_models():
-    """List available models and their metrics (T6 — served from metrics.json if present)."""
-    clinical_accuracy = METRICS.get("accuracy", "94.54%")
-    clinical_dataset  = METRICS.get("dataset", "Clinical (Combined 5-dataset)")
+    """List available models and their metrics (served from verified metrics.json if present)."""
+    clinical_accuracy = METRICS.get("accuracy", "Unavailable (evaluation pending)")
+    clinical_dataset  = METRICS.get("dataset", "Clinical Benchmark Cohort")
     return {
         "clinical": {
             "stacking_ensemble": "stacking" in MODELS,
@@ -254,11 +254,12 @@ def list_models():
             "lightgbm":          "lgbm" in MODELS,
             "accuracy":          clinical_accuracy,
             "dataset":           clinical_dataset,
+            "models_detail":     METRICS.get("models", {})
         },
         "ecg_unified": {
             "stacking_ensemble": "ecg_stacking" in MODELS,
-            "accuracy":          METRICS.get("ecg_accuracy", "82.08%"),
-            "overfit_margin":    METRICS.get("ecg_overfit_margin", "1.65% (Balanced)"),
+            "accuracy":          METRICS.get("ecg_accuracy", "Unavailable (ECG benchmark pending)"),
+            "overfit_margin":    METRICS.get("ecg_overfit_margin", "Unavailable"),
             "datasets":          "PTB-XL + MIT-BIH + Chapman ECG",
             "task":              "Binary (Normal vs Abnormal)"
         }

@@ -5,120 +5,145 @@ import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { HeartPulse, Activity, Stethoscope, ArrowRight, ShieldAlert, Heart, TestTube, FileText, FileHeart, Zap } from 'lucide-react';
+import { HeartPulse, Activity, Stethoscope, ArrowRight, ShieldAlert, Heart, TestTube, FileText, Zap, BookOpen, Layers } from 'lucide-react';
 
-const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } };
-const staggerContainer = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.1 } } };
+const fadeUp = { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
+const staggerContainer = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.08 } } };
 
 const HEART_CHAMBERS = [
-  { name: 'Right Atrium (RA)', desc: 'Receives deoxygenated blood from the body via vena cava.', icon: ArrowRight, color: 'text-blue-500', bg: 'bg-blue-500/10' },
-  { name: 'Right Ventricle (RV)', desc: 'Pumps deoxygenated blood to the lungs for oxygen.', icon: Heart, color: 'text-blue-500', bg: 'bg-blue-500/10' },
-  { name: 'Left Atrium (LA)', desc: 'Receives oxygen-rich blood from the lungs.', icon: ArrowRight, color: 'text-red-500', bg: 'bg-red-500/10' },
-  { name: 'Left Ventricle (LV)', desc: 'Thickest chamber. Pumps oxygenated blood to the entire body.', icon: HeartPulse, color: 'text-red-500', bg: 'bg-red-500/10' },
+  { name: 'Right Atrium (RA)', circuit: 'Pulmonary Circuit', desc: 'Receives deoxygenated venous return from systemic circulation via superior and inferior vena cava.', pressure: 'Normal mean: 2–6 mmHg' },
+  { name: 'Right Ventricle (RV)', circuit: 'Pulmonary Circuit', desc: 'Propels deoxygenated blood through the pulmonary semilunar valve into pulmonary trunk for alveolar oxygenation.', pressure: 'Systolic: 15–25 mmHg' },
+  { name: 'Left Atrium (LA)', circuit: 'Systemic Circuit', desc: 'Collects oxygenated blood returning from pulmonary veins prior to mitral valve diastolic filling.', pressure: 'Normal mean: 4–12 mmHg' },
+  { name: 'Left Ventricle (LV)', circuit: 'Systemic Circuit', desc: 'Primary muscular systemic pump generating high systolic pressures to perfuse coronary and peripheral beds.', pressure: 'Systolic: 100–120 mmHg' },
 ];
 
 const DISEASES = [
   { 
     name: 'Coronary Artery Disease (CAD)', 
-    cause: 'Atherosclerosis (plaque buildup) narrowing the coronary arteries.',
-    symptoms: 'Chest pain (Angina), shortness of breath, fatigue.',
-    treatment: 'Lifestyle changes, statins, angioplasty, or CABG.'
+    etiology: 'Atheromatous plaque accretion within epicardial coronary vessels causing luminal narrowing and hypoperfusion.',
+    presentation: 'Substernal anginal pressure, exertional dyspnea, diaphoresis, levine sign.',
+    management: 'HMG-CoA reductase inhibitors (statins), antiplatelet therapy, percutaneous coronary intervention (PCI), or CABG.'
   },
   { 
-    name: 'Arrhythmia', 
-    cause: 'Electrical conduction system disturbances.',
-    symptoms: 'Palpitations, dizziness, fainting, shortness of breath.',
-    treatment: 'Medications, pacemakers, or catheter ablation.'
+    name: 'Cardiac Arrhythmias & Conduction Blocks', 
+    etiology: 'Re-entry circuits, ectopic automaticity, or sinoatrial/atrioventricular nodal pathway degeneration.',
+    presentation: 'Palpitations, presyncope, hemodynamic instability, irregular pulse.',
+    management: 'Class I–IV antiarrhythmics, electrophysiological catheter ablation, permanent pacemaker implantation (PPM).'
   },
   { 
-    name: 'Heart Failure', 
-    cause: 'Heart is too weak to pump enough blood (often due to CAD or Hypertension).',
-    symptoms: 'Breathlessness, swollen legs, persistent cough, fatigue.',
-    treatment: 'ACE Inhibitors, Beta Blockers, diuretics.'
+    name: 'Congestive Heart Failure (HFrEF / HFpEF)', 
+    etiology: 'Myocardial remodeling secondary to chronic hypertension, ischemic insult, or primary cardiomyopathy.',
+    presentation: 'Orthopnea, paroxysmal nocturnal dyspnea (PND), bilateral lower extremity edema, elevated JVP.',
+    management: 'Guideline-directed medical therapy (GDMT): ARNI/ACEi, beta-blockers, MRA, SGLT2 inhibitors.'
   },
   { 
-    name: 'Myocardial Infarction (Heart Attack)', 
-    cause: 'Complete blockage of blood flow to part of the heart muscle.',
-    symptoms: 'Severe chest pain radiating to the jaw/arm, sweating, nausea.',
-    treatment: 'Emergency angioplasty, thrombolytic therapy.'
+    name: 'Acute Myocardial Infarction (STEMI / NSTEMI)', 
+    etiology: 'Acute atherothrombotic plaque rupture precipitating transmural or subendocardial myocardial necrosis.',
+    presentation: 'Crushing retrosternal chest pain radiating to left mandible or arm, unalleviated by rest or sublingual nitrates.',
+    management: 'Emergency primary PCI within 90 minutes door-to-balloon, dual antiplatelet therapy (DAPT), unfractionated heparin.'
   }
 ];
 
 const DIAGNOSIS_WORKFLOW = [
-  { step: '1', title: 'Patient History & Physical', desc: 'Doctors assess symptoms, lifestyle, family history, and physical vitals like BP.', icon: FileText },
-  { step: '2', title: 'Electrocardiogram (ECG)', desc: 'Records the electrical activity to detect arrhythmias or ischemia.', icon: Activity },
-  { step: '3', title: 'Blood Tests', desc: 'Checks for cardiac biomarkers (Troponin) indicating heart muscle damage.', icon: TestTube },
-  { step: '4', title: 'Echocardiography / Stress Test', desc: 'Ultrasound of the heart or treadmill testing to evaluate function under stress.', icon: HeartPulse },
-  { step: '5', title: 'Coronary Angiography', desc: 'Invasive X-ray imaging using dye to locate exact artery blockages.', icon: Stethoscope },
+  { step: '01', title: 'Clinical History & Hemodynamic Baseline', desc: 'Thorough evaluation of cardiovascular risk factors, Framingham risk metrics, resting BP, and cardiac auscultation.', icon: FileText },
+  { step: '02', title: '12-Lead Resting Electrocardiogram (ECG)', desc: 'Screening for ST-segment deviation, T-wave inversion, pathological Q-waves, bundle branch blocks, and QT intervals.', icon: Activity },
+  { step: '03', title: 'Biomarker Laboratory Profile', desc: 'High-sensitivity Cardiac Troponin I/T (hs-cTn), NT-proBNP, lipid fractionation, HbA1c, and renal functional markers.', icon: TestTube },
+  { step: '04', title: 'Transthoracic Echocardiography (TTE)', desc: 'Ultrasound quantification of Left Ventricular Ejection Fraction (LVEF), wall motion abnormalities, and valvular gradients.', icon: HeartPulse },
+  { step: '05', title: 'Coronary Angiography (Invasive Catheterization)', desc: 'Gold-standard fluoroscopic contrast imaging to delineate luminal stenosis percentage prior to revascularization.', icon: Stethoscope },
 ];
 
 export default function EducationPage() {
   return (
-    <div className="min-h-screen pt-24 pb-20 overflow-x-hidden">
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-red-500/10 rounded-full blur-[150px] -z-10 translate-x-1/4 -translate-y-1/4" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-[120px] -z-10" />
+    <div className="min-h-screen bg-background text-foreground pt-24 pb-20">
+      {/* Structural Clinical Header */}
+      <div className="border-b border-border/80 bg-muted/20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+          <div className="max-w-3xl">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-border text-[11px] font-mono text-muted-foreground uppercase tracking-widest bg-background">
+                <BookOpen className="h-3 w-3 text-primary" /> CLINICAL KNOWLEDGE REPOSITORY // REF-CARDIO-2026
+              </span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground">
+              Cardiovascular Physiology & Pathology
+            </h1>
+            <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed">
+              Curated medical curriculum covering cardiac hemodynamics, common cardiovascular pathophysiologies, and evidence-based diagnostic staging workflows.
+            </p>
+          </div>
+        </div>
+      </div>
 
-      <div className="container mx-auto px-4 md:px-6">
-        {/* Hero */}
-        <motion.div initial="hidden" animate="visible" variants={staggerContainer} className="text-center max-w-4xl mx-auto mb-16">
-          <motion.div variants={fadeUp}><Badge className="mb-4 bg-primary/10 text-primary border-primary/20 rounded-full">Patient Education Hub</Badge></motion.div>
-          <motion.h1 variants={fadeUp} className="text-4xl md:text-6xl font-bold mb-6">
-            Heart Health <span className="text-gradient">Knowledge Base</span>
-          </motion.h1>
-          <motion.p variants={fadeUp} className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Understanding your heart is the first step in protecting it. Explore the fundamentals of cardiac anatomy, common cardiovascular diseases, and how doctors diagnose them.
-          </motion.p>
-        </motion.div>
-
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <Tabs defaultValue="anatomy" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 max-w-2xl mx-auto mb-12">
-            <TabsTrigger value="anatomy">Heart Anatomy</TabsTrigger>
-            <TabsTrigger value="diseases">Cardiovascular Diseases</TabsTrigger>
-            <TabsTrigger value="diagnosis">Diagnosis Process</TabsTrigger>
-          </TabsList>
+          <div className="flex items-center justify-center mb-12">
+            <TabsList className="bg-muted/50 p-1 border border-border rounded-lg h-auto">
+              <TabsTrigger value="anatomy" className="px-5 py-2 text-xs font-mono uppercase tracking-wider data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
+                Cardiac Hemodynamics
+              </TabsTrigger>
+              <TabsTrigger value="diseases" className="px-5 py-2 text-xs font-mono uppercase tracking-wider data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
+                Major Pathologies
+              </TabsTrigger>
+              <TabsTrigger value="diagnosis" className="px-5 py-2 text-xs font-mono uppercase tracking-wider data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
+                Diagnostic Pathways
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
-          {/* Tab 1: Anatomy */}
+          {/* Tab 1: Anatomy & Hemodynamics */}
           <TabsContent value="anatomy" className="space-y-12">
-            <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div className="grid lg:grid-cols-2 gap-8 items-start">
               <div>
-                <h2 className="text-3xl font-bold mb-6">How Your Heart Works</h2>
-                <p className="text-muted-foreground text-lg mb-6 leading-relaxed">
-                  The human heart is a muscular organ that pumps nearly 7,000 liters of blood every day. It acts as a double pump: the right side pumps deoxygenated blood to the lungs, while the left side pumps oxygen-rich blood to the rest of your body.
+                <div className="flex items-center justify-between pb-3 mb-6 border-b border-border">
+                  <div>
+                    <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">HEMODYNAMICS</span>
+                    <h2 className="text-xl font-semibold mt-1">Four-Chamber Circulation Architecture</h2>
+                  </div>
+                  <span className="text-xs font-mono text-muted-foreground">7,200 L/DAY</span>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+                  The human myocardium functions as a synchronized dual-circuit electromechanical pump, maintaining systemic mean arterial pressure while protecting delicate pulmonary capillary beds from barotrauma.
                 </p>
+
                 <div className="grid sm:grid-cols-2 gap-4">
-                  {HEART_CHAMBERS.map((chamber, i) => (
-                    <Card key={i} className="glass-card border-border/50">
-                      <CardContent className="p-4">
-                        <div className={`h-10 w-10 rounded-full ${chamber.bg} flex items-center justify-center mb-3`}>
-                          <chamber.icon className={`h-5 w-5 ${chamber.color}`} />
-                        </div>
-                        <h3 className="font-bold text-sm mb-2">{chamber.name}</h3>
-                        <p className="text-xs text-muted-foreground">{chamber.desc}</p>
-                      </CardContent>
-                    </Card>
+                  {HEART_CHAMBERS.map((ch, i) => (
+                    <div key={i} className="p-4 rounded-lg border border-border bg-card">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-semibold text-sm text-foreground">{ch.name}</span>
+                        <span className="font-mono text-[10px] text-muted-foreground px-1.5 py-0.5 rounded bg-muted/60">
+                          {ch.circuit}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground leading-relaxed mb-3">{ch.desc}</p>
+                      <div className="pt-2 border-t border-border/60 font-mono text-[11px] text-primary">
+                        {ch.pressure}
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>
 
-              <div className="glass-card p-8 rounded-3xl border border-border/50 relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-secondary/5 -z-10" />
-                <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
-                  <Zap className="h-6 w-6 text-amber-500" /> Electrical Conduction
-                </h3>
-                <p className="text-muted-foreground mb-6">Your heartbeat is controlled by a built-in electrical system that ensures coordinated muscle contractions.</p>
-                
+              <div className="border border-border bg-card rounded-lg p-6">
+                <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border">
+                  <Zap className="h-4 w-4 text-amber-500" />
+                  <h3 className="font-semibold text-sm text-foreground">Intrinsic Conduction Axis</h3>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed mb-6">
+                  Cardiac contraction is initiated by specialized auto-rhythmic nodal myocytes propagating depolarization wavefronts through cardiac syncytium.
+                </p>
+
                 <div className="space-y-4">
                   {[
-                    { node: "Sinoatrial (SA) Node", role: "The natural pacemaker that initiates the electrical impulse." },
-                    { node: "Atrioventricular (AV) Node", role: "Delays the impulse slightly to allow chambers to fill with blood." },
-                    { node: "Bundle of His & Purkinje Fibers", role: "Distributes the electrical impulse to cause ventricular contraction." },
+                    { node: "Sinoatrial (SA) Node", rate: "60–100 bpm", role: "Primary pacemaker situated in upper subepicardial region of the right atrium." },
+                    { node: "Atrioventricular (AV) Node", rate: "40–60 bpm (latent)", role: "Introduces an intrinsic 0.09-second conduction delay to ensure complete atrial emptying prior to ventricular systole." },
+                    { node: "Bundle of His & Purkinje Network", rate: "20–40 bpm (idioventricular)", role: "Rapidly arborizes subendocardial myocardium, generating synchronized apex-to-base ventricular activation." },
                   ].map((item, i) => (
-                    <div key={i} className="flex gap-4">
-                      <div className="mt-1 h-3 w-3 rounded-full bg-amber-500 shrink-0" />
-                      <div>
-                        <div className="font-semibold">{item.node}</div>
-                        <div className="text-sm text-muted-foreground">{item.role}</div>
+                    <div key={i} className="p-3.5 rounded border border-border bg-muted/20">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-xs font-semibold text-foreground">{item.node}</span>
+                        <span className="font-mono text-[10px] text-muted-foreground">{item.rate}</span>
                       </div>
+                      <div className="text-xs text-muted-foreground leading-relaxed">{item.role}</div>
                     </div>
                   ))}
                 </div>
@@ -128,74 +153,70 @@ export default function EducationPage() {
 
           {/* Tab 2: Diseases */}
           <TabsContent value="diseases" className="space-y-8">
-            <div className="text-center max-w-2xl mx-auto mb-10">
-              <h2 className="text-3xl font-bold mb-4">Common Cardiovascular Diseases</h2>
-              <p className="text-muted-foreground">Cardiovascular Disease (CVD) refers to conditions affecting the heart and blood vessels. Identifying symptoms early can save lives.</p>
+            <div className="max-w-2xl mb-8">
+              <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">NOSOLOGY</span>
+              <h2 className="text-2xl font-semibold tracking-tight mt-1">Etiology & Clinical Manifestations</h2>
+              <p className="text-sm text-muted-foreground mt-2">
+                Differential characteristics of the primary cardiovascular disease categories targeted by CardioAI screening algorithms.
+              </p>
             </div>
-            
+
             <div className="grid md:grid-cols-2 gap-6">
-              {DISEASES.map((disease, i) => (
-                <Card key={i} className="glass-card border-border/50 hover:border-primary/30 transition-colors">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <ShieldAlert className="h-5 w-5 text-red-500" />
-                      {disease.name}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div>
-                      <span className="text-xs font-semibold text-primary uppercase tracking-wider">Cause</span>
-                      <p className="text-sm text-muted-foreground">{disease.cause}</p>
+              {DISEASES.map((dis, i) => (
+                <div key={i} className="border border-border bg-card rounded-lg p-6 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border">
+                      <ShieldAlert className="h-4 w-4 text-primary shrink-0" />
+                      <h3 className="font-semibold text-sm text-foreground">{dis.name}</h3>
                     </div>
-                    <div>
-                      <span className="text-xs font-semibold text-primary uppercase tracking-wider">Symptoms</span>
-                      <p className="text-sm text-muted-foreground">{disease.symptoms}</p>
+
+                    <div className="space-y-3.5 text-xs">
+                      <div>
+                        <div className="font-mono text-[10px] uppercase text-muted-foreground font-semibold">Pathophysiology</div>
+                        <div className="text-muted-foreground mt-0.5 leading-relaxed">{dis.etiology}</div>
+                      </div>
+
+                      <div>
+                        <div className="font-mono text-[10px] uppercase text-muted-foreground font-semibold">Typical Presentation</div>
+                        <div className="text-muted-foreground mt-0.5 leading-relaxed">{dis.presentation}</div>
+                      </div>
+
+                      <div>
+                        <div className="font-mono text-[10px] uppercase text-muted-foreground font-semibold">Standard Clinical Management</div>
+                        <div className="text-foreground mt-0.5 leading-relaxed">{dis.management}</div>
+                      </div>
                     </div>
-                    <div>
-                      <span className="text-xs font-semibold text-primary uppercase tracking-wider">Common Treatments</span>
-                      <p className="text-sm text-muted-foreground">{disease.treatment}</p>
-                    </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               ))}
             </div>
           </TabsContent>
 
-          {/* Tab 3: Diagnosis */}
-          <TabsContent value="diagnosis" className="space-y-12">
-            <div className="text-center max-w-2xl mx-auto mb-10">
-              <h2 className="text-3xl font-bold mb-4">The Clinical Diagnosis Process</h2>
-              <p className="text-muted-foreground">How doctors confirm cardiovascular diseases. CardioAI acts as an early-warning Clinical Decision Support System before invasive procedures are required.</p>
+          {/* Tab 3: Diagnosis Pathways */}
+          <TabsContent value="diagnosis" className="space-y-8">
+            <div className="max-w-2xl mb-8">
+              <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">CLINICAL PROTOCOL</span>
+              <h2 className="text-2xl font-semibold tracking-tight mt-1">Standard 5-Stage Diagnostic Cascade</h2>
+              <p className="text-sm text-muted-foreground mt-2">
+                Progressive diagnostic protocol from non-invasive AI triage screening through definitive coronary catheterization.
+              </p>
             </div>
 
-            <div className="max-w-4xl mx-auto">
-              <div className="relative">
-                {/* Connecting Line */}
-                <div className="absolute left-[27px] md:left-1/2 top-4 bottom-4 w-1 bg-border -translate-x-1/2" />
-                
-                <div className="space-y-8 relative z-10">
-                  {DIAGNOSIS_WORKFLOW.map((step, i) => (
-                    <div key={i} className={`flex items-start gap-6 ${i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
-                      <div className="hidden md:block md:w-1/2" />
-                      
-                      <div className="h-14 w-14 rounded-full bg-background border-4 border-primary flex items-center justify-center shrink-0 shadow-lg relative z-10">
-                        <step.icon className="h-6 w-6 text-primary" />
-                      </div>
-                      
-                      <Card className={`glass-card border-border/50 md:w-1/2 ${i % 2 === 0 ? 'md:-ml-4' : 'md:-mr-4'}`}>
-                        <CardContent className="p-5">
-                          <Badge className="mb-2 bg-primary/10 text-primary border-primary/20">Step {step.step}</Badge>
-                          <h3 className="font-bold text-lg mb-2">{step.title}</h3>
-                          <p className="text-sm text-muted-foreground">{step.desc}</p>
-                        </CardContent>
-                      </Card>
+            <div className="grid md:grid-cols-5 gap-4">
+              {DIAGNOSIS_WORKFLOW.map((step, i) => (
+                <div key={i} className="p-4 rounded-lg border border-border bg-card flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="font-mono text-xs font-bold text-primary">STAGE {step.step}</span>
+                      <step.icon className="h-4 w-4 text-muted-foreground" />
                     </div>
-                  ))}
+                    <h3 className="font-semibold text-xs text-foreground mb-2">{step.title}</h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{step.desc}</p>
+                  </div>
                 </div>
-              </div>
+              ))}
             </div>
           </TabsContent>
-
         </Tabs>
       </div>
     </div>

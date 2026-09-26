@@ -1,7 +1,3 @@
-// ============================================
-// CardioAI - User & Role Types
-// ============================================
-
 export type UserRole = 'patient' | 'doctor' | 'management' | 'admin';
 
 export interface User {

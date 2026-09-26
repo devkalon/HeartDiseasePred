@@ -1,86 +1,348 @@
 'use client';
 
+import React, { useState, useEffect } from 'react';
 import { ManagementLayout } from '@/components/layout/management-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Stethoscope, Star, Users, Calendar, ChevronRight } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Stethoscope, Users, Plus, X, Star, AlertCircle, Loader2, Check, Mail, Phone, Building
+} from 'lucide-react';
 
-const DOCTORS = [
-  { name: 'Dr. Sarah Wilson', dept: 'Cardiology', exp: 12, patients: 142, rating: 4.9, status: 'available', specialization: 'Interventional Cardiology', today: 8 },
-  { name: 'Dr. Rajesh Kumar', dept: 'General Medicine', exp: 8, patients: 210, rating: 4.7, status: 'in-consultation', specialization: 'Internal Medicine', today: 12 },
-  { name: 'Dr. Meena Iyer', dept: 'Dietetics', exp: 6, patients: 95, rating: 4.8, status: 'available', specialization: 'Clinical Nutrition', today: 6 },
-  { name: 'Dr. Arjun Patel', dept: 'Radiology', exp: 15, patients: 180, rating: 4.6, status: 'off-duty', specialization: 'Cardiac Imaging', today: 0 },
-  { name: 'Dr. Nandita Rao', dept: 'ICU', exp: 10, patients: 28, rating: 4.9, status: 'available', specialization: 'Critical Care', today: 5 },
-  { name: 'Dr. Vikram Shah', dept: 'Oncology', exp: 18, patients: 94, rating: 4.8, status: 'in-consultation', specialization: 'Cardiac Oncology', today: 7 },
-];
-
-const statusStyle = (s: string) => s === 'available' ? 'bg-green-500/10 text-green-500 border-green-500/20' : s === 'in-consultation' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' : 'bg-gray-500/10 text-gray-500 border-gray-500/20';
+interface DoctorItem {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string | null;
+  isActive: boolean;
+  specialization: string;
+  department: string;
+  patientCount: number;
+  status: string;
+}
 
 export default function ManagementDoctorsPage() {
+  const [doctors, setDoctors] = useState<DoctorItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Add Doctor Modal
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [department, setDepartment] = useState('Cardiology');
+  const [specialization, setSpecialization] = useState('Cardiologist');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [modalMsg, setModalMsg] = useState('');
+
+  const fetchDoctors = async () => {
+    try {
+      const res = await fetch('/api/admin/users?role=doctor');
+      const data = await res.json();
+      if (Array.isArray(data.users)) {
+        const mapped: DoctorItem[] = data.users.map((u: any) => ({
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          phone: u.phone,
+          isActive: u.isActive,
+          specialization: u.doctorProfile?.specialization || 'Cardiologist',
+          department: u.doctorProfile?.department || 'Cardiology',
+          patientCount: u._count?.predictions || 0,
+          status: u.isActive ? 'available' : 'off-duty',
+        }));
+        setDoctors(mapped);
+      }
+    } catch (err) {
+      console.error('Error fetching doctors:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDoctors();
+  }, []);
+
+  const handleAddDoctor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setModalMsg('');
+
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          phone,
+          role: 'doctor',
+          department,
+          specialization,
+          password: 'demo1234',
+        }),
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        setModalMsg('Physician registered successfully.');
+        setTimeout(() => {
+          setShowAddModal(false);
+          setName('');
+          setEmail('');
+          setPhone('');
+          setModalMsg('');
+          fetchDoctors();
+        }, 1200);
+      } else {
+        setModalMsg(data.error || 'Failed to add doctor.');
+      }
+    } catch {
+      setModalMsg('Network error while registering doctor.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const availableCount = doctors.filter((d) => d.status === 'available').length;
+  const offDutyCount = doctors.filter((d) => d.status === 'off-duty').length;
+
   return (
     <ManagementLayout>
       <div className="max-w-6xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2"><Stethoscope className="h-6 w-6 text-purple-500" />Doctors</h1>
-            <p className="text-muted-foreground">Manage all {DOCTORS.length} registered physicians across departments</p>
+            <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
+              <Stethoscope className="h-6 w-6 text-primary" />
+              Medical Staff Directory
+            </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Active cardiology attendings, department assignments, and clinical census.
+            </p>
           </div>
-          <Button className="rounded-full shadow-md">Add Doctor</Button>
+
+          <Button
+            onClick={() => setShowAddModal(true)}
+            className="rounded-full shadow-xs px-4 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Add Physician</span>
+          </Button>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {[
-            { label: 'Total Doctors', value: '47', color: 'text-purple-500' },
-            { label: 'Available Now', value: '28', color: 'text-green-500' },
-            { label: 'In Consultation', value: '14', color: 'text-blue-500' },
-            { label: 'Off Duty', value: '5', color: 'text-gray-500' },
-          ].map((s, i) => (
-            <Card key={i} className="glass-card border-border/50 text-center">
-              <CardContent className="p-4">
-                <div className={`text-3xl font-bold ${s.color}`}>{s.value}</div>
-                <div className="text-xs text-muted-foreground mt-1">{s.label}</div>
-              </CardContent>
-            </Card>
-          ))}
+        {/* Telemetry Grid */}
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+          <Card className="glass-card border-border/60 text-center">
+            <CardContent className="p-4">
+              <div className="text-3xl font-bold text-foreground">{doctors.length}</div>
+              <div className="text-xs text-muted-foreground mt-1">Total Registered Doctors</div>
+            </CardContent>
+          </Card>
+          <Card className="glass-card border-border/60 text-center">
+            <CardContent className="p-4">
+              <div className="text-3xl font-bold text-emerald-500">{availableCount}</div>
+              <div className="text-xs text-muted-foreground mt-1">Active / On Duty</div>
+            </CardContent>
+          </Card>
+          <Card className="glass-card border-border/60 text-center">
+            <CardContent className="p-4">
+              <div className="text-3xl font-bold text-muted-foreground">{offDutyCount}</div>
+              <div className="text-xs text-muted-foreground mt-1">Inactive / Off Duty</div>
+            </CardContent>
+          </Card>
         </div>
 
+        {/* Doctors Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {DOCTORS.map((doc, i) => (
-            <Card key={i} className="glass-card border-border/50 hover:-translate-y-0.5 hover:shadow-lg transition-all cursor-pointer">
-              <CardContent className="p-5">
-                <div className="flex items-start gap-3 mb-4">
-                  <div className="h-12 w-12 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 text-white font-bold flex items-center justify-center shrink-0 text-sm">
-                    {doc.name.split(' ').filter(n => n !== 'Dr.').map(n => n[0]).join('')}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="font-bold text-sm truncate">{doc.name}</div>
-                    <div className="text-xs text-muted-foreground">{doc.specialization}</div>
-                    <Badge className={`mt-1 text-xs border ${statusStyle(doc.status)}`}>{doc.status.replace('-', ' ')}</Badge>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 gap-2 text-center mb-4">
-                  <div className="bg-muted/40 rounded-lg p-2">
-                    <div className="font-bold text-sm">{doc.exp}y</div>
-                    <div className="text-xs text-muted-foreground">Exp</div>
-                  </div>
-                  <div className="bg-muted/40 rounded-lg p-2">
-                    <div className="font-bold text-sm">{doc.patients}</div>
-                    <div className="text-xs text-muted-foreground">Patients</div>
-                  </div>
-                  <div className="bg-muted/40 rounded-lg p-2">
-                    <div className="font-bold text-sm flex items-center justify-center gap-0.5"><Star className="h-3 w-3 fill-amber-500 text-amber-500" />{doc.rating}</div>
-                    <div className="text-xs text-muted-foreground">Rating</div>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Dept: <strong className="text-foreground">{doc.dept}</strong></span>
-                  <span>Today: <strong className="text-foreground">{doc.today} appts</strong></span>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+          {isLoading ? (
+            <div className="col-span-full py-12 text-center text-xs text-muted-foreground">
+              Loading physician directory...
+            </div>
+          ) : doctors.length === 0 ? (
+            <div className="col-span-full py-12 text-center text-xs text-muted-foreground">
+              No doctors found. Click &quot;Add Physician&quot; to register a medical staff member.
+            </div>
+          ) : (
+            doctors.map((doc) => {
+              const initials = doc.name
+                .split(' ')
+                .filter((n) => n !== 'Dr.')
+                .map((n) => n[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase() || 'DR';
+
+              return (
+                <Card
+                  key={doc.id}
+                  className="glass-card border-border/60 hover:-translate-y-0.5 hover:shadow-md transition-all"
+                >
+                  <CardContent className="p-5 space-y-4">
+                    <div className="flex items-start gap-3">
+                      <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary to-blue-700 text-primary-foreground font-bold flex items-center justify-center shrink-0 text-sm shadow-xs">
+                        {initials}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-bold text-sm text-foreground truncate">{doc.name}</div>
+                        <div className="text-xs text-muted-foreground truncate">{doc.specialization}</div>
+                        <Badge
+                          className={`mt-1.5 text-[10px] border capitalize ${
+                            doc.status === 'available'
+                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                              : 'bg-muted text-muted-foreground border-border/60'
+                          }`}
+                        >
+                          {doc.status}
+                        </Badge>
+                      </div>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-muted/30 border border-border/50 text-xs space-y-1">
+                      <div className="flex items-center gap-1.5 text-muted-foreground">
+                        <Mail className="h-3 w-3 shrink-0" />
+                        <span className="truncate">{doc.email}</span>
+                      </div>
+                      {doc.phone && (
+                        <div className="flex items-center gap-1.5 text-muted-foreground">
+                          <Phone className="h-3 w-3 shrink-0" />
+                          <span>{doc.phone}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-border/50">
+                      <span>
+                        Dept: <strong className="text-foreground">{doc.department}</strong>
+                      </span>
+                      <span>
+                        Census: <strong className="text-foreground">{doc.patientCount} records</strong>
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })
+          )}
         </div>
+
+        {/* Add Doctor Modal */}
+        {showAddModal && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="bg-card border border-border/80 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-border/60">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-8 w-8 rounded-xl bg-primary text-primary-foreground flex items-center justify-center">
+                    <Plus className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-sm text-foreground">Register New Physician</h3>
+                    <span className="text-[11px] text-muted-foreground">Add clinician to hospital directory</span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowAddModal(false)}
+                  className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {modalMsg && (
+                <div className="p-2.5 rounded-lg bg-muted text-xs font-medium text-foreground flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4 text-primary shrink-0" />
+                  <span>{modalMsg}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleAddDoctor} className="space-y-3.5">
+                <div className="space-y-1">
+                  <Label className="text-xs">Full Name</Label>
+                  <Input
+                    required
+                    placeholder="Dr. Rajesh Kumar"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="h-9 text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <Label className="text-xs">Email Address</Label>
+                  <Input
+                    type="email"
+                    required
+                    placeholder="rajesh.kumar@cardioai.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="h-9 text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <Label className="text-xs">Phone Number</Label>
+                  <Input
+                    placeholder="+91 98765 43210"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="h-9 text-xs"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <Label className="text-xs">Department</Label>
+                    <select
+                      value={department}
+                      onChange={(e) => setDepartment(e.target.value)}
+                      className="w-full px-2.5 py-2 rounded-xl bg-muted/30 border border-border/80 text-xs text-foreground"
+                    >
+                      <option value="Cardiology">Cardiology</option>
+                      <option value="Cardiovascular Surgery">Cardiovascular Surgery</option>
+                      <option value="Critical Care / ICU">Critical Care / ICU</option>
+                      <option value="General Medicine">General Medicine</option>
+                      <option value="Radiology & Imaging">Radiology &amp; Imaging</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs">Specialization</Label>
+                    <Input
+                      placeholder="Interventional"
+                      value={specialization}
+                      onChange={(e) => setSpecialization(e.target.value)}
+                      className="h-9 text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2 flex justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowAddModal(false)}
+                    disabled={isSubmitting}
+                    className="rounded-xl text-xs"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={isSubmitting || !name || !email}
+                    className="rounded-xl text-xs bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5"
+                  >
+                    {isSubmitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                    <span>{isSubmitting ? 'Registering...' : 'Register Physician'}</span>
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     </ManagementLayout>
   );

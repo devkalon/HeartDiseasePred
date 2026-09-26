@@ -5,140 +5,365 @@ import { PatientLayout } from '@/components/layout/patient-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, Clock, User, Plus, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
+import { Calendar, Clock, User, Plus, CheckCircle2, XCircle, AlertCircle, Loader2 } from 'lucide-react';
 
-const APPOINTMENTS = [
-  { id: 'apt-001', date: 'Jul 28, 2025', time: '10:00 AM', doctor: 'Dr. Sarah Wilson', dept: 'Cardiology', type: 'Follow-up', status: 'scheduled', notes: 'Review AI risk assessment results. Discuss medication adjustments.' },
-  { id: 'apt-002', date: 'Aug 12, 2025', time: '2:30 PM', doctor: 'Dr. Rajesh Kumar', dept: 'General Medicine', type: 'Checkup', status: 'scheduled', notes: 'Routine health checkup and blood work.' },
-  { id: 'apt-003', date: 'Sep 5, 2025', time: '11:00 AM', doctor: 'Dr. Sarah Wilson', dept: 'Cardiology', type: 'Consultation', status: 'scheduled', notes: 'Stress ECG follow-up.' },
-];
+interface AppointmentItem {
+  id: string;
+  date: string;
+  time: string;
+  doctor: string;
+  dept: string;
+  type: string;
+  status: string;
+  notes?: string;
+}
 
-const PAST_APPOINTMENTS = [
-  { id: 'apt-p1', date: 'Apr 15, 2025', time: '9:30 AM', doctor: 'Dr. Sarah Wilson', dept: 'Cardiology', type: 'Consultation', status: 'completed', notes: 'Discussed cholesterol levels. Prescribed statins.' },
-  { id: 'apt-p2', date: 'Jan 8, 2025', time: '11:00 AM', doctor: 'Dr. Rajesh Kumar', dept: 'General Medicine', type: 'Checkup', status: 'completed', notes: 'Annual health checkup. All parameters in normal range.' },
-  { id: 'apt-p3', date: 'Oct 3, 2024', time: '3:00 PM', doctor: 'Dr. Sarah Wilson', dept: 'Cardiology', type: 'Follow-up', status: 'completed', notes: 'Post-medication review. Blood pressure improved.' },
-  { id: 'apt-p4', date: 'Aug 20, 2024', time: '10:30 AM', doctor: 'Dr. Meena Iyer', dept: 'Dietetics', type: 'Consultation', status: 'cancelled', notes: 'Patient cancelled due to scheduling conflict.' },
-];
+interface DoctorOption {
+  id: string;
+  name: string;
+  doctorProfile?: {
+    specialization?: string;
+    department?: string;
+  };
+}
 
-const statusStyle = (s: string) => s === 'scheduled' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' : s === 'completed' ? 'bg-green-500/10 text-green-500 border-green-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20';
-const statusIcon = (s: string) => s === 'scheduled' ? Clock : s === 'completed' ? CheckCircle2 : XCircle;
+const statusStyle = (s: string) =>
+  s === 'scheduled'
+    ? 'bg-blue-500/10 text-blue-500 border-blue-500/20'
+    : s === 'completed'
+    ? 'bg-green-500/10 text-green-500 border-green-500/20'
+    : 'bg-red-500/10 text-red-500 border-red-500/20';
+
+const statusIcon = (s: string) => (s === 'scheduled' ? Clock : s === 'completed' ? CheckCircle2 : XCircle);
 
 export default function AppointmentsPage() {
   const [showForm, setShowForm] = React.useState(false);
+  const [appointments, setAppointments] = React.useState<AppointmentItem[]>([]);
+  const [doctors, setDoctors] = React.useState<DoctorOption[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  // Form states
+  const [doctorId, setDoctorId] = React.useState('');
+  const [date, setDate] = React.useState('');
+  const [time, setTime] = React.useState('10:00 AM');
+  const [type, setType] = React.useState('Follow-up');
+  const [notes, setNotes] = React.useState('');
+
+  const fetchAppointments = React.useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const res = await fetch('/api/appointments');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.appointments) {
+          const mapped: AppointmentItem[] = data.appointments.map((a: any) => ({
+            id: a.id,
+            date: new Date(a.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            time: a.time,
+            doctor: a.doctor?.name || 'Attending Cardiologist',
+            dept: a.doctor?.doctorProfile?.department || a.doctor?.doctorProfile?.specialization || 'Cardiology',
+            type: a.type || 'Consultation',
+            status: a.status || 'scheduled',
+            notes: a.notes || '',
+          }));
+          setAppointments(mapped);
+        }
+        if (data.availableDoctors && data.availableDoctors.length > 0) {
+          setDoctors(data.availableDoctors);
+          setDoctorId(data.availableDoctors[0].id);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load appointments', err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    fetchAppointments();
+  }, [fetchAppointments]);
+
+  const handleBooking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!doctorId && doctors.length > 0) {
+      setError('Please select an attending physician from the roster');
+      return;
+    }
+    if (!date) {
+      setError('Please choose a preferred date');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setError(null);
+
+    try {
+      const res = await fetch('/api/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          doctorId: doctorId || (doctors[0]?.id || ''),
+          date,
+          time,
+          type,
+          notes,
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'Failed to book appointment');
+      }
+
+      const result = await res.json();
+      const newApt: AppointmentItem = {
+        id: result.appointment.id,
+        date: new Date(result.appointment.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        time: result.appointment.time,
+        doctor: result.appointment.doctor?.name || 'Cardiologist',
+        dept: 'Cardiology',
+        type: result.appointment.type,
+        status: result.appointment.status,
+        notes: result.appointment.notes || '',
+      };
+
+      setAppointments((prev) => [newApt, ...prev]);
+      setShowForm(false);
+      setNotes('');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Error scheduling appointment');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const upcomingAppointments = appointments.filter((a) => a.status === 'scheduled');
+  const pastAppointments = appointments.filter((a) => a.status !== 'scheduled');
 
   return (
     <PatientLayout>
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2"><Calendar className="h-6 w-6 text-purple-500" /> Appointments</h1>
-            <p className="text-muted-foreground">Manage your upcoming and past medical appointments</p>
+            <h1 className="text-2xl font-bold flex items-center gap-2">
+              <Calendar className="h-6 w-6 text-primary" />
+              Clinical Consultations
+            </h1>
+            <p className="text-muted-foreground text-sm">
+              Schedule and monitor appointments with verified hospital cardiology staff
+            </p>
           </div>
-          <Button className="rounded-full shadow-md" onClick={() => setShowForm(!showForm)}>
-            <Plus className="mr-2 h-4 w-4" /> Book Appointment
+          <Button className="rounded-md shadow-xs text-xs font-semibold" onClick={() => setShowForm(!showForm)}>
+            <Plus className="mr-1.5 h-3.5 w-3.5" /> Book Consultation
           </Button>
         </div>
 
         {/* Booking Form */}
         {showForm && (
-          <Card className="glass-card border-primary/30 ring-1 ring-primary/20">
-            <CardHeader><CardTitle className="text-base flex items-center gap-2"><Plus className="h-4 w-4 text-primary" />Schedule New Appointment</CardTitle></CardHeader>
+          <Card className="border border-primary/30 ring-1 ring-primary/20 bg-card">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <Plus className="h-4 w-4 text-primary" />
+                Schedule Cardiology Consultation
+              </CardTitle>
+            </CardHeader>
             <CardContent>
-              <div className="grid md:grid-cols-2 gap-4">
-                {[
-                  { label: 'Select Doctor', type: 'select', options: ['Dr. Sarah Wilson (Cardiology)', 'Dr. Rajesh Kumar (General)', 'Dr. Meena Iyer (Dietetics)'] },
-                  { label: 'Appointment Type', type: 'select', options: ['Follow-up', 'Consultation', 'Checkup', 'Emergency'] },
-                  { label: 'Preferred Date', type: 'date' },
-                  { label: 'Preferred Time', type: 'select', options: ['09:00 AM', '10:00 AM', '11:00 AM', '02:00 PM', '03:00 PM', '04:00 PM'] },
-                ].map((f, i) => (
-                  <div key={i} className="space-y-1.5">
-                    <label className="text-sm font-medium">{f.label}</label>
-                    {f.type === 'select' ? (
-                      <select className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
-                        <option value="">Select...</option>
-                        {f.options?.map(o => <option key={o}>{o}</option>)}
-                      </select>
-                    ) : (
-                      <input type="date" className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
-                    )}
+              <form onSubmit={handleBooking} className="grid md:grid-cols-2 gap-4">
+                {error && (
+                  <div className="md:col-span-2 p-2.5 rounded-md bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
+                    {error}
                   </div>
-                ))}
+                )}
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium">Select Attending Cardiologist</label>
+                  <select
+                    className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+                    value={doctorId}
+                    onChange={(e) => setDoctorId(e.target.value)}
+                    required
+                  >
+                    {doctors.length > 0 ? (
+                      doctors.map((doc) => (
+                        <option key={doc.id} value={doc.id}>
+                          {doc.name} {doc.doctorProfile?.department ? `(${doc.doctorProfile.department})` : ''}
+                        </option>
+                      ))
+                    ) : (
+                      <option value="">No physicians currently registered</option>
+                    )}
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium">Consultation Type</label>
+                  <select
+                    className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+                    value={type}
+                    onChange={(e) => setType(e.target.value)}
+                  >
+                    <option value="Follow-up">Post-Assessment Follow-up</option>
+                    <option value="Diagnostic Consultation">Diagnostic Consultation</option>
+                    <option value="ECG Review">ECG Holter Review</option>
+                    <option value="Echocardiography Review">Echocardiography (EchoNet) Review</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium">Preferred Date</label>
+                  <input
+                    type="date"
+                    required
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium">Preferred Time</label>
+                  <select
+                    className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+                    value={time}
+                    onChange={(e) => setTime(e.target.value)}
+                  >
+                    <option value="09:00 AM">09:00 AM</option>
+                    <option value="10:00 AM">10:00 AM</option>
+                    <option value="11:00 AM">11:00 AM</option>
+                    <option value="02:00 PM">02:00 PM</option>
+                    <option value="03:00 PM">03:00 PM</option>
+                    <option value="04:00 PM">04:00 PM</option>
+                  </select>
+                </div>
+
                 <div className="md:col-span-2 space-y-1.5">
-                  <label className="text-sm font-medium">Reason / Notes</label>
-                  <textarea className="w-full h-20 rounded-md border border-input bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring" placeholder="Describe your symptoms or reason for visit..." />
+                  <label className="text-xs font-medium">Clinical Context / Patient Symptoms</label>
+                  <textarea
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="w-full h-20 rounded-md border border-input bg-background px-3 py-2 text-xs resize-none focus:outline-none focus:ring-1 focus:ring-ring"
+                    placeholder="Describe symptoms, recent blood pressure readings, or referral notes..."
+                  />
                 </div>
+
                 <div className="md:col-span-2 flex gap-3">
-                  <Button className="flex-1 rounded-full">Confirm Booking</Button>
-                  <Button variant="outline" className="rounded-full" onClick={() => setShowForm(false)}>Cancel</Button>
+                  <Button type="submit" disabled={isSubmitting} className="flex-1 rounded-md h-8 text-xs font-semibold">
+                    {isSubmitting ? (
+                      <span className="flex items-center gap-2">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Confirming with Registry...
+                      </span>
+                    ) : (
+                      'Confirm Appointment'
+                    )}
+                  </Button>
+                  <Button type="button" variant="outline" className="rounded-md h-8 text-xs" onClick={() => setShowForm(false)}>
+                    Cancel
+                  </Button>
                 </div>
-              </div>
+              </form>
             </CardContent>
           </Card>
         )}
 
         {/* Upcoming */}
-        <Card className="glass-card border-border/50">
-          <CardHeader><CardTitle className="text-base flex items-center gap-2"><AlertCircle className="h-4 w-4 text-blue-500" />Upcoming Appointments ({APPOINTMENTS.length})</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            {APPOINTMENTS.map(apt => {
-              const Icon = statusIcon(apt.status);
-              return (
-                <div key={apt.id} className="flex items-start gap-4 p-4 rounded-xl bg-blue-500/5 border border-blue-500/20">
-                  <div className="h-12 w-12 rounded-xl bg-blue-500/20 flex items-center justify-center shrink-0">
-                    <Calendar className="h-6 w-6 text-blue-500" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span className="font-semibold">{apt.date}</span>
-                      <span className="text-muted-foreground text-sm">·</span>
-                      <span className="text-muted-foreground text-sm flex items-center gap-1"><Clock className="h-3 w-3" />{apt.time}</span>
-                      <Badge className={`text-xs border ml-auto ${statusStyle(apt.status)}`}><Icon className="h-3 w-3 mr-1" />{apt.status}</Badge>
+        <Card className="border-border bg-card shadow-xs">
+          <CardHeader className="pb-3 border-b border-border/70">
+            <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 text-primary" />
+                Upcoming Consultations ({upcomingAppointments.length})
+              </span>
+              {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 space-y-3">
+            {upcomingAppointments.length > 0 ? (
+              upcomingAppointments.map((apt) => {
+                const Icon = statusIcon(apt.status);
+                return (
+                  <div key={apt.id} className="flex items-start gap-4 p-3.5 rounded-lg bg-primary/5 border border-primary/20 text-xs">
+                    <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                      <Calendar className="h-5 w-5 text-primary" />
                     </div>
-                    <div className="flex items-center gap-1.5 mb-1.5">
-                      <User className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span className="font-medium text-sm">{apt.doctor}</span>
-                      <span className="text-xs text-muted-foreground">· {apt.dept} · {apt.type}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap mb-1">
+                        <span className="font-semibold text-foreground">{apt.date}</span>
+                        <span className="text-muted-foreground">·</span>
+                        <span className="text-muted-foreground flex items-center gap-1 font-mono">
+                          <Clock className="h-3 w-3" />
+                          {apt.time}
+                        </span>
+                        <Badge className={`text-[10px] font-mono border ml-auto uppercase ${statusStyle(apt.status)}`}>
+                          <Icon className="h-3 w-3 mr-1" />
+                          {apt.status}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center gap-1.5 mb-1 text-muted-foreground">
+                        <User className="h-3.5 w-3.5" />
+                        <span className="font-medium text-foreground">{apt.doctor}</span>
+                        <span>· {apt.dept} · {apt.type}</span>
+                      </div>
+                      {apt.notes && <p className="text-[11px] text-muted-foreground">{apt.notes}</p>}
                     </div>
-                    <p className="text-xs text-muted-foreground">{apt.notes}</p>
                   </div>
-                  <div className="flex flex-col gap-1.5 shrink-0">
-                    <Button variant="outline" size="sm" className="text-xs rounded-full h-7">Reschedule</Button>
-                    <Button variant="ghost" size="sm" className="text-xs rounded-full h-7 text-red-500 hover:text-red-600">Cancel</Button>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })
+            ) : (
+              <div className="p-8 text-center border border-dashed border-border rounded-lg space-y-2">
+                <Calendar className="h-7 w-7 text-muted-foreground mx-auto" />
+                <p className="text-xs font-semibold text-foreground">No Upcoming Consultations Scheduled</p>
+                <p className="text-[11px] text-muted-foreground max-w-sm mx-auto">
+                  There are no future appointments on record. Use the button above to book a consultation with an attending cardiologist.
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
 
         {/* Past */}
-        <Card className="glass-card border-border/50">
-          <CardHeader><CardTitle className="text-base flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-green-500" />Past Appointments</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            {PAST_APPOINTMENTS.map(apt => {
-              const Icon = statusIcon(apt.status);
-              return (
-                <div key={apt.id} className="flex items-start gap-4 p-4 rounded-xl bg-muted/40 border border-border/50 opacity-80">
-                  <div className="h-12 w-12 rounded-xl bg-muted flex items-center justify-center shrink-0">
-                    <Calendar className="h-6 w-6 text-muted-foreground" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span className="font-semibold">{apt.date}</span>
-                      <span className="text-muted-foreground text-sm">· {apt.time}</span>
-                      <Badge className={`text-xs border ml-auto ${statusStyle(apt.status)}`}><Icon className="h-3 w-3 mr-1" />{apt.status}</Badge>
+        <Card className="border-border bg-card shadow-xs">
+          <CardHeader className="pb-3 border-b border-border/70">
+            <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              Historical Completed Consultations ({pastAppointments.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 space-y-3">
+            {pastAppointments.length > 0 ? (
+              pastAppointments.map((apt) => {
+                const Icon = statusIcon(apt.status);
+                return (
+                  <div key={apt.id} className="flex items-start gap-4 p-3.5 rounded-lg bg-muted/30 border border-border text-xs">
+                    <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center shrink-0">
+                      <Calendar className="h-5 w-5 text-muted-foreground" />
                     </div>
-                    <div className="flex items-center gap-1.5 mb-1.5">
-                      <User className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span className="font-medium text-sm">{apt.doctor}</span>
-                      <span className="text-xs text-muted-foreground">· {apt.dept} · {apt.type}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap mb-1">
+                        <span className="font-semibold text-foreground">{apt.date}</span>
+                        <span className="text-muted-foreground">· {apt.time}</span>
+                        <Badge className={`text-[10px] font-mono border ml-auto uppercase ${statusStyle(apt.status)}`}>
+                          <Icon className="h-3 w-3 mr-1" />
+                          {apt.status}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-muted-foreground">
+                        <User className="h-3.5 w-3.5" />
+                        <span className="font-medium text-foreground">{apt.doctor}</span>
+                        <span>· {apt.dept} · {apt.type}</span>
+                      </div>
+                      {apt.notes && <p className="text-[11px] text-muted-foreground mt-1">{apt.notes}</p>}
                     </div>
-                    <p className="text-xs text-muted-foreground">{apt.notes}</p>
                   </div>
-                  <Button variant="ghost" size="sm" className="text-xs rounded-full shrink-0">Notes</Button>
-                </div>
-              );
-            })}
+                );
+              })
+            ) : (
+              <div className="p-6 text-center border border-dashed border-border rounded-lg space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">No historical appointment records found in your clinical record.</p>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

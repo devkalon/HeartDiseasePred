@@ -55,3 +55,9 @@ __pycache__/
 .pytest_cache/
 
 cardioai-app.zip
+
+# dataset
+Dataset/
+Docs/
+Documentation/
+diagrams/

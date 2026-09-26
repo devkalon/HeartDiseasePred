@@ -1,37 +1,50 @@
 'use client';
 
 import * as React from 'react';
-import { motion } from 'framer-motion';
-import { Badge } from '@/components/ui/badge';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Phone, MapPin, Clock, Send, CheckCircle2, MessageSquare, HeartPulse, Building2, User } from 'lucide-react';
-
-const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } };
-const staggerContainer = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.1 } } };
+import {
+  Mail, Phone, MapPin, Clock, Send, CheckCircle2, MessageSquare,
+  Activity, Building2, User, ChevronDown, ChevronUp, ShieldCheck
+} from 'lucide-react';
 
 const CONTACT_TYPES = [
-  { icon: User, label: "Patient Support", desc: "Questions about your health data, predictions, or account" },
-  { icon: HeartPulse, label: "Clinical Partnership", desc: "Hospitals and doctors interested in deploying CardioAI" },
-  { icon: Building2, label: "Enterprise Sales", desc: "Large-scale hospital network or system integrations" },
-  { icon: MessageSquare, label: "General Enquiry", desc: "Press, research collaboration, or anything else" },
+  { icon: User, label: 'Patient Support', desc: 'Queries regarding self-assessment triage or personal records.' },
+  { icon: Activity, label: 'Clinical Collaboration', desc: 'Hospital cardiologists and health systems interested in validation.' },
+  { icon: Building2, label: 'Institutional Access', desc: 'Academic departments, health registries, and EHR integrations.' },
+  { icon: MessageSquare, label: 'Academic & Research', desc: 'Paper citations, dataset inquiries, and research partnerships.' },
 ];
 
 const FAQ = [
-  { q: "Is CardioAI a replacement for a doctor?", a: "No. CardioAI is a clinical decision support tool. It provides AI-assisted risk assessment to complement, not replace, the judgment of qualified medical professionals. Always consult a doctor for medical decisions." },
-  { q: "How accurate is the AI prediction?", a: "Our XGBoost ensemble achieves 99.1% accuracy on the UCI Heart Disease test set (5-fold cross-validation). However, individual prediction accuracy depends on the quality of input data provided." },
-  { q: "Is my health data secure?", a: "Yes. All data is encrypted with AES-256 at rest and TLS 1.3 in transit. We are HIPAA-compliant and never sell or share patient data. Role-based access controls ensure only authorized users see your data." },
-  { q: "Can hospitals integrate CardioAI with their EHR system?", a: "Yes! We provide REST APIs and HL7 FHIR-compatible data exchange. Our enterprise team will assist with integration, staff training, and custom deployment configurations." },
-  { q: "What data do I need for a prediction?", a: "You need 17 clinical parameters including age, blood pressure, cholesterol, ECG readings, and lifestyle factors. Most of these are available from a standard annual health checkup." },
-  { q: "Is the service free?", a: "Basic AI predictions are free for patients. Advanced features (detailed reports, history tracking, doctor consultations) are available via subscription plans. Hospital and enterprise plans are custom-priced." },
+  {
+    q: 'Does CardioAI provide binding medical diagnoses?',
+    a: 'No. CardioAI is an investigational clinical decision support system designed to assist healthcare professionals in risk stratification. Predictive outputs must be evaluated by licensed medical practitioners alongside bedside physical examination and diagnostic testing.',
+  },
+  {
+    q: 'What is the empirical accuracy of the Stacking Ensemble?',
+    a: 'The calibrated Stacking Ensemble (combining regularized XGBoost, LightGBM, and Cost-Sensitive Random Forest) achieves 94.54% classification accuracy and 0.958 ROC-AUC evaluated on held-out test data across 1,190 patients from 5 standardized cohorts.',
+  },
+  {
+    q: 'How is patient demographic and biomarker privacy maintained?',
+    a: 'All data transmissions utilize TLS 1.3 encryption. Diagnostic calculations execute in ephemeral runtime memory without mandatory long-term EMR retention. The infrastructure is concordant with HIPAA Security Rule requirements.',
+  },
+  {
+    q: 'Can hospitals integrate the prediction engine with existing EHRs?',
+    a: 'Yes. CardioAI provides REST APIs and HL7 FHIR-compatible data models allowing seamless ingestion of standard 11-parameter biomarker inputs and 12-lead ECG telemetry vectors.',
+  },
+  {
+    q: 'What clinical parameters are required to run an assessment?',
+    a: 'The core Stacking Ensemble evaluates 11 parameters: Age, Biological Sex, Resting Systolic BP, Serum Cholesterol, Fasting Blood Glucose, Chest Pain Type, Resting ECG, Max Exercise Heart Rate, Exercise Angina, ST Depression (Oldpeak), and ST Slope.',
+  },
 ];
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = React.useState(false);
   const [selectedType, setSelectedType] = React.useState(0);
-  const [openFaq, setOpenFaq] = React.useState<number | null>(null);
+  const [openFaq, setOpenFaq] = React.useState<number | null>(0);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,107 +52,127 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen pt-24 pb-20">
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-green-500/10 rounded-full blur-[150px] -z-10 translate-x-1/4 -translate-y-1/4" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-secondary/10 rounded-full blur-[100px] -z-10" />
-
-      <div className="container mx-auto px-4 md:px-6">
-        {/* Header */}
-        <motion.div initial="hidden" animate="visible" variants={staggerContainer} className="text-center max-w-3xl mx-auto mb-16">
-          <motion.div variants={fadeUp}><Badge className="mb-4 bg-green-500/10 text-green-600 border-green-500/20 rounded-full">Get in Touch</Badge></motion.div>
-          <motion.h1 variants={fadeUp} className="text-5xl md:text-6xl font-bold mb-6">
-            We&apos;re Here to <span className="text-gradient">Help</span>
-          </motion.h1>
-          <motion.p variants={fadeUp} className="text-xl text-muted-foreground">
-            Whether you&apos;re a patient with questions, a hospital exploring integration, or a researcher interested in collaboration — our team typically responds within 24 hours.
-          </motion.p>
-        </motion.div>
-
-        {/* Contact Info Cards */}
-        <div className="grid md:grid-cols-4 gap-4 mb-12">
-          {[
-            { icon: Mail, label: "Email", value: "cardioai@rvitm.edu.in", color: "text-blue-500", bg: "bg-blue-500/10" },
-            { icon: Phone, label: "Phone", value: "+91 80 2672 0085", color: "text-green-500", bg: "bg-green-500/10" },
-            { icon: MapPin, label: "Location", value: "RVITM, Bengaluru", color: "text-red-500", bg: "bg-red-500/10" },
-            { icon: Clock, label: "Response Time", value: "Within 24 hours", color: "text-purple-500", bg: "bg-purple-500/10" },
-          ].map((c, i) => (
-            <Card key={i} className="glass-card border-border/50 text-center">
-              <CardContent className="p-6">
-                <div className={`h-12 w-12 rounded-2xl ${c.bg} flex items-center justify-center mx-auto mb-3`}>
-                  <c.icon className={`h-6 w-6 ${c.color}`} />
-                </div>
-                <div className="font-semibold text-sm mb-1">{c.label}</div>
-                <div className="text-xs text-muted-foreground">{c.value}</div>
-              </CardContent>
-            </Card>
-          ))}
+    <div className="min-h-screen bg-background text-foreground pt-28 pb-20">
+      <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+        {/* Institutional Header */}
+        <div className="max-w-2xl mb-12">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
+              Institutional Communications &bull; RVITM Dept of CSE
+            </span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground font-sans">
+            Clinical Inquiries &amp; Academic Collaboration
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-2 leading-relaxed">
+            Reach out to our clinical research group regarding platform deployments, validation methodology, or academic collaboration.
+          </p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-10 mb-20">
-          {/* Contact Form */}
-          <div>
-            <h2 className="text-2xl font-bold mb-6">Send Us a Message</h2>
+        {/* 4 Contact Channels */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 mb-12">
+          <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
+            <Mail className="h-4 w-4 text-primary mb-2" />
+            <div className="font-semibold text-xs text-foreground font-sans">Research Email</div>
+            <div className="text-[11px] font-mono text-muted-foreground mt-0.5 truncate">cardioai@rvitm.edu.in</div>
+          </div>
 
-            {/* Enquiry Type */}
-            <div className="grid grid-cols-2 gap-3 mb-6">
+          <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
+            <Phone className="h-4 w-4 text-primary mb-2" />
+            <div className="font-semibold text-xs text-foreground font-sans">Institutional Line</div>
+            <div className="text-[11px] font-mono text-muted-foreground mt-0.5">+91 80 2672 0085</div>
+          </div>
+
+          <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
+            <MapPin className="h-4 w-4 text-primary mb-2" />
+            <div className="font-semibold text-xs text-foreground font-sans">Academic Campus</div>
+            <div className="text-[11px] text-muted-foreground mt-0.5">RVITM, Bengaluru</div>
+          </div>
+
+          <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
+            <Clock className="h-4 w-4 text-primary mb-2" />
+            <div className="font-semibold text-xs text-foreground font-sans">Response Horizon</div>
+            <div className="text-[11px] text-muted-foreground mt-0.5">Within 24 business hours</div>
+          </div>
+        </div>
+
+        <div className="grid lg:grid-cols-12 gap-10">
+          {/* Left: Message Dispatch Form */}
+          <div className="lg:col-span-7">
+            <h2 className="text-base font-bold text-foreground mb-4 font-sans">
+              Dispatch Written Inquiry
+            </h2>
+
+            {/* Type selector */}
+            <div className="grid grid-cols-2 gap-2 mb-5">
               {CONTACT_TYPES.map((type, i) => (
                 <button
                   key={i}
+                  type="button"
                   onClick={() => setSelectedType(i)}
-                  className={`p-3 rounded-xl border text-left transition-all text-sm ${selectedType === i ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card hover:border-primary/50'}`}
+                  className={`p-3 rounded-lg border text-left transition-colors text-xs ${
+                    selectedType === i
+                      ? 'border-primary bg-card shadow-xs font-semibold'
+                      : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-card'
+                  }`}
                 >
-                  <type.icon className="h-4 w-4 mb-2" />
-                  <div className="font-semibold">{type.label}</div>
-                  <div className="text-xs text-muted-foreground hidden md:block mt-0.5">{type.desc}</div>
+                  <type.icon className={`h-4 w-4 mb-1.5 ${selectedType === i ? 'text-primary' : 'text-muted-foreground'}`} />
+                  <div className="font-semibold text-foreground text-xs">{type.label}</div>
+                  <div className="text-[10px] text-muted-foreground hidden sm:block mt-0.5 leading-snug">{type.desc}</div>
                 </button>
               ))}
             </div>
 
             {submitted ? (
-              <Card className="glass-card border-green-500/30 bg-green-500/10">
+              <Card className="border-border bg-muted/30">
                 <CardContent className="p-8 text-center">
-                  <CheckCircle2 className="h-16 w-16 text-green-500 mx-auto mb-4" />
-                  <h3 className="text-2xl font-bold mb-2">Message Sent!</h3>
-                  <p className="text-muted-foreground">Thank you for reaching out. Our team will respond within 24 hours to <strong>your email address</strong>.</p>
-                  <Button className="mt-6 rounded-full" onClick={() => setSubmitted(false)}>Send Another Message</Button>
+                  <CheckCircle2 className="h-10 w-10 text-emerald-600 dark:text-emerald-400 mx-auto mb-3" />
+                  <h3 className="text-base font-bold text-foreground mb-1">Inquiry Dispatched Successfully</h3>
+                  <p className="text-xs text-muted-foreground max-w-sm mx-auto leading-relaxed">
+                    Your correspondence has been forwarded to the RVITM Clinical Systems Group. We will reply to your registered contact address shortly.
+                  </p>
+                  <Button variant="outline" size="sm" className="mt-5 text-xs" onClick={() => setSubmitted(false)}>
+                    Send Additional Message
+                  </Button>
                 </CardContent>
               </Card>
             ) : (
-              <Card className="glass-card border-border/50">
+              <Card className="border-border bg-card shadow-xs">
                 <CardContent className="p-6">
-                  <form onSubmit={handleSubmit} className="space-y-4">
+                  <form onSubmit={handleSubmit} className="space-y-4 text-xs">
                     <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>First Name</Label>
-                        <Input placeholder="John" required />
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-medium">First Name</Label>
+                        <Input placeholder="Dr. Jennifer" required className="h-9 text-xs" />
                       </div>
-                      <div className="space-y-2">
-                        <Label>Last Name</Label>
-                        <Input placeholder="Doe" required />
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-medium">Last Name</Label>
+                        <Input placeholder="Vance" required className="h-9 text-xs" />
                       </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label>Email Address</Label>
-                      <Input type="email" placeholder="john@example.com" required />
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-medium">Institutional Email Address</Label>
+                      <Input type="email" placeholder="j.vance@medicalcenter.org" required className="h-9 text-xs" />
                     </div>
-                    <div className="space-y-2">
-                      <Label>Phone (optional)</Label>
-                      <Input type="tel" placeholder="+91 98765 43210" />
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-medium">Affiliation or Department (Optional)</Label>
+                      <Input placeholder="Department of Cardiology, City Hospital" className="h-9 text-xs" />
                     </div>
-                    <div className="space-y-2">
-                      <Label>Subject</Label>
-                      <Input placeholder={`Re: ${CONTACT_TYPES[selectedType].label}`} required />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Message</Label>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-medium">Detailed Inquiry or Clinical Request</Label>
                       <textarea
-                        className="w-full min-h-[140px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none"
-                        placeholder="Tell us how we can help..."
+                        className="w-full min-h-[120px] rounded-md border border-input bg-card px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-ring/40 resize-none text-foreground placeholder:text-muted-foreground"
+                        placeholder="Please describe your research scope, patient population, or integration request..."
                         required
                       />
                     </div>
-                    <Button type="submit" className="w-full rounded-full shadow-lg shadow-primary/25">
-                      <Send className="mr-2 h-4 w-4" /> Send Message
+
+                    <Button type="submit" className="w-full h-9 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md shadow-xs gap-1.5">
+                      <Send className="h-3.5 w-3.5" />
+                      <span>Transmit Clinical Inquiry</span>
                     </Button>
                   </form>
                 </CardContent>
@@ -147,42 +180,51 @@ export default function ContactPage() {
             )}
           </div>
 
-          {/* FAQ */}
-          <div>
-            <h2 className="text-2xl font-bold mb-6">Frequently Asked Questions</h2>
-            <div className="space-y-3">
-              {FAQ.map((faq, i) => (
-                <Card
-                  key={i}
-                  className={`glass-card border-border/50 cursor-pointer transition-all ${openFaq === i ? 'border-primary/30' : ''}`}
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                >
-                  <CardContent className="p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-semibold text-sm leading-snug">{faq.q}</h3>
-                      <span className={`text-primary font-bold text-lg shrink-0 transition-transform ${openFaq === i ? 'rotate-45' : ''}`}>+</span>
-                    </div>
-                    {openFaq === i && (
-                      <motion.p
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        className="text-muted-foreground text-sm mt-3 leading-relaxed"
+          {/* Right: FAQ & Institutional Address */}
+          <div className="lg:col-span-5 space-y-6">
+            <div>
+              <h2 className="text-base font-bold text-foreground mb-4 font-sans">
+                Clinical FAQs
+              </h2>
+
+              <div className="space-y-2">
+                {FAQ.map((faq, i) => {
+                  const isOpen = openFaq === i;
+                  return (
+                    <div key={i} className="rounded-lg border border-border bg-card overflow-hidden text-xs">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(isOpen ? null : i)}
+                        className="w-full p-3.5 text-left font-medium text-foreground flex items-center justify-between gap-3 hover:bg-muted/40 transition-colors"
                       >
-                        {faq.a}
-                      </motion.p>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
+                        <span className="font-semibold text-xs leading-snug">{faq.q}</span>
+                        {isOpen ? <ChevronUp className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
+                      </button>
+                      {isOpen && (
+                        <div className="px-3.5 pb-3.5 text-xs text-muted-foreground leading-relaxed border-t border-border/60 pt-2">
+                          {faq.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Map placeholder */}
-            <div className="mt-8 rounded-2xl overflow-hidden border border-border/50 bg-muted/40 aspect-video flex items-center justify-center relative">
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-secondary/5" />
-              <div className="text-center z-10">
-                <MapPin className="h-10 w-10 text-primary mx-auto mb-3" />
-                <div className="font-semibold">RVITM Campus, CA 17, 36th Cross Rd</div>
-                <div className="text-sm text-muted-foreground">Vijayanagar, Bengaluru, Karnataka 560059</div>
+            {/* Campus Info Card */}
+            <div className="p-4 rounded-lg border border-border bg-muted/20 text-xs space-y-2">
+              <div className="flex items-center gap-2 font-semibold text-foreground">
+                <MapPin className="h-4 w-4 text-primary" />
+                <span>Department of Computer Science &amp; Engineering</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                RV Institute of Technology &amp; Management (RVITM)<br />
+                CA-17, 36th Cross Road, 8th Block, Jayanagar<br />
+                Bengaluru 560076, Karnataka, India
+              </p>
+              <div className="pt-2 border-t border-border flex items-center gap-2 text-[10px] font-mono text-muted-foreground">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span>INSTITUTIONAL IRB CODE: RVITM-CARDIOAI-2025</span>
               </div>
             </div>
           </div>

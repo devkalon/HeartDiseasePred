@@ -1,3 +1,5 @@
+'use client';
+
 import * as React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -39,34 +41,32 @@ export function StatCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay }}
+      transition={{ duration: 0.3, delay }}
     >
-      <Card className={cn("glass-card overflow-hidden", className)}>
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <p className="text-sm font-medium text-muted-foreground">{title}</p>
-              <div className="flex items-baseline gap-2">
-                <h3 className="text-2xl font-bold tracking-tight">{value}</h3>
-                {trend && (
-                  <span className={cn(
-                    "text-xs font-medium",
-                    trend.isPositive ? "text-emerald-500" : "text-destructive"
-                  )}>
-                    {trend.isPositive ? '+' : '-'}{Math.abs(trend.value)}%
-                    {trend.label && <span className="text-muted-foreground ml-1">{trend.label}</span>}
-                  </span>
-                )}
-              </div>
-            </div>
-            <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center border", colorStyles[color])}>
-              <Icon className="h-6 w-6" />
+      <div className={cn("bg-card border border-border rounded-lg p-5 shadow-xs hover:border-foreground/20 transition-colors", className)}>
+        <div className="flex items-start justify-between">
+          <div className="space-y-1.5">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{title}</span>
+            <div className="flex items-baseline gap-2">
+              <div className="text-2xl font-bold font-mono tracking-tight text-foreground">{value}</div>
+              {trend && (
+                <span className={cn(
+                  "text-xs font-mono font-medium",
+                  trend.isPositive ? "text-emerald-500" : "text-primary"
+                )}>
+                  {trend.isPositive ? '+' : '-'}{Math.abs(trend.value)}%
+                  {trend.label && <span className="text-muted-foreground ml-1 font-sans text-[10px]">{trend.label}</span>}
+                </span>
+              )}
             </div>
           </div>
-        </CardContent>
-      </Card>
+          <div className={cn("h-9 w-9 rounded flex items-center justify-center border shrink-0", colorStyles[color])}>
+            <Icon className="h-4 w-4" />
+          </div>
+        </div>
+      </div>
     </motion.div>
   );
 }

@@ -1,7 +1,3 @@
-// ============================================
-// CardioAI - Application Constants
-// ============================================
-
 import type { UserRole } from '@/types';
 
 export const APP_NAME = 'CardioAI';
@@ -90,10 +86,6 @@ export const NAV_LINKS = [
   { label: 'Features', href: '/#features' },
   { label: 'Prediction', href: ROUTES.PREDICTION },
   { label: 'Dashboard', href: '#', isDashboard: true },
-  { label: 'Technology', href: ROUTES.TECHNOLOGY },
-  { label: 'Research', href: ROUTES.RESEARCH },
-  { label: 'Education', href: ROUTES.EDUCATION },
-  { label: 'Analytics', href: ROUTES.ANALYTICS },
   { label: 'About', href: ROUTES.ABOUT },
   { label: 'Contact', href: ROUTES.CONTACT },
 ];

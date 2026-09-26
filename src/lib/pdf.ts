@@ -27,8 +27,30 @@ export async function generatePDF(elementId: string, filename: string = 'documen
       useCORS: true,
       logging: false,
       backgroundColor: '#ffffff',
-      // Allow capturing even if there are filters/glassmorphism
       allowTaint: true,
+      onclone: (clonedDoc, clonedElement) => {
+        // html2canvas does not support modern CSS color functions like oklab/oklch from Tailwind v4.
+        // Normalize colors in the cloned DOM tree to standard rgb/rgba
+        const elements = [clonedElement, ...Array.from(clonedElement.querySelectorAll('*'))];
+        elements.forEach((node) => {
+          const el = node as HTMLElement;
+          if (!el || !el.style) return;
+          try {
+            const computed = window.getComputedStyle(el);
+            if (computed.color && (computed.color.includes('oklab') || computed.color.includes('oklch'))) {
+              el.style.color = '#1e293b';
+            }
+            if (computed.backgroundColor && (computed.backgroundColor.includes('oklab') || computed.backgroundColor.includes('oklch'))) {
+              el.style.backgroundColor = '#ffffff';
+            }
+            if (computed.borderColor && (computed.borderColor.includes('oklab') || computed.borderColor.includes('oklch'))) {
+              el.style.borderColor = '#e2e8f0';
+            }
+          } catch {
+            // Ignore style read errors
+          }
+        });
+      },
     });
 
     const imgData = canvas.toDataURL('image/png');
@@ -40,24 +62,30 @@ export async function generatePDF(elementId: string, filename: string = 'documen
       format: 'a4',
     });
 
-    const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = pdf.internal.pageSize.getHeight();
-    
-    // Calculate aspect ratio
-    const imgWidth = canvas.width;
-    const imgHeight = canvas.height;
-    const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
-    
-    const finalWidth = imgWidth * ratio;
-    const finalHeight = imgHeight * ratio;
-    
-    // Center the image if it doesn't take up the full height
-    const marginX = (pdfWidth - finalWidth) / 2;
-    const marginY = 10; // Top margin
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const marginX = 10;
+    const marginY = 10;
+    const printableWidth = pageWidth - (marginX * 2);
+    const printableHeight = (canvas.height * printableWidth) / canvas.width;
+    const pageAvailableHeight = pageHeight - (marginY * 2);
 
-    pdf.addImage(imgData, 'PNG', marginX, marginY, finalWidth, finalHeight);
+    let heightLeft = printableHeight;
+    let position = marginY;
+
+    // First page
+    pdf.addImage(imgData, 'PNG', marginX, position, printableWidth, printableHeight);
+    heightLeft -= pageAvailableHeight;
+
+    // Subsequent pages if report exceeds 1 A4 page
+    while (heightLeft > 2) {
+      position -= pageAvailableHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', marginX, position, printableWidth, printableHeight);
+      heightLeft -= pageAvailableHeight;
+    }
+
     pdf.save(filename);
-    
     return true;
   } catch (error) {
     console.error('Error generating PDF:', error);
@@ -70,3 +98,4 @@ export async function generatePDF(elementId: string, filename: string = 'documen
     element.style.overflow = originalStyle.overflow;
   }
 }
+

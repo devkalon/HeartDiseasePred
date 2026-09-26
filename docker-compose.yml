@@ -1,7 +1,4 @@
 services:
-  # ----------------------------------------------------------------------------
-  # Next.js 16 Web Application (CardioAI Clinical & Administration Platform)
-  # ----------------------------------------------------------------------------
   web:
     build:
       context: .
@@ -11,16 +8,12 @@ services:
     ports:
       - "3000:3000"
     environment:
-      # Supabase PostgreSQL Connection Strings
       - DATABASE_URL=${DATABASE_URL}
       - DIRECT_URL=${DIRECT_URL}
-      # Supabase Client Keys
       - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
       - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
       - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
-      # Authentication & Security
       - JWT_SECRET=${JWT_SECRET}
-      # ML Service internal networking (calls backend container on port 8000)
       - ML_API_URL=http://backend:8000
       - ML_API_KEY=${ML_API_KEY}
       - NODE_ENV=production
@@ -30,9 +23,6 @@ services:
     networks:
       - cardioai-network
 
-  # ----------------------------------------------------------------------------
-  # Python ML Inference Microservice (FastAPI + Scikit-Learn + XGBoost)
-  # ----------------------------------------------------------------------------
   backend:
     build:
       context: ./backend

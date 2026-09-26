@@ -4,33 +4,42 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, HeartPulse, Activity, Zap } from 'lucide-react';
+import { Menu, X, Activity, ChevronRight, Stethoscope, LayoutDashboard, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { NAV_LINKS, ROUTES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/lib/auth-context';
+
+const ROLE_DASHBOARDS: Record<string, string> = {
+  patient: '/patient/dashboard',
+  doctor: '/doctor/dashboard',
+  management: '/management/dashboard',
+  admin: '/admin/dashboard',
+};
 
 export function Navbar() {
+  const { user, isAuthenticated, logout } = useAuth();
   const [isOpen, setIsOpen] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
   const pathname = usePathname();
 
-  // Handle scroll effect
   React.useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 10);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile menu on route change during render
   const [prevPathname, setPrevPathname] = React.useState(pathname);
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
     setIsOpen(false);
   }
 
-  const isDashboard = pathname.includes('/dashboard') ||
+  const isDashboard =
+    pathname.includes('/dashboard') ||
     pathname.includes('/patient') ||
     pathname.includes('/doctor') ||
     pathname.includes('/management') ||
@@ -39,124 +48,130 @@ export function Navbar() {
   if (isDashboard) return null;
 
   return (
-    <header
-      className={cn(
-        'fixed top-0 w-full z-50 transition-all duration-300',
-        scrolled
-          ? 'bg-background/90 backdrop-blur-xl border-b border-border/80 shadow-[0_4px_24px_rgba(0,0,0,0.25)] py-2.5'
-          : 'bg-gradient-to-b from-background/90 via-background/50 to-transparent py-4'
-      )}
-    >
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="flex items-center justify-between">
-
-          {/* Logo with clinical telemetry status */}
-          <div className="flex items-center gap-4">
+    <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-200">
+      {/* Apple-Style Translucent Frosted Glass Navigation Bar */}
+      <div
+        className={cn(
+          'transition-all duration-300 border-b',
+          scrolled
+            ? 'bg-background/85 backdrop-blur-xl border-black/[0.06] dark:border-white/[0.08] shadow-[0_2px_10px_rgba(0,0,0,0.03)] py-3'
+            : 'bg-background/70 backdrop-blur-md border-black/[0.04] dark:border-white/[0.06] py-3.5'
+        )}
+      >
+        <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+          <div className="flex items-center justify-between">
+            {/* Minimalist Apple-Style Brandmark */}
             <Link href={ROUTES.HOME} className="flex items-center gap-2.5 group">
-              <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary border border-primary/30 transition-all group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-[0_0_20px_rgba(239,68,68,0.5)]">
-                <HeartPulse className="h-5 w-5" />
+              <div className="h-8 w-8 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-xs transition-transform group-hover:scale-105">
+                <Activity className="h-4 w-4" />
               </div>
-              <div className="flex flex-col">
-                <span className="text-lg font-bold tracking-tight font-sans">
-                  Cardio<span className="text-primary font-black">AI</span>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-base font-semibold tracking-tight text-foreground">
+                  Cardio<span className="text-primary font-bold">AI</span>
                 </span>
-                <span className="text-[9px] font-mono tracking-widest text-muted-foreground uppercase -mt-1 hidden sm:inline">
-                  Clinical Intelligence
+                <span className="text-[10px] text-muted-foreground font-medium">
+                  Health
                 </span>
               </div>
             </Link>
 
-            {/* Live Telemetry Beacon */}
-            <div className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-full bg-muted/40 border border-border/60 text-[11px] font-mono text-muted-foreground">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span className="text-foreground font-semibold">94.5%</span> ACC
-              <span className="text-border">|</span>
-              <Activity className="h-3 w-3 text-primary animate-pulse" />
-              <span>STACKING ENSEMBLE</span>
+            {/* Desktop Navigation Links */}
+            <nav className="hidden md:flex items-center gap-1 bg-muted/50 p-1 rounded-full border border-black/[0.04] dark:border-white/[0.06]">
+              {NAV_LINKS.map((link) => {
+                if (link.isDashboard) return null;
+                const isActive =
+                  pathname === link.href || (pathname.startsWith(link.href) && link.href !== '/');
+
+                return (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    className={cn(
+                      'px-3.5 py-1.5 text-xs font-medium rounded-full transition-all',
+                      isActive
+                        ? 'bg-card text-foreground shadow-2xs font-semibold'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-card/60'
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Header Right Actions */}
+            <div className="hidden sm:flex items-center gap-2">
+              <ThemeToggle />
+              {isAuthenticated && user ? (
+                <div className="flex items-center gap-1.5">
+                  <Link href={ROLE_DASHBOARDS[user.role] || '/patient/dashboard'}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8 px-3 text-xs font-medium border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary rounded-full gap-1.5 transition-all"
+                    >
+                      <LayoutDashboard className="h-3.5 w-3.5" />
+                      <span className="max-w-[110px] truncate">{user.name.split(' ')[0]} ({user.role})</span>
+                    </Button>
+                  </Link>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => logout('manual')}
+                    title="Sign Out"
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              ) : (
+                <Link href={ROUTES.LOGIN}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 px-3 text-xs font-medium text-muted-foreground hover:text-foreground rounded-full"
+                  >
+                    Sign In
+                  </Button>
+                </Link>
+              )}
+              <Link href={ROUTES.PREDICTION}>
+                <Button
+                  size="sm"
+                  className="h-8 px-4 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground rounded-full shadow-xs gap-1.5 active:scale-[0.98] transition-all"
+                >
+                  <Stethoscope className="h-3.5 w-3.5" />
+                  <span>Diagnostic Triage</span>
+                </Button>
+              </Link>
+            </div>
+
+            {/* Mobile Actions */}
+            <div className="flex sm:hidden items-center gap-1.5">
+              <ThemeToggle />
+              <button
+                className="p-2 rounded-xl text-foreground hover:bg-muted transition-colors"
+                onClick={() => setIsOpen(!isOpen)}
+                aria-label="Toggle navigation menu"
+              >
+                {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </button>
             </div>
           </div>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
-            {NAV_LINKS.map((link) => {
-              if (link.isDashboard) return null;
-
-              const isActive = pathname === link.href || (pathname.startsWith(link.href) && link.href !== '/');
-
-              return (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  className={cn(
-                    'relative px-3.5 py-1.5 text-xs font-medium tracking-wide transition-colors rounded-lg',
-                    isActive ? 'text-foreground font-semibold bg-muted/60' : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                  )}
-                >
-                  {link.label}
-                  {isActive && (
-                    <motion.div
-                      layoutId="navbar-active-indicator"
-                      className="absolute bottom-0 left-2 right-2 h-[2px] bg-primary rounded-full"
-                      transition={{ type: 'spring', stiffness: 400, damping: 35 }}
-                    />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Actions Deck */}
-          <div className="hidden md:flex items-center gap-2.5">
-            <Link href={ROUTES.PREDICTION}>
-              <Button size="sm" variant="outline" className="h-9 px-3.5 rounded-lg text-xs font-mono font-medium border-primary/40 bg-primary/5 hover:bg-primary/15 text-primary hover:text-primary gap-1.5 shadow-[0_0_15px_rgba(239,68,68,0.15)]">
-                <Zap className="h-3.5 w-3.5 fill-primary" /> Run Diagnostic
-              </Button>
-            </Link>
-            <div className="h-4 w-px bg-border mx-1" />
-            <Link href={ROUTES.LOGIN}>
-              <Button variant="ghost" size="sm" className="h-9 px-3 text-xs font-medium text-muted-foreground hover:text-foreground">
-                Sign In
-              </Button>
-            </Link>
-            <Link href={ROUTES.REGISTER}>
-              <Button size="sm" className="h-9 px-4 rounded-lg text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/20">
-                Register
-              </Button>
-            </Link>
-          </div>
-
-          {/* Mobile Menu Toggle */}
-          <button
-            className="md:hidden flex items-center justify-center p-2 text-foreground rounded-lg border border-border/50 bg-card/60"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
-          >
-            {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
         </div>
       </div>
 
-      {/* Mobile Navigation */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-background/98 backdrop-blur-2xl border-b border-border overflow-hidden shadow-2xl"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.15 }}
+            className="md:hidden bg-background/95 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08] shadow-lg overflow-hidden"
           >
-            <div className="container px-4 py-5 flex flex-col gap-3">
-              <div className="flex items-center justify-between pb-3 border-b border-border/50">
-                <span className="text-xs font-mono text-muted-foreground flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  Model Engine: Stacking Ensemble
-                </span>
-                <span className="text-[10px] font-mono uppercase text-primary border border-primary/30 px-2 py-0.5 rounded-full bg-primary/10">v2.0 Active</span>
-              </div>
-
+            <div className="container mx-auto px-4 py-4 flex flex-col gap-1.5">
               {NAV_LINKS.map((link) => {
                 if (link.isDashboard) return null;
                 const isActive = pathname === link.href;
@@ -165,35 +180,51 @@ export function Navbar() {
                     key={link.label}
                     href={link.href}
                     className={cn(
-                      'text-sm font-medium p-2.5 rounded-lg transition-colors flex items-center justify-between',
-                      isActive ? 'bg-primary/10 text-primary font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
+                      'text-xs font-medium px-3.5 py-2.5 rounded-xl flex items-center justify-between transition-colors',
+                      isActive
+                        ? 'bg-primary/10 text-primary font-semibold'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                     )}
                   >
                     <span>{link.label}</span>
-                    {isActive && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
+                    <ChevronRight className="h-3.5 w-3.5 opacity-40" />
                   </Link>
                 );
               })}
-              
-              <div className="h-px bg-border my-1" />
-              
-              <Link href={ROUTES.PREDICTION} className="w-full">
-                <Button className="w-full justify-center text-xs font-mono gap-2 h-10 bg-primary text-primary-foreground shadow-lg shadow-primary/25">
-                  <Zap className="h-3.5 w-3.5" /> Launch Prediction Console
-                </Button>
-              </Link>
-              
+
+              <div className="h-px bg-border/60 my-2" />
+
               <div className="grid grid-cols-2 gap-2 pt-1">
-                <Link href={ROUTES.LOGIN}>
-                  <Button variant="outline" className="w-full justify-center text-xs h-9">
-                    Sign In
-                  </Button>
-                </Link>
-                <Link href={ROUTES.REGISTER}>
-                  <Button variant="secondary" className="w-full justify-center text-xs h-9">
-                    Register
-                  </Button>
-                </Link>
+                {isAuthenticated && user ? (
+                  <>
+                    <Link href={ROLE_DASHBOARDS[user.role] || '/patient/dashboard'}>
+                      <Button variant="outline" className="w-full text-xs h-9 justify-center rounded-xl gap-1.5">
+                        <LayoutDashboard className="h-3.5 w-3.5" />
+                        Dashboard
+                      </Button>
+                    </Link>
+                    <Button
+                      variant="ghost"
+                      onClick={() => logout('manual')}
+                      className="w-full text-xs h-9 justify-center rounded-xl text-destructive hover:bg-destructive/10"
+                    >
+                      Sign Out
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Link href={ROUTES.LOGIN}>
+                      <Button variant="outline" className="w-full text-xs h-9 justify-center rounded-xl">
+                        Sign In
+                      </Button>
+                    </Link>
+                    <Link href={ROUTES.PREDICTION}>
+                      <Button className="w-full text-xs h-9 justify-center bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl">
+                        Diagnostic Triage
+                      </Button>
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </motion.div>

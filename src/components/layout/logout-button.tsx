@@ -1,27 +1,21 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
+import { useAuth } from '@/lib/auth-context';
 
 interface LogoutButtonProps {
   open?: boolean;
 }
 
 /**
- * Calls POST /api/auth/logout to clear the session cookie,
- * then navigates to /login. Uses POST so cross-site requests
- * cannot trigger a logout via a crafted <img> tag.
+ * Invokes centralized AuthProvider logout which calls /api/auth/logout,
+ * notifies open tabs via BroadcastChannel, and redirects to /login.
  */
 export function LogoutButton({ open }: LogoutButtonProps) {
-  const router = useRouter();
+  const { logout } = useAuth();
 
   const handleLogout = async () => {
-    try {
-      await fetch('/api/auth/logout', { method: 'POST' });
-    } catch {
-      // Even if the request fails, navigate to login
-    }
-    router.push('/login');
+    await logout('manual');
   };
 
   return (

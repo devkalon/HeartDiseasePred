@@ -5,6 +5,7 @@ import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { APP_NAME, APP_DESCRIPTION } from '@/lib/constants';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { AuthProvider } from '@/lib/auth-context';
 
 export const metadata: Metadata = {
   title: `${APP_NAME} — AI-Powered Heart Disease Prediction`,
@@ -21,13 +22,15 @@ export default function RootLayout({
       <body
         style={
           {
-            '--font-sans': 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif',
-            '--font-heading': '"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif',
+            '--font-sans':
+              '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif',
+            '--font-heading':
+              '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif',
             '--font-geist-mono':
-              '"Cascadia Mono", "Consolas", "Courier New", ui-monospace, monospace',
+              'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
           } as React.CSSProperties
         }
-        className="font-sans antialiased min-h-screen flex flex-col"
+        className="font-sans antialiased min-h-screen flex flex-col bg-background text-foreground"
       >
         <ThemeProvider
           attribute="class"
@@ -35,13 +38,15 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <TooltipProvider>
-            <Navbar />
-            <main className="flex-1">
-              {children}
-            </main>
-            <Footer />
-          </TooltipProvider>
+          <AuthProvider>
+            <TooltipProvider>
+              <Navbar />
+              <main className="flex-1">
+                {children}
+              </main>
+              <Footer />
+            </TooltipProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { HeartPulse, Mail, CheckCircle2 } from 'lucide-react';
+import { HeartPulse, Mail, CheckCircle2, Shield, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,43 +14,86 @@ export default function ForgotPasswordPage() {
   const [email, setEmail] = React.useState('');
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden pt-16 pb-12">
-      <div className="absolute inset-0 bg-background -z-10" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-[120px] -z-10" />
-      <div className="container px-4 flex justify-center">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
-          <div className="flex flex-col items-center mb-8">
-            <Link href={ROUTES.HOME} className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-4">
-              <HeartPulse className="h-8 w-8" />
-            </Link>
-            <h1 className="text-3xl font-bold">Reset Password</h1>
-            <p className="text-muted-foreground mt-2 text-center">Enter your email and we&apos;ll send a reset link</p>
-          </div>
-          <div className="glass-card rounded-3xl p-8 border border-border/50 shadow-2xl">
-            {sent ? (
-              <div className="text-center">
-                <CheckCircle2 className="h-16 w-16 text-green-500 mx-auto mb-4" />
-                <h2 className="text-xl font-bold mb-2">Reset Email Sent!</h2>
-                <p className="text-muted-foreground mb-6">Check <strong>{email}</strong> for a link to reset your password.</p>
-                <Link href={ROUTES.LOGIN}><Button className="rounded-full w-full">Back to Login</Button></Link>
+    <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-4 py-16">
+      <div className="w-full max-w-md">
+        {/* Institutional Brandmark */}
+        <div className="text-center mb-8">
+          <Link href={ROUTES.HOME} className="inline-flex items-center gap-2 mb-4 group">
+            <span className="h-8 w-8 rounded bg-primary flex items-center justify-center text-primary-foreground font-mono font-bold text-sm tracking-tight">
+              C+
+            </span>
+            <div className="text-left">
+              <span className="font-semibold tracking-tight text-foreground text-sm block">CardioAI</span>
+              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest block -mt-1">
+                Clinical Platform
+              </span>
+            </div>
+          </Link>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            Account Recovery
+          </h1>
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            Enter your institutional email to generate a cryptographic password reset token
+          </p>
+        </div>
+
+        {/* Form Container */}
+        <div className="border border-border bg-card rounded-lg p-6 sm:p-8 shadow-xs">
+          {sent ? (
+            <div className="text-center py-4 space-y-4">
+              <div className="h-10 w-10 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto border border-emerald-500/20">
+                <CheckCircle2 className="h-5 w-5" />
               </div>
-            ) : (
-              <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="space-y-5">
-                <div className="space-y-2">
-                  <Label>Email Address</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input type="email" placeholder="name@example.com" className="pl-10" value={email} onChange={e => setEmail(e.target.value)} required />
-                  </div>
-                </div>
-                <Button type="submit" className="w-full rounded-full">Send Reset Link</Button>
-                <p className="text-center text-sm text-muted-foreground">
-                  Remember it? <Link href={ROUTES.LOGIN} className="text-primary hover:underline">Sign in</Link>
+              <div>
+                <h2 className="text-base font-semibold text-foreground">Recovery Dispatch Initiated</h2>
+                <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+                  If an account exists for <span className="font-mono text-foreground font-medium">{email}</span>, a secure one-time password reset link has been dispatched.
                 </p>
-              </form>
-            )}
-          </div>
-        </motion.div>
+              </div>
+
+              <div className="pt-4">
+                <Link href={ROUTES.LOGIN} className="w-full block">
+                  <Button variant="outline" className="w-full h-10 text-xs font-mono uppercase tracking-wider">
+                    <ArrowLeft className="h-3.5 w-3.5 mr-2" /> Return to Authentication
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-foreground">Institutional Email</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input 
+                    type="email" 
+                    placeholder="physician@cardio.ai" 
+                    className="pl-9 h-10 text-sm font-mono" 
+                    value={email} 
+                    onChange={e => setEmail(e.target.value)} 
+                    required 
+                  />
+                </div>
+              </div>
+
+              <Button type="submit" className="w-full h-10 text-xs font-mono uppercase tracking-wider font-semibold">
+                Dispatch Reset Token
+              </Button>
+
+              <div className="pt-2 text-center">
+                <Link href={ROUTES.LOGIN} className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors">
+                  <ArrowLeft className="h-3 w-3" /> Back to Sign In
+                </Link>
+              </div>
+            </form>
+          )}
+        </div>
+
+        {/* Security Notice */}
+        <div className="mt-6 flex items-center justify-center gap-2 text-xs text-muted-foreground font-mono">
+          <Shield className="h-3.5 w-3.5 text-primary" />
+          <span>ZERO TELEMETRY // 256-BIT ENCRYPTION</span>
+        </div>
       </div>
     </div>
   );

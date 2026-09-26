@@ -1,80 +1,192 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { DoctorLayout } from '@/components/layout/doctor-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Settings, Bell, Shield, Eye, Save } from 'lucide-react';
-
-function Toggle({ defaultChecked = false }: { defaultChecked?: boolean }) {
-  const [on, setOn] = React.useState(defaultChecked);
-  return (
-    <button onClick={() => setOn(!on)} className={`relative h-6 w-11 rounded-full transition-colors ${on ? 'bg-primary' : 'bg-muted-foreground/30'}`}>
-      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : 'translate-x-0.5'}`} />
-    </button>
-  );
-}
-
-const SECTIONS = [
-  {
-    title: 'Notifications', icon: Bell, color: 'text-blue-500', bg: 'bg-blue-500/10',
-    settings: [
-      { label: 'New Patient Alert', desc: 'Email when a new high-risk patient is assigned to you', defaultOn: true },
-      { label: 'Prediction Completed', desc: 'Notify when an AI prediction finishes for your patients', defaultOn: true },
-      { label: 'Appointment Reminders', desc: 'Receive 1-hour reminders before consultations', defaultOn: true },
-      { label: 'Patient Messages', desc: 'Push notification for new messages from patients', defaultOn: false },
-    ],
-  },
-  {
-    title: 'Privacy & Access', icon: Shield, color: 'text-red-500', bg: 'bg-red-500/10',
-    settings: [
-      { label: 'Two-Factor Authentication', desc: 'Require OTP at login', defaultOn: true },
-      { label: 'Allow AI to use my notes for training', desc: 'Anonymously contribute clinical notes to improve SHAP', defaultOn: false },
-      { label: 'Session Timeout (30 min)', desc: 'Auto-logout after 30 minutes of inactivity', defaultOn: true },
-    ],
-  },
-  {
-    title: 'Display', icon: Eye, color: 'text-purple-500', bg: 'bg-purple-500/10',
-    settings: [
-      { label: 'Dark Mode', desc: 'Use dark theme in the doctor portal', defaultOn: true },
-      { label: 'Show SHAP Explanations by Default', desc: 'Always expand SHAP chart on prediction results', defaultOn: true },
-      { label: 'Compact Patient List', desc: 'Show more patients per page with reduced row height', defaultOn: false },
-    ],
-  },
-];
+import { Settings, Bell, Shield, Eye, Save, Check, Loader2 } from 'lucide-react';
 
 export default function DoctorSettingsPage() {
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+
+  const [prefs, setPrefs] = useState({
+    newPatientAlert: true,
+    predictionCompleted: true,
+    appointmentReminders: true,
+    patientMessages: false,
+    twoFactor: true,
+    contributeNotes: false,
+    sessionTimeout: true,
+    darkMode: true,
+    showShapByDefault: true,
+    compactPatientList: false,
+  });
+
+  useEffect(() => {
+    const saved = localStorage.getItem('cardioai_doctor_prefs');
+    if (saved) {
+      try {
+        setPrefs(JSON.parse(saved));
+      } catch {}
+    }
+  }, []);
+
+  const handleToggle = (key: keyof typeof prefs) => {
+    setPrefs((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const handleSaveAll = async () => {
+    setIsSaving(true);
+    setSaveSuccess(false);
+
+    try {
+      localStorage.setItem('cardioai_doctor_prefs', JSON.stringify(prefs));
+      await new Promise((r) => setTimeout(r, 400));
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <DoctorLayout>
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2"><Settings className="h-6 w-6 text-muted-foreground" />Settings</h1>
-            <p className="text-muted-foreground">Manage your doctor account preferences</p>
+            <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
+              <Settings className="h-6 w-6 text-muted-foreground" />
+              Physician Workstation Preferences
+            </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Manage clinical alerts, explainable AI display modes, and institutional security settings.
+            </p>
           </div>
-          <Button className="rounded-full shadow-md"><Save className="mr-2 h-4 w-4" />Save All</Button>
+
+          <div className="flex items-center gap-2">
+            {saveSuccess && (
+              <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium">
+                <Check className="h-3.5 w-3.5" />
+                Saved
+              </span>
+            )}
+            <Button
+              onClick={handleSaveAll}
+              disabled={isSaving}
+              className="rounded-full shadow-xs px-4 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground"
+            >
+              {isSaving ? (
+                <>
+                  <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="mr-2 h-3.5 w-3.5" />
+                  Save Preferences
+                </>
+              )}
+            </Button>
+          </div>
         </div>
-        {SECTIONS.map((section, si) => (
-          <Card key={si} className="glass-card border-border/50">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <div className={`h-8 w-8 rounded-lg ${section.bg} flex items-center justify-center`}><section.icon className={`h-4 w-4 ${section.color}`} /></div>
-                {section.title}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {section.settings.map((s, i) => (
-                <div key={i} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/40 hover:bg-muted/60 transition-colors">
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium text-sm">{s.label}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">{s.desc}</div>
-                  </div>
-                  <Toggle defaultChecked={s.defaultOn} />
+
+        {/* Notifications */}
+        <Card className="glass-card border-border/60">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <div className="h-8 w-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center">
+                <Bell className="h-4 w-4" />
+              </div>
+              Clinical Alerts &amp; Notifications
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {[
+              { key: 'newPatientAlert', label: 'New High-Risk Patient Assignment Alert', desc: 'Instant telemetry notification when a patient with >60% risk is assigned to your care' },
+              { key: 'predictionCompleted', label: 'Triage Prediction Completed Alert', desc: 'Real-time notification when CardioAI finishes ensemble ML inference for your patients' },
+              { key: 'appointmentReminders', label: 'Cardiology Consultation Reminders', desc: 'Receive 1-hour pre-consultation briefings with automated baseline biomarker summary' },
+              { key: 'patientMessages', label: 'Inbound Patient Inquiries', desc: 'Push notifications for patient questions regarding diagnostic reports' },
+            ].map((item) => (
+              <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-xs sm:text-sm text-foreground">{item.label}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</div>
                 </div>
-              ))}
-            </CardContent>
-          </Card>
-        ))}
+                <button
+                  onClick={() => handleToggle(item.key as keyof typeof prefs)}
+                  className={`relative h-6 w-11 rounded-full transition-colors ${prefs[item.key as keyof typeof prefs] ? 'bg-primary' : 'bg-muted-foreground/30'}`}
+                >
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${prefs[item.key as keyof typeof prefs] ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                </button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {/* Privacy & Security */}
+        <Card className="glass-card border-border/60">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <div className="h-8 w-8 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center">
+                <Shield className="h-4 w-4" />
+              </div>
+              Clinical Security &amp; Audit Access
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {[
+              { key: 'twoFactor', label: 'Institutional Two-Factor Authentication', desc: 'Enforce cryptographic secondary authentication on clinical login' },
+              { key: 'sessionTimeout', label: 'Strict 30-Minute Inactivity Session Termination', desc: 'Automatically terminate authenticated workstation session after 30 minutes of inactivity' },
+              { key: 'contributeNotes', label: 'Contribute De-Identified Feedback to SHAP Recalibration', desc: 'Allow confirmed diagnoses to recalibrate ensemble feature attribution weights' },
+            ].map((item) => (
+              <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-xs sm:text-sm text-foreground">{item.label}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</div>
+                </div>
+                <button
+                  onClick={() => handleToggle(item.key as keyof typeof prefs)}
+                  className={`relative h-6 w-11 rounded-full transition-colors ${prefs[item.key as keyof typeof prefs] ? 'bg-primary' : 'bg-muted-foreground/30'}`}
+                >
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${prefs[item.key as keyof typeof prefs] ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                </button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {/* Display & Telemetry */}
+        <Card className="glass-card border-border/60">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <div className="h-8 w-8 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center">
+                <Eye className="h-4 w-4" />
+              </div>
+              Diagnostic Visualization Settings
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {[
+              { key: 'showShapByDefault', label: 'Expand SHAP Feature Explanations by Default', desc: 'Automatically display waterfall feature contributions alongside prediction risk' },
+              { key: 'compactPatientList', label: 'High-Density Patient Census View', desc: 'Display condensed rows in patient registry for multi-ward rounds' },
+              { key: 'darkMode', label: 'Dark Mode Workstation Theme', desc: 'High-contrast dark mode optimized for clinical diagnostic monitors' },
+            ].map((item) => (
+              <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-xs sm:text-sm text-foreground">{item.label}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</div>
+                </div>
+                <button
+                  onClick={() => handleToggle(item.key as keyof typeof prefs)}
+                  className={`relative h-6 w-11 rounded-full transition-colors ${prefs[item.key as keyof typeof prefs] ? 'bg-primary' : 'bg-muted-foreground/30'}`}
+                >
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${prefs[item.key as keyof typeof prefs] ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                </button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
       </div>
     </DoctorLayout>
   );

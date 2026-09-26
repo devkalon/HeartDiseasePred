@@ -1,78 +1,188 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { ManagementLayout } from '@/components/layout/management-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Settings, Bell, Shield, Users, Save } from 'lucide-react';
-
-function Toggle({ defaultChecked = false }: { defaultChecked?: boolean }) {
-  const [on, setOn] = React.useState(defaultChecked);
-  return (
-    <button onClick={() => setOn(!on)} className={`relative h-6 w-11 rounded-full transition-colors ${on ? 'bg-primary' : 'bg-muted-foreground/30'}`}>
-      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : 'translate-x-0.5'}`} />
-    </button>
-  );
-}
-
-const SECTIONS = [
-  {
-    title: 'Hospital Alerts', icon: Bell, color: 'text-purple-500', bg: 'bg-purple-500/10',
-    settings: [
-      { label: 'Capacity Warnings', desc: 'Alert when any department exceeds 90% bed occupancy', defaultOn: true },
-      { label: 'Daily Revenue Summary', desc: 'Email daily billing and revenue report at 6 PM', defaultOn: true },
-      { label: 'Staffing Alerts', desc: 'Notify when doctor-to-patient ratio drops below threshold', defaultOn: false },
-    ],
-  },
-  {
-    title: 'Data Privacy & Compliance', icon: Shield, color: 'text-red-500', bg: 'bg-red-500/10',
-    settings: [
-      { label: 'Enforce 2FA for all Staff', desc: 'Require two-factor auth for all doctor and admin accounts', defaultOn: true },
-      { label: 'Automatic PHI Redaction', desc: 'Anonymize patient names in exported financial reports', defaultOn: true },
-      { label: 'Audit Logging', desc: 'Record all staff access to patient records', defaultOn: true },
-    ],
-  },
-  {
-    title: 'Staff Management', icon: Users, color: 'text-blue-500', bg: 'bg-blue-500/10',
-    settings: [
-      { label: 'Auto-approve Shift Swaps', desc: 'Allow doctors to swap shifts without management approval', defaultOn: false },
-      { label: 'Public Doctor Profiles', desc: 'Show doctor ratings and availability on patient portal', defaultOn: true },
-    ],
-  },
-];
+import { Settings, Bell, Shield, Users, Save, Check, Loader2 } from 'lucide-react';
 
 export default function ManagementSettingsPage() {
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+
+  const [policies, setPolicies] = useState({
+    capacityWarnings: true,
+    dailyRevenueSummary: true,
+    staffingAlerts: false,
+    enforce2FA: true,
+    phiRedaction: true,
+    auditLogging: true,
+    autoApproveSwaps: false,
+    publicDoctorProfiles: true,
+  });
+
+  useEffect(() => {
+    const saved = localStorage.getItem('cardioai_management_policies');
+    if (saved) {
+      try {
+        setPolicies(JSON.parse(saved));
+      } catch {}
+    }
+  }, []);
+
+  const handleToggle = (key: keyof typeof policies) => {
+    setPolicies((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const handleSavePolicies = async () => {
+    setIsSaving(true);
+    setSaveSuccess(false);
+
+    try {
+      localStorage.setItem('cardioai_management_policies', JSON.stringify(policies));
+      await new Promise((r) => setTimeout(r, 400));
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <ManagementLayout>
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2"><Settings className="h-6 w-6 text-muted-foreground" />Settings</h1>
-            <p className="text-muted-foreground">Manage hospital policies and system configurations</p>
+            <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
+              <Settings className="h-6 w-6 text-muted-foreground" />
+              Institutional Policies &amp; Governance
+            </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Configure hospital-wide clinical safety rules, PHI privacy policies, and operational thresholds.
+            </p>
           </div>
-          <Button className="rounded-full shadow-md"><Save className="mr-2 h-4 w-4" />Save Policies</Button>
+
+          <div className="flex items-center gap-2">
+            {saveSuccess && (
+              <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium">
+                <Check className="h-3.5 w-3.5" />
+                Policies Saved
+              </span>
+            )}
+            <Button
+              onClick={handleSavePolicies}
+              disabled={isSaving}
+              className="rounded-full shadow-xs px-4 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground"
+            >
+              {isSaving ? (
+                <>
+                  <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="mr-2 h-3.5 w-3.5" />
+                  Save Policies
+                </>
+              )}
+            </Button>
+          </div>
         </div>
-        {SECTIONS.map((section, si) => (
-          <Card key={si} className="glass-card border-border/50">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <div className={`h-8 w-8 rounded-lg ${section.bg} flex items-center justify-center`}><section.icon className={`h-4 w-4 ${section.color}`} /></div>
-                {section.title}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {section.settings.map((s, i) => (
-                <div key={i} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/40 hover:bg-muted/60 transition-colors">
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium text-sm">{s.label}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">{s.desc}</div>
-                  </div>
-                  <Toggle defaultChecked={s.defaultOn} />
+
+        {/* Hospital Alerts */}
+        <Card className="glass-card border-border/60">
+          <CardHeader className="pb-3 border-b border-border/50">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                <Bell className="h-4 w-4" />
+              </div>
+              Operational Telemetry Alerts
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 space-y-3">
+            {[
+              { key: 'capacityWarnings', label: 'Ward Capacity & Bed Threshold Warnings', desc: 'Trigger executive alerts when any critical department exceeds 90% bed occupancy' },
+              { key: 'dailyRevenueSummary', label: 'Automated Daily Clinical Census & Revenue Summary', desc: 'Compile daily inpatient census and departmental billing summary at 18:00 IST' },
+              { key: 'staffingAlerts', label: 'Doctor-to-Patient Ratio Alerts', desc: 'Notify Directorate when cardiologist triage queues exceed safety thresholds' },
+            ].map((item) => (
+              <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-xs sm:text-sm text-foreground">{item.label}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</div>
                 </div>
-              ))}
-            </CardContent>
-          </Card>
-        ))}
+                <button
+                  onClick={() => handleToggle(item.key as keyof typeof policies)}
+                  className={`relative h-6 w-11 rounded-full transition-colors ${policies[item.key as keyof typeof policies] ? 'bg-primary' : 'bg-muted-foreground/30'}`}
+                >
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${policies[item.key as keyof typeof policies] ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                </button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {/* Data Privacy & Compliance */}
+        <Card className="glass-card border-border/60">
+          <CardHeader className="pb-3 border-b border-border/50">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <div className="h-8 w-8 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center">
+                <Shield className="h-4 w-4" />
+              </div>
+              Data Privacy &amp; HIPAA Governance
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 space-y-3">
+            {[
+              { key: 'enforce2FA', label: 'Mandate Two-Factor Authentication for Clinical Staff', desc: 'Enforce cryptographic secondary authentication on clinician consoles' },
+              { key: 'phiRedaction', label: 'Automatic Protected Health Information (PHI) Redaction', desc: 'Anonymize patient names and identifiers in exported administrative analytics' },
+              { key: 'auditLogging', label: 'Comprehensive EHR Access Audit Logging', desc: 'Record immutable audit logs for every patient record inspection by hospital staff' },
+            ].map((item) => (
+              <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-xs sm:text-sm text-foreground">{item.label}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</div>
+                </div>
+                <button
+                  onClick={() => handleToggle(item.key as keyof typeof policies)}
+                  className={`relative h-6 w-11 rounded-full transition-colors ${policies[item.key as keyof typeof policies] ? 'bg-primary' : 'bg-muted-foreground/30'}`}
+                >
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${policies[item.key as keyof typeof policies] ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                </button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {/* Staff Management */}
+        <Card className="glass-card border-border/60">
+          <CardHeader className="pb-3 border-b border-border/50">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <div className="h-8 w-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center">
+                <Users className="h-4 w-4" />
+              </div>
+              Clinical Staff Operations
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 space-y-3">
+            {[
+              { key: 'autoApproveSwaps', label: 'Automated Shift Scheduling Approvals', desc: 'Permit attending physicians to exchange duty shifts within the same clinical department' },
+              { key: 'publicDoctorProfiles', label: 'Public Clinician Registry Directory', desc: 'Display board certifications and availability on patient scheduling portal' },
+            ].map((item) => (
+              <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-xs sm:text-sm text-foreground">{item.label}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</div>
+                </div>
+                <button
+                  onClick={() => handleToggle(item.key as keyof typeof policies)}
+                  className={`relative h-6 w-11 rounded-full transition-colors ${policies[item.key as keyof typeof policies] ? 'bg-primary' : 'bg-muted-foreground/30'}`}
+                >
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${policies[item.key as keyof typeof policies] ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                </button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
       </div>
     </ManagementLayout>
   );

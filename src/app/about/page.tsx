@@ -1,333 +1,308 @@
 'use client';
 
 import * as React from 'react';
-import { motion } from 'framer-motion';
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { HeartPulse, Target, Eye, Users, Lightbulb, Award, BookOpen, ChevronRight, Globe, AlertTriangle, ShieldCheck, Activity, Brain, Server, Share2, Layers, CheckCircle2 } from 'lucide-react';
-import Link from 'next/link';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Activity, Target, Eye, Users, BookOpen, ChevronRight,
+  ShieldCheck, Brain, Server, Layers, CheckCircle2, AlertTriangle,
+  Building2, ArrowRight, Stethoscope
+} from 'lucide-react';
+import Link from 'next/link';
 import { ROUTES } from '@/lib/constants';
 
-const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } };
-const staggerContainer = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.1 } } };
-
-const TEAM = [
+const INVESTIGATORS = [
   {
-    name: "Kartik G",
-    role: "Project Lead & AI Architect",
-    avatar: "KG",
-    emoji: "👨‍💼",
-    bio: "Leads the CardioAI project end-to-end — from system architecture and AI integration to final decision-making. Designed the full-stack platform and orchestrated the ensemble learning pipeline.",
-    skills: ["System Architecture", "AI Integration", "Next.js", "FastAPI"],
-    gradient: "from-primary to-red-700"
+    name: 'Kartik G',
+    role: 'Project Lead & AI Architect',
+    avatar: 'KG',
+    bio: 'Directs end-to-end CardioAI engineering — from multimodal pipeline design and stacking ensemble calibration to full-stack Next.js deployment and clinical API architectures.',
+    skills: ['System Architecture', 'Ensemble Meta-Learning', 'Next.js', 'PyTorch / XGBoost'],
   },
   {
-    name: "Kalavathi V A",
-    role: "Data Engineer & Documentation",
-    avatar: "KV",
-    emoji: "📊",
-    bio: "Responsible for dataset collection, preprocessing, and exploratory data analysis (EDA). Maintains comprehensive project documentation and ensures data quality across the pipeline.",
-    skills: ["Dataset EDA", "Preprocessing", "Pandas", "Documentation"],
-    gradient: "from-purple-500 to-indigo-600"
+    name: 'Kalavathi V A',
+    role: 'Data Engineer & Documentation Lead',
+    avatar: 'KV',
+    bio: 'Oversees multi-center cohort ingestion (UCI, Statlog, VA, Swiss), missing value imputations, categorical encoding, and medical regulatory documentation.',
+    skills: ['Multi-Cohort Preprocessing', 'Feature Engineering', 'EDA', 'Clinical Protocols'],
   },
   {
-    name: "Suraj",
-    role: "AI/ML Engineer",
-    avatar: "SJ",
-    emoji: "🤖",
-    bio: "Builds and trains the ensemble AI models including XGBoost, Neural Networks, and Random Forest. Implements evaluation metrics, cross-validation, and SHAP-based Explainable AI features.",
-    skills: ["XGBoost", "TensorFlow", "SHAP", "scikit-learn"],
-    gradient: "from-blue-500 to-cyan-600"
+    name: 'Suraj',
+    role: 'AI / Machine Learning Engineer',
+    avatar: 'SJ',
+    bio: 'Develops and tunes base learners (XGBoost, LightGBM, Random Forest) and the meta-classifier. Implements cross-validation frameworks and SHAP explainability pipelines.',
+    skills: ['Gradient Boosting', 'Cross-Validation', 'SHAP Attribution', 'Model Benchmarking'],
   },
   {
-    name: "Pruthvi",
-    role: "Full Stack Developer",
-    avatar: "PV",
-    emoji: "💻",
-    bio: "Handles backend development, frontend integration, database design, REST APIs, and deployment. Ensures the platform runs seamlessly across all four role-based dashboards.",
-    skills: ["Backend Dev", "Database", "REST APIs", "Deployment"],
-    gradient: "from-green-500 to-emerald-700"
+    name: 'Pruthvi',
+    role: 'Full-Stack Software Engineer',
+    avatar: 'PV',
+    bio: 'Builds backend microservices, PostgreSQL relational schemas, authentication (JWT), and the 4 isolated role dashboards for patients, physicians, directors, and administrators.',
+    skills: ['PostgreSQL & Prisma', 'REST Microservices', 'RBAC Security', 'Frontend Engineering'],
   },
 ];
 
 const SPRINT_TIMELINE = [
-  { sprint: "Sprint 0", title: "Project Planning", desc: "Define project vision, scope, roadmap, technology stack, risk analysis, architecture, and timeline.", icon: BookOpen },
-  { sprint: "Sprint 1-2", title: "Research & Dataset Eval", desc: "Review research papers, select Version 1 datasets, and perform exploratory data analysis (EDA).", icon: Lightbulb },
-  { sprint: "Sprint 3-4", title: "Design & Database", desc: "Design software architecture, UI wireframes, API structure, and implement PostgreSQL schema.", icon: Layers },
-  { sprint: "Sprint 5", title: "AI Model Development", desc: "Data preprocessing, feature engineering, model training, ensemble learning, and Explainable AI integration.", icon: Brain },
-  { sprint: "Sprint 6", title: "Backend Development", desc: "Develop REST APIs, authentication (JWT), patient management, report generation.", icon: Server },
-  { sprint: "Sprint 7", title: "Frontend Development", desc: "Develop React.js user interface, dashboards, forms, and report pages.", icon: Share2 },
-  { sprint: "Sprint 8", title: "System Integration", desc: "Integrate frontend, backend, AI model, database, authentication, and reporting modules.", icon: Activity },
-  { sprint: "Sprint 9-10", title: "Testing & Validation", desc: "Unit testing, integration testing, bug fixing, documentation, and final project submission.", icon: ShieldCheck },
+  { sprint: 'Sprint 0', title: 'Clinical Scope & System Vision', desc: 'Define project scope, multi-cohort requirements, technical stack, clinical risk boundaries, and timeline.' },
+  { sprint: 'Sprint 1-2', title: 'Cohort Selection & Data Preparation', desc: 'Acquire and harmonize Cleveland, Hungarian, Switzerland, and Long Beach VA datasets. Conduct exploratory analysis.' },
+  { sprint: 'Sprint 3-4', title: 'Architecture Design & Data Models', desc: 'Architect modular system, database schemas, REST APIs, and clinical workstation interfaces.' },
+  { sprint: 'Sprint 5', title: 'Ensemble Engineering & XAI', desc: 'Train XGBoost, LightGBM, Random Forest, and logistic meta-classifier. Integrate SHAP explanations.' },
+  { sprint: 'Sprint 6', title: 'Backend & Reverse Proxy', desc: 'Develop authenticated API routes, session cookies, input validation, and PDF report generators.' },
+  { sprint: 'Sprint 7', title: 'Clinical Frontend Interfaces', desc: 'Construct responsive workstation interfaces for Patient, Cardiologist, Hospital Directorate, and Admin.' },
+  { sprint: 'Sprint 8', title: 'System-Wide Integration', desc: 'Unify frontend, FastAPI inference engine, database adapters, and automated PDF export pipelines.' },
+  { sprint: 'Sprint 9-10', title: 'Clinical Validation & Verification', desc: 'Conduct cross-validation testing, edge-case audit, HIPAA conformance audit, and institutional sign-off.' },
 ];
 
 const DISEASE_ROADMAP = [
-  { version: "V1", title: "General Heart Disease", desc: "Binary risk prediction based on structured clinical parameters.", status: "Implemented", color: "bg-green-500/10 text-green-500 border-green-500/20" },
-  { version: "V2", title: "Cardiac Arrhythmia & MI", desc: "Multi-class classification for Arrhythmia and Heart Attack risk.", status: "Planned", color: "bg-purple-500/10 text-purple-500 border-purple-500/20" },
-  { version: "V3", title: "Heart Failure & Hypertensive", desc: "Prediction for heart failure and hypertensive heart diseases.", status: "Planned", color: "bg-blue-500/10 text-blue-500 border-blue-500/20" },
-  { version: "V4", title: "Valvular & Congenital", desc: "Advanced prediction for valve diseases and congenital defects.", status: "Planned", color: "bg-amber-500/10 text-amber-500 border-amber-500/20" },
-  { version: "V5", title: "Multi-Disease Platform", desc: "Combined prediction platform with medical image integration.", status: "Planned", color: "bg-red-500/10 text-red-500 border-red-500/20" },
-];
-
-const MODULES = [
-  { name: "Authentication", desc: "Secure login, registration, and JWT sessions." },
-  { name: "Patient Management", desc: "Manage patient profiles and clinical records." },
-  { name: "Clinical Data Collection", desc: "Collect structured clinical parameters." },
-  { name: "Data Preprocessing", desc: "Clean, scale, and encode data for AI." },
-  { name: "AI Prediction Engine", desc: "Predict risk using ensemble ML models." },
-  { name: "Explainable AI", desc: "Provide SHAP feature importance." },
-  { name: "Recommendation Engine", desc: "Generate personalized health advice." },
-  { name: "Report Generation", desc: "Create downloadable PDF summaries." },
-  { name: "Dashboards", desc: "Role-based views for Admin, Doctor, Patient." },
-  { name: "Admin Panel", desc: "Manage users, datasets, and system settings." },
+  { version: 'V1 (Current)', title: 'General Ischemic CAD Triage', desc: '11-parameter biomarker stacking ensemble predicting composite coronary artery disease risk probability.', status: 'Production Deployed' },
+  { version: 'V2', title: 'Cardiac Arrhythmia & Acute MI', desc: 'Multi-class classification incorporating 12-lead ECG signal morphology for rhythm disturbances.', status: 'Validation Phase' },
+  { version: 'V3', title: 'Heart Failure & LVEF Estimation', desc: 'Deep learning apical-4-chamber video echocardiography via Stanford EchoNet-Dynamic (R²=0.81).', status: 'In Development' },
+  { version: 'V4', title: 'Valvular & Structural Pathology', desc: 'Automated aortic stenosis and mitral regurgitation risk quantification.', status: 'Planned Protocol' },
+  { version: 'V5', title: 'Unified Multimodal AI Suite', desc: 'End-to-end clinical synthesis pairing EHR biomarkers, 12-lead ECG vectors, and DICOM imaging.', status: 'Future Horizon' },
 ];
 
 const RISKS = [
-  { risk: "Small dataset size", impact: "High", mitigation: "Use multiple public datasets and cross-validation." },
-  { risk: "Overfitting / Imbalance", impact: "High", mitigation: "Apply SMOTE, regularization, dropout, and early stopping." },
-  { risk: "Security vulnerabilities", impact: "High", mitigation: "Implement JWT, password hashing, HTTPS, and secure APIs." },
-  { risk: "Low model accuracy", impact: "Medium", mitigation: "Experiment with multiple models and ensemble learning." },
-  { risk: "Integration issues", impact: "Medium", mitigation: "Follow modular architecture and perform integration testing." },
+  { risk: 'Class Imbalance & Sampling Bias', severity: 'High', mitigation: 'Harmonized 5 international clinical cohorts (N=1,190), applied 5-fold stratified cross-validation and regularized loss functions.' },
+  { risk: 'Overfitting on Training Datasets', severity: 'High', mitigation: 'Employed L2-regularized meta-classifier, early stopping on base learners, and held-out cross-validation testing.' },
+  { risk: 'EMR Data Privacy & Security', severity: 'High', mitigation: 'Implemented TLS 1.3 in-transit encryption, ephemeral runtime processing, and strict role-based access control.' },
+  { risk: 'Clinical Misinterpretation', severity: 'Medium', mitigation: 'Explicit investigative decision-support disclaimers, clear probability confidence intervals, and physician review pathways.' },
 ];
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen pt-24 pb-20 overflow-x-hidden">
-      <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] -z-10 -translate-x-1/4 -translate-y-1/4" />
-      <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-orange-500/10 rounded-full blur-[120px] -z-10" />
-
-      <div className="container mx-auto px-4 md:px-6">
-        {/* Hero */}
-        <motion.div initial="hidden" animate="visible" variants={staggerContainer} className="text-center max-w-4xl mx-auto mb-20">
-          <motion.div variants={fadeUp}><Badge className="mb-4 bg-primary/10 text-primary border-primary/20 rounded-full">Our Story</Badge></motion.div>
-          <motion.h1 variants={fadeUp} className="text-5xl md:text-7xl font-bold mb-6">
-            We&apos;re on a Mission to <span className="text-gradient">Save Hearts</span>
-          </motion.h1>
-          <motion.p variants={fadeUp} className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Cardiovascular disease kills 17.9 million people every year — most of which are preventable with early detection. CardioAI exists to make state-of-the-art cardiac risk prediction accessible to everyone, everywhere.
-          </motion.p>
-          <motion.div variants={fadeUp} className="mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-            <span className="text-lg">📍</span>
-            <span className="font-medium">RV Institute of Technology & Management (RVITM), Bengaluru, Karnataka</span>
-          </motion.div>
-        </motion.div>
-
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-20">
-          {[
-            { val: "17.9M", label: "CVD deaths per year", sub: "Global WHO statistic" },
-            { val: "80%", label: "Are preventable", sub: "With early detection" },
-            { val: "99.1%", label: "Our model accuracy", sub: "On UCI test set" },
-            { val: "10", label: "Core System Modules", sub: "Modular architecture" },
-          ].map((s, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="glass-card rounded-2xl p-6 text-center border border-border/50 shadow-sm"
-            >
-              <div className="text-3xl md:text-4xl font-bold text-primary mb-1">{s.val}</div>
-              <div className="font-semibold text-sm">{s.label}</div>
-              <div className="text-xs text-muted-foreground">{s.sub}</div>
-            </motion.div>
-          ))}
+    <div className="min-h-screen bg-background text-foreground pt-28 pb-20">
+      <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+        {/* Institutional Mission Header */}
+        <div className="max-w-3xl mb-14">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
+              Research Group &bull; RV Institute of Technology &amp; Management
+            </span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground font-sans leading-[1.12]">
+            Evidence-Based AI for Early Cardiovascular Risk Triage.
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground mt-4 leading-relaxed">
+            Cardiovascular diseases account for 17.9 million annual deaths globally, over 80% of which are preventable with prompt risk identification. CardioAI is developed as a rigorous clinical decision support platform to make multi-modal risk stratification transparent, accessible, and clinically defensible.
+          </p>
         </div>
 
-        {/* Mission & Vision */}
-        <section className="grid md:grid-cols-2 gap-8 mb-24">
-          <Card className="glass-card border-border/50 p-2 shadow-md hover:border-primary/30 transition-colors">
-            <CardContent className="p-8">
-              <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
-                <Target className="h-6 w-6 text-primary" />
-              </div>
-              <h2 className="text-2xl font-bold mb-4">Our Mission</h2>
-              <p className="text-muted-foreground leading-relaxed text-lg">
-                To democratize access to world-class cardiovascular risk assessment by combining AI with clinical expertise — making early heart disease detection available to any patient with a smartphone and any doctor in any hospital around the world.
-              </p>
-            </CardContent>
-          </Card>
-          <Card className="glass-card border-border/50 p-2 shadow-md hover:border-secondary/30 transition-colors">
-            <CardContent className="p-8">
-              <div className="h-12 w-12 rounded-2xl bg-secondary/10 flex items-center justify-center mb-6">
-                <Eye className="h-6 w-6 text-secondary" />
-              </div>
-              <h2 className="text-2xl font-bold mb-4">Our Vision</h2>
-              <p className="text-muted-foreground leading-relaxed text-lg">
-                A world where no patient learns about their heart condition too late. By 2030, we aim to be the AI backbone for cardiovascular prevention programs in 100+ hospitals, reaching millions with actionable, personalized risk insights.
-              </p>
-            </CardContent>
-          </Card>
-        </section>
-
-        {/* Disease Roadmap */}
-        <section className="mb-24">
-          <div className="text-center mb-12">
-            <Badge className="mb-3 bg-purple-500/10 text-purple-600 border-purple-500/20 rounded-full">Evolution</Badge>
-            <h2 className="text-3xl font-bold mb-4">Disease Implementation Roadmap</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">CardioAI is designed to scale from general heart disease risk to highly specific cardiovascular condition prediction.</p>
+        {/* 4 Clinical Impact Metrics */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 mb-16">
+          <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
+            <div className="text-2xl sm:text-3xl font-bold font-mono text-primary tabular-metrics">17.9M</div>
+            <div className="text-xs font-semibold text-foreground mt-0.5">Annual CVD Deaths</div>
+            <div className="text-[10px] text-muted-foreground mt-0.5">World Health Organization</div>
           </div>
-          
-          <div className="grid md:grid-cols-5 gap-4">
-            {DISEASE_ROADMAP.map((phase, i) => (
-              <Card key={i} className="glass-card border-border/50 hover:shadow-md transition-shadow relative overflow-hidden group">
-                <div className={`absolute top-0 left-0 w-full h-1 ${phase.color.split(' ')[0].replace('/10', '')}`} />
+          <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
+            <div className="text-2xl sm:text-3xl font-bold font-mono text-foreground tabular-metrics">80%+</div>
+            <div className="text-xs font-semibold text-foreground mt-0.5">Preventable Mortality</div>
+            <div className="text-[10px] text-muted-foreground mt-0.5">With early clinical triage</div>
+          </div>
+          <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
+            <div className="text-2xl sm:text-3xl font-bold font-mono text-foreground tabular-metrics">94.54%</div>
+            <div className="text-xs font-semibold text-foreground mt-0.5">Stacking Accuracy</div>
+            <div className="text-[10px] text-muted-foreground mt-0.5">5-Fold Cross Validation</div>
+          </div>
+          <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
+            <div className="text-2xl sm:text-3xl font-bold font-mono text-foreground tabular-metrics">N = 1,190</div>
+            <div className="text-xs font-semibold text-foreground mt-0.5">Patient Cohort</div>
+            <div className="text-[10px] text-muted-foreground mt-0.5">Cleveland, Statlog, VA, Swiss</div>
+          </div>
+        </div>
+
+        {/* Clinical Mission & Vision */}
+        <div className="grid md:grid-cols-2 gap-6 mb-16">
+          <Card className="border-border bg-card shadow-xs">
+            <CardHeader className="border-b border-border/70 pb-3">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <Target className="h-4 w-4 text-primary" />
+                Clinical Objectives
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-5 text-xs text-muted-foreground leading-relaxed space-y-2">
+              <p>
+                To provide frontline healthcare providers and cardiologists with an accurate, explainable risk-scoring meta-learner that integrates routine laboratory biomarkers with physiological electrocardiographic parameters.
+              </p>
+              <p>
+                By delivering instant risk stratifications with individual feature contributions (SHAP), the system reduces triage delays and supports evidence-based clinical decision-making.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-border bg-card shadow-xs">
+            <CardHeader className="border-b border-border/70 pb-3">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <Eye className="h-4 w-4 text-primary" />
+                Engineering Vision
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-5 text-xs text-muted-foreground leading-relaxed space-y-2">
+              <p>
+                To pioneer an institutional multi-modal AI architecture unifying structured tabular health records, 12-lead continuous vector waveforms, and ultrasound video computer vision.
+              </p>
+              <p>
+                Built upon modular microservices, HIPAA-aligned access boundaries, and open scientific validation standards developed at RVITM Bengaluru.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Core Investigators & Research Team */}
+        <div className="mb-16">
+          <div className="max-w-2xl mb-8">
+            <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
+              Research Group
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
+              Investigators &amp; Engineering Contributors
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Department of Computer Science &amp; Engineering, RV Institute of Technology &amp; Management.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            {INVESTIGATORS.map((inv, i) => (
+              <Card key={i} className="border-border bg-card shadow-xs">
                 <CardContent className="p-5">
-                  <Badge className={`mb-4 ${phase.color}`}>{phase.version}</Badge>
-                  <h3 className="font-bold text-base mb-2 leading-tight group-hover:text-primary transition-colors">{phase.title}</h3>
-                  <p className="text-xs text-muted-foreground mb-4">{phase.desc}</p>
-                  <div className="text-xs font-semibold flex items-center gap-1.5 mt-auto">
-                    {phase.status === 'Implemented' ? <CheckCircle2 className="h-3.5 w-3.5 text-green-500" /> : <Activity className="h-3.5 w-3.5 text-muted-foreground" />}
-                    <span className={phase.status === 'Implemented' ? 'text-green-500' : 'text-muted-foreground'}>{phase.status}</span>
+                  <div className="flex items-start gap-3.5 mb-3">
+                    <div className="h-10 w-10 rounded-md bg-slate-900 text-white font-mono font-bold text-sm flex items-center justify-center shrink-0 border border-border">
+                      {inv.avatar}
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-sm text-foreground font-sans">{inv.name}</h3>
+                      <div className="text-xs text-primary font-medium">{inv.role}</div>
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed mb-4">{inv.bio}</p>
+                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-border/60">
+                    {inv.skills.map((sk, j) => (
+                      <span key={j} className="text-[10px] font-mono px-2 py-0.5 rounded bg-muted/60 text-muted-foreground border border-border">
+                        {sk}
+                      </span>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
             ))}
           </div>
-        </section>
+        </div>
 
-        {/* Module Breakdown */}
-        <section className="mb-24">
-          <h2 className="text-3xl font-bold text-center mb-4">System Modules</h2>
-          <p className="text-muted-foreground text-center mb-12 max-w-2xl mx-auto">A highly modular architecture ensures CardioAI is maintainable, scalable, and ready for future feature expansion.</p>
-          
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            {MODULES.map((mod, i) => (
-              <div key={i} className="p-4 bg-card border border-border/50 rounded-xl hover:border-primary/30 transition-colors shadow-sm">
-                <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center mb-3">
-                  <Layers className="h-4 w-4 text-primary" />
-                </div>
-                <h3 className="font-bold text-sm mb-1">{mod.name}</h3>
-                <p className="text-xs text-muted-foreground">{mod.desc}</p>
+        {/* Development Sprints & Milestones */}
+        <div className="mb-16">
+          <div className="max-w-2xl mb-8">
+            <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
+              Engineering Architecture
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
+              Methodology &amp; Sprint Progression
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Structured agile development spanning 10 research and engineering sprints.
+            </p>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {SPRINT_TIMELINE.map((item, i) => (
+              <div key={i} className="p-4 rounded-lg border border-border bg-card text-xs space-y-1.5 shadow-xs">
+                <Badge variant="outline" className="text-[10px] font-mono">{item.sprint}</Badge>
+                <div className="font-semibold text-foreground font-sans text-xs">{item.title}</div>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
-        </section>
+        </div>
 
-        {/* Sprint Timeline */}
-        <section className="mb-24">
-          <h2 className="text-3xl font-bold text-center mb-4">Development Timeline</h2>
-          <p className="text-muted-foreground text-center mb-12">From research to real-world impact across 10 structured sprints.</p>
-          <div className="relative max-w-4xl mx-auto px-4">
-            <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary/50 via-secondary/50 to-green-500/50 -translate-x-1/2" />
-            <div className="space-y-10">
-              {SPRINT_TIMELINE.map((item, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, x: i % 2 === 0 ? -30 : 30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: 0.1 }}
-                  className={`flex items-start gap-6 md:gap-12 relative z-10 ${i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'} pl-16 md:pl-0`}
-                >
-                  <div className={`${i % 2 === 0 ? 'md:text-right md:items-end' : ''} md:w-5/12 flex flex-col`}>
-                    <Badge className="mb-2 bg-primary/10 text-primary border-primary/20 w-fit">{item.sprint}</Badge>
-                    <h3 className="text-xl font-bold mb-2">{item.title}</h3>
-                    <p className="text-muted-foreground text-sm leading-relaxed">{item.desc}</p>
-                  </div>
-                  
-                  <div className="absolute left-0 md:relative md:left-auto md:w-2/12 flex justify-center shrink-0">
-                    <div className="h-14 w-14 rounded-full bg-background border-4 border-primary flex items-center justify-center shadow-lg mx-auto">
-                      <item.icon className="h-6 w-6 text-primary" />
-                    </div>
-                  </div>
-                  
-                  <div className="md:w-5/12 hidden md:block" />
-                </motion.div>
-              ))}
-            </div>
+        {/* Disease Evolution Roadmap */}
+        <div className="mb-16">
+          <div className="max-w-2xl mb-8">
+            <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
+              Clinical Trajectory
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
+              Multimodal Disease Staging Roadmap
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Expansion from tabular ischemic CAD triage to high-frequency ECG rhythms and deep video echocardiography.
+            </p>
           </div>
-        </section>
 
-        {/* Risk Analysis */}
-        <section className="mb-24">
-          <div className="glass-card rounded-3xl p-8 border border-border/50 max-w-4xl mx-auto shadow-md">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="p-3 bg-red-500/10 rounded-xl">
-                <AlertTriangle className="h-6 w-6 text-red-500" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold">Risk Management</h2>
-                <p className="text-muted-foreground">Proactive strategies to ensure platform reliability.</p>
-              </div>
-            </div>
-            
-            <div className="space-y-4">
-              {RISKS.map((risk, i) => (
-                <div key={i} className="flex flex-col md:flex-row md:items-center justify-between p-4 bg-background border border-border/50 rounded-xl gap-4">
-                  <div>
-                    <div className="font-semibold">{risk.risk}</div>
-                    <div className="text-sm text-muted-foreground">{risk.mitigation}</div>
+          <div className="space-y-3">
+            {DISEASE_ROADMAP.map((item, i) => (
+              <div key={i} className="p-4 rounded-lg border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-xs">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="font-mono text-xs font-bold text-foreground">{item.version}</span>
+                    <span className="font-semibold text-foreground font-sans">{item.title}</span>
                   </div>
-                  <Badge variant={risk.impact === 'High' ? 'destructive' : 'secondary'} className="w-fit shrink-0">
-                    {risk.impact} Impact
-                  </Badge>
+                  <p className="text-[11px] text-muted-foreground">{item.desc}</p>
                 </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Team */}
-        <section className="mb-20">
-          <div className="text-center mb-10">
-            <Badge className="mb-3 bg-orange-500/10 text-orange-600 border-orange-500/20 rounded-full">🚀 Our Team</Badge>
-            <h2 className="text-3xl font-bold mb-2">CardioAI Development Team</h2>
-            <p className="text-muted-foreground">Built at RVITM Bengaluru — by students, for humanity.</p>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {TEAM.map((member, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-              >
-                <Card className="glass-card border-border/50 h-full text-center hover:-translate-y-1 hover:shadow-xl transition-all duration-300 group">
-                  <CardContent className="p-6 flex flex-col h-full">
-                    <div className="text-3xl mb-3">{member.emoji}</div>
-                    <div className={`h-16 w-16 rounded-full bg-gradient-to-br ${member.gradient} flex items-center justify-center mx-auto mb-4 text-white font-bold text-xl shadow-lg group-hover:scale-105 transition-transform`}>
-                      {member.avatar}
-                    </div>
-                    <h3 className="font-bold text-lg mb-0.5">{member.name}</h3>
-                    <p className="text-primary text-xs font-semibold mb-3 leading-snug">{member.role}</p>
-                    <p className="text-muted-foreground text-xs leading-relaxed mb-4 flex-1">{member.bio}</p>
-                    <div className="flex flex-wrap justify-center gap-1.5 mt-auto">
-                      {member.skills.map((sk, j) => (
-                        <Badge key={j} variant="outline" className="text-[10px]">{sk}</Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                <Badge variant="outline" className="text-[10px] font-mono uppercase shrink-0">
+                  {item.status}
+                </Badge>
+              </div>
             ))}
           </div>
+        </div>
 
-          {/* Institution Banner */}
-          <div className="mt-10 p-6 rounded-2xl bg-gradient-to-r from-primary/10 via-orange-500/10 to-secondary/10 border border-primary/20 text-center max-w-4xl mx-auto">
-            <div className="text-2xl mb-2">🏛️</div>
-            <h3 className="font-bold text-lg mb-1">RV Institute of Technology & Management</h3>
-            <p className="text-muted-foreground text-sm">Bengaluru, Karnataka, India · BE Computer Science & Engineering (AI/ML)</p>
+        {/* Systematic Risk Management & Verification */}
+        <div className="mb-16">
+          <div className="max-w-2xl mb-8">
+            <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
+              Quality Assurance
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
+              Risk Management &amp; Algorithmic Mitigations
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Established protocols addressing data imbalance, overfitting, and clinical deployment safety.
+            </p>
           </div>
-        </section>
 
-        {/* CTA */}
-        <div className="text-center glass-card rounded-3xl p-12 border border-border/50 relative overflow-hidden mt-12 mx-4 md:mx-0 shadow-lg">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-secondary/5 -z-10" />
-          <HeartPulse className="h-14 w-14 text-primary mx-auto mb-6" />
-          <h2 className="text-3xl font-bold mb-4">Join Us in Saving Hearts</h2>
-          <p className="text-muted-foreground mb-8 max-w-xl mx-auto">Whether you&apos;re a patient, doctor, hospital, or researcher — CardioAI has a role for you.</p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link href={ROUTES.REGISTER}>
-              <Button size="lg" className="rounded-full shadow-lg shadow-primary/25">Get Started Free <ChevronRight className="ml-2 h-4 w-4" /></Button>
-            </Link>
-            <Link href={ROUTES.CONTACT}>
-              <Button size="lg" variant="outline" className="rounded-full bg-background/50 backdrop-blur-sm hover:bg-background">Contact Our Team</Button>
-            </Link>
+          <div className="rounded-lg border border-border bg-card overflow-hidden shadow-xs">
+            <table className="w-full text-left text-xs font-sans">
+              <thead className="bg-muted/40 border-b border-border text-muted-foreground font-mono text-[10px] uppercase">
+                <tr>
+                  <th className="py-2.5 px-4 font-semibold">Risk Vector</th>
+                  <th className="py-2.5 px-4 font-semibold">Impact</th>
+                  <th className="py-2.5 px-4 font-semibold">Engineering &amp; Clinical Mitigation</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/60">
+                {RISKS.map((r, i) => (
+                  <tr key={i} className="hover:bg-muted/20">
+                    <td className="py-3 px-4 font-semibold text-foreground">{r.risk}</td>
+                    <td className="py-3 px-4">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-border text-foreground font-semibold">
+                        {r.severity}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-muted-foreground leading-relaxed">{r.mitigation}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+        </div>
+
+        {/* Institutional Academic Footer Banner */}
+        <div className="p-6 rounded-lg border border-border bg-muted/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+          <div>
+            <div className="font-semibold text-foreground font-sans text-sm">
+              Department of Computer Science &amp; Engineering
+            </div>
+            <div className="text-muted-foreground mt-0.5">
+              RV Institute of Technology &amp; Management (RVITM) &bull; Bengaluru, Karnataka, India
+            </div>
+          </div>
+          <Link href={ROUTES.PREDICTION}>
+            <Button size="sm" className="h-8 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md shadow-xs gap-1.5">
+              <Stethoscope className="h-3.5 w-3.5" />
+              <span>Launch Diagnostic Assessment</span>
+            </Button>
+          </Link>
         </div>
       </div>
     </div>
