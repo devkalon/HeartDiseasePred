@@ -5,33 +5,20 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Activity, ArrowRight, Mail, Lock, Eye, EyeOff, ShieldCheck,
-  CheckCircle2, Users, Stethoscope, Building2, Cpu, AlertCircle, Sparkles, Clock
+  CheckCircle2, AlertCircle, Sparkles, Clock
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ROUTES, DEMO_ACCOUNTS } from '@/lib/constants';
+import { ROUTES } from '@/lib/constants';
 import { useAuth } from '@/lib/auth-context';
+import { SocialAuth } from '@/components/auth/social-auth';
 
 const ROLE_ROUTES: Record<string, string> = {
   patient: '/patient/dashboard',
   doctor: '/doctor/dashboard',
   management: '/management/dashboard',
   admin: '/admin/dashboard',
-};
-
-const ROLE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  patient: Users,
-  doctor: Stethoscope,
-  management: Building2,
-  admin: Cpu,
-};
-
-const ROLE_DESCRIPTIONS: Record<string, string> = {
-  patient: 'Personal Health Records',
-  doctor: 'Cardiologist Console',
-  management: 'Hospital Operations',
-  admin: 'Clinical Intelligence',
 };
 
 function LoginForm() {
@@ -44,7 +31,6 @@ function LoginForm() {
   const [password, setPassword] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
-  const [loadingDemo, setLoadingDemo] = React.useState('');
   const [error, setError] = React.useState('');
 
   // If already authenticated and not here due to explicit logout or timeout, redirect to dashboard
@@ -68,32 +54,31 @@ function LoginForm() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'Invalid credentials. Select a quick demo account below or check your entry.');
+        setError(data.error || 'Invalid credentials. Please verify your email and password.');
         setIsLoading(false);
-        setLoadingDemo('');
         return;
       }
 
       await refreshUser();
-      const role = data.user?.role || 'patient';
-      router.push(ROLE_ROUTES[role] || ROLE_ROUTES['patient']);
+      if (data.needsOnboarding) {
+        window.location.href = '/patient/onboarding';
+      } else {
+        const role = data.user?.role || 'patient';
+        window.location.href = ROLE_ROUTES[role] || ROLE_ROUTES['patient'];
+      }
     } catch {
       setError('Unable to reach authentication service. Please verify your connection.');
       setIsLoading(false);
-      setLoadingDemo('');
     }
   };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    await performLogin(email, password);
-  };
-
-  const handleDemoLogin = async (demoEmail: string, demoPassword: string, role: string) => {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
-    setLoadingDemo(role);
-    await performLogin(demoEmail, demoPassword);
+    if (!email.trim() || !password) {
+      setError('Please enter both your email address and password.');
+      return;
+    }
+    await performLogin(email.trim(), password);
   };
 
   return (
@@ -262,12 +247,13 @@ function LoginForm() {
                   </div>
 
                   <div className="pt-2">
-                    <Button
+                    <button
                       type="submit"
-                      className="w-full h-10 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-xs transition-all active:scale-[0.99] gap-1.5"
+                      onClick={handleLogin}
                       disabled={isLoading}
+                      className="w-full h-10 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-xs transition-all active:scale-[0.99] flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
                     >
-                      {isLoading && !loadingDemo ? (
+                      {isLoading ? (
                         <span className="flex items-center gap-2">
                           <span className="h-3.5 w-3.5 rounded-full border-2 border-background border-t-transparent animate-spin" />
                           Authenticating...
@@ -277,52 +263,13 @@ function LoginForm() {
                           Sign In <ArrowRight className="h-3.5 w-3.5" />
                         </span>
                       )}
-                    </Button>
+                    </button>
                   </div>
                 </form>
 
-                {/* Apple-Style Demo Access Grid */}
-                <div className="mt-8 pt-6 border-t border-border/70">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] font-medium text-muted-foreground tracking-wide">
-                      Instant Demo Workstations
-                    </span>
-                    <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-                      Testing Credentials
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {DEMO_ACCOUNTS.map((acc) => {
-                      const RoleIcon = ROLE_ICONS[acc.role] || Activity;
-                      const isTargetLoading = isLoading && loadingDemo === acc.role;
-                      return (
-                        <button
-                          key={acc.role}
-                          onClick={() => handleDemoLogin(acc.email, acc.password, acc.role)}
-                          disabled={isLoading}
-                          className="p-3 rounded-xl border border-border/80 bg-background hover:bg-muted/50 hover:border-primary/40 text-left transition-all flex flex-col justify-between disabled:opacity-60 group shadow-2xs"
-                        >
-                          <div className="flex items-center justify-between w-full mb-1">
-                            <span className="font-medium text-xs text-foreground capitalize flex items-center gap-1.5">
-                              <RoleIcon className="h-3.5 w-3.5 text-primary transition-transform group-hover:scale-110" />
-                              {acc.role}
-                            </span>
-                            {isTargetLoading ? (
-                              <span className="h-3 w-3 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-                            ) : (
-                              <span className="text-[10px] text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                                Launch &rarr;
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-[11px] text-muted-foreground truncate w-full">
-                            {ROLE_DESCRIPTIONS[acc.role] || acc.email}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                {/* Social & Alternative Sign In */}
+                <div className="mt-6">
+                  <SocialAuth mode="login" />
                 </div>
               </div>
 

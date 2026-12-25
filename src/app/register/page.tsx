@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ROUTES } from '@/lib/constants';
+import { SocialAuth } from '@/components/auth/social-auth';
 
 export default function RegisterPage() {
   const [isLoading, setIsLoading] = React.useState(false);
@@ -42,7 +43,11 @@ export default function RegisterPage() {
         throw new Error(data.error || 'Registration failed');
       }
 
-      window.location.href = ROUTES.PATIENT_DASHBOARD;
+      if (data.needsOnboarding) {
+        window.location.href = '/patient/onboarding';
+      } else {
+        window.location.href = ROUTES.PATIENT_DASHBOARD;
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Registration failed. Please try again.');
       setIsLoading(false);
@@ -230,6 +235,10 @@ export default function RegisterPage() {
                     </Button>
                   </div>
                 </form>
+
+                <div className="mt-6">
+                  <SocialAuth mode="register" />
+                </div>
               </div>
 
               <p className="text-center text-xs text-muted-foreground mt-8">

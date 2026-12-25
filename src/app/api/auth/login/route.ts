@@ -13,7 +13,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
     }
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({
+      where: { email },
+      include: { patientProfile: true },
+    });
 
     if (!user) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
@@ -26,6 +29,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 
+    let needsOnboarding = false;
+    if (user.role === "patient") {
+      if (!user.patientProfile || (!user.patientProfile.dateOfBirth && !user.patientProfile.age)) {
+        needsOnboarding = true;
+      }
+    }
+
     const token = await signToken({
       id: user.id,
       email: user.email,
@@ -35,6 +45,7 @@ export async function POST(req: Request) {
     const response = NextResponse.json({
       message: "Logged in successfully",
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
+      needsOnboarding,
     });
 
     response.cookies.set("token", token, {

@@ -9,8 +9,16 @@ const profileUpdateSchema = z.object({
   name: z.string().min(2).max(100).optional(),
   phone: z.string().max(30).optional().nullable(),
   address: z.string().max(250).optional().nullable(),
+  city: z.string().max(100).optional().nullable(),
   emergencyContact: z.string().max(150).optional().nullable(),
+  emergencyPhone: z.string().max(30).optional().nullable(),
   bloodGroup: z.string().max(10).optional().nullable(),
+  dateOfBirth: z.string().optional().nullable(),
+  age: z.number().int().min(1).max(130).optional().nullable(),
+  gender: z.string().max(20).optional().nullable(),
+  height: z.number().min(30).max(300).optional().nullable(),
+  weight: z.number().min(10).max(500).optional().nullable(),
+  medicalHistory: z.string().max(500).optional().nullable(),
 });
 
 export async function GET(req: NextRequest) {
@@ -108,7 +116,21 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
     }
 
-    const { name, phone, address, emergencyContact, bloodGroup } = parsed.data;
+    const {
+      name,
+      phone,
+      address,
+      city,
+      emergencyContact,
+      emergencyPhone,
+      bloodGroup,
+      dateOfBirth,
+      age,
+      gender,
+      height,
+      weight,
+      medicalHistory,
+    } = parsed.data;
 
     // Update User name / phone
     const updatedUser = await prisma.user.update({
@@ -119,19 +141,37 @@ export async function PATCH(req: NextRequest) {
       },
     });
 
+    const parsedDob = dateOfBirth ? new Date(dateOfBirth) : undefined;
+
     // Upsert PatientProfile fields
     const updatedProfile = await prisma.patientProfile.upsert({
       where: { userId: payload.id },
       update: {
         ...(address !== undefined && { address }),
+        ...(city !== undefined && { city }),
         ...(emergencyContact !== undefined && { emergencyContact }),
+        ...(emergencyPhone !== undefined && { emergencyPhone }),
         ...(bloodGroup !== undefined && { bloodGroup }),
+        ...(parsedDob !== undefined && { dateOfBirth: parsedDob }),
+        ...(age !== undefined && { age }),
+        ...(gender !== undefined && { gender }),
+        ...(height !== undefined && { height }),
+        ...(weight !== undefined && { weight }),
+        ...(medicalHistory !== undefined && { medicalHistory }),
       },
       create: {
         userId: payload.id,
         address: address || null,
+        city: city || null,
         emergencyContact: emergencyContact || null,
+        emergencyPhone: emergencyPhone || null,
         bloodGroup: bloodGroup || null,
+        dateOfBirth: parsedDob || null,
+        age: age || null,
+        gender: gender || null,
+        height: height || null,
+        weight: weight || null,
+        medicalHistory: medicalHistory || null,
         healthScore: 85,
         riskLevel: "low",
         status: "stable",

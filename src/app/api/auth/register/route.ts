@@ -36,7 +36,20 @@ export async function POST(req: Request) {
 
     // Hardcode role to "patient" — never trust the client for privilege level (S1)
     const user = await prisma.user.create({
-      data: { name, email, password: hashedPassword, role: "patient" },
+      data: {
+        name,
+        email,
+        password: hashedPassword,
+        role: "patient",
+        patientProfile: {
+          create: {
+            healthScore: 85,
+            riskLevel: "low",
+            status: "stable",
+          },
+        },
+      },
+      include: { patientProfile: true },
     });
 
     const token = await signToken({
@@ -48,6 +61,7 @@ export async function POST(req: Request) {
     const response = NextResponse.json({
       message: "User registered successfully",
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
+      needsOnboarding: true,
     });
 
     response.cookies.set("token", token, {
@@ -60,7 +74,16 @@ export async function POST(req: Request) {
 
     return response;
   } catch (err) {
-    console.error("[register] Error:", err instanceof Error ? err.message : err);
-    return NextResponse.json({ error: "Invalid request or server error" }, { status: 500 });
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error("[register] Error:", msg);
+    return NextResponse.json(
+      {
+        error:
+          process.env.NODE_ENV === "development"
+            ? `Database Error: ${msg}. Check DATABASE_URL in .env.local or restore your Supabase project.`
+            : "Server error. Please try again.",
+      },
+      { status: 500 }
+    );
   }
 }

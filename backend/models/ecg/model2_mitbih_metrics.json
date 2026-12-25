@@ -1,0 +1,18 @@
+{
+  "model": "Wearable/Holter Ambulatory Beat CNN (MIT-BIH)",
+  "accuracy": 62.73,
+  "classes": [
+    "N",
+    "S",
+    "V",
+    "F",
+    "Q"
+  ],
+  "descriptions": {
+    "N": "Normal Beat (Normal Sinus or Bundle Branch Block beat)",
+    "S": "Supraventricular Ectopic (Premature Atrial Contraction - PAC)",
+    "V": "Ventricular Ectopic (Premature Ventricular Contraction - PVC)",
+    "F": "Fusion Beat (Ventricular + Normal Fusion)",
+    "Q": "Unknown / Paced / Unclassifiable Beat"
+  }
+}

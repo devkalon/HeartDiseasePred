@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, Header, Depends
+from typing import Optional
+from fastapi import FastAPI, HTTPException, Header, Depends, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 import joblib
@@ -11,6 +12,9 @@ import json
 import logging
 import warnings
 from dotenv import load_dotenv
+
+# Import ECG Deep Learning inference service
+from ecg_inference import service as ecg_service
 
 # Load root .env.local and .env
 _root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -239,6 +243,96 @@ def predict_ecg(request: ECGPredictionRequest):
         label="Abnormal ECG" if prediction else "Normal ECG",
         model_used="Unified Stacking Ensemble (PTB-XL + MIT-BIH + Chapman)"
     )
+
+
+class ECGSignalPredictionRequest(BaseModel):
+    signal: list[list[float]] = Field(..., description="12-lead signal matrix (12 leads x N samples)")
+    source_name: str = Field(default="Live Ingestion", description="Source or patient tag")
+
+
+class ECGBeatPredictionRequest(BaseModel):
+    beat_waveform: list[float] = Field(..., description="128-sample single heartbeat waveform")
+    source_name: str = Field(default="Holter / Telemetry Lead", description="Source descriptor")
+
+
+@app.post("/api/v1/predict/ecg/file", dependencies=[Depends(require_api_key)])
+async def predict_ecg_file(
+    file: UploadFile = File(...),
+    modality: Optional[str] = Form(None)
+):
+    """
+    Direct ECG file inference: accepts .csv, .mat, or .txt ECG files.
+    If modality == 'holter' or file is single-column beat waveform, routes to Model 2 (MIT-BIH Beat CNN).
+    Otherwise routes to Model 1 (12-Lead Multi-Dataset ResNet).
+    """
+    try:
+        content = await file.read()
+        filename = file.filename or "uploaded_ecg.csv"
+
+        from ecg_preprocessor import parse_ecg_bytes
+        raw_arr = parse_ecg_bytes(content, filename)
+
+        # Check if single-beat Holter was requested or auto-detected:
+        is_single_beat = (
+            modality == "holter"
+            or (raw_arr.ndim == 1 and len(raw_arr) <= 500)
+            or (raw_arr.shape[0] == 1 and raw_arr.shape[1] <= 500)
+        )
+
+        if is_single_beat:
+            beat_waveform = raw_arr.flatten().tolist()
+            result = ecg_service.predict_beat(beat_waveform, source_name=f"Uploaded Beat: {filename}")
+        else:
+            result = ecg_service.predict_12lead(raw_arr, filename, is_raw_signal=True)
+
+        return result
+    except Exception as exc:
+        logger.error("ECG file prediction error: %s", exc)
+        raise HTTPException(status_code=422, detail=f"Failed to process ECG file: {str(exc)}")
+
+
+@app.post("/api/v1/predict/ecg/signal", dependencies=[Depends(require_api_key)])
+def predict_ecg_signal(request: ECGSignalPredictionRequest):
+    """Model 1: Predict directly from a raw 12-lead signal matrix."""
+    try:
+        arr = np.array(request.signal, dtype=np.float32)
+        result = ecg_service.predict_12lead(arr, request.source_name, is_raw_signal=True)
+        return result
+    except Exception as exc:
+        logger.error("ECG signal prediction error: %s", exc)
+        raise HTTPException(status_code=422, detail=f"Failed to process ECG signal: {str(exc)}")
+
+
+@app.post("/api/v1/predict/ecg/beat", dependencies=[Depends(require_api_key)])
+def predict_ecg_beat(request: ECGBeatPredictionRequest):
+    """
+    Model 2: Ambulatory single-beat arrhythmia classifier (MIT-BIH Arrhythmia Database).
+    Classifies single heartbeat into: Normal (N), Supraventricular/PAC (S), Ventricular/PVC (V), Fusion (F), Paced (Q).
+    """
+    try:
+        result = ecg_service.predict_beat(request.beat_waveform, request.source_name)
+        return result
+    except Exception as exc:
+        logger.error("ECG beat prediction error: %s", exc)
+        raise HTTPException(status_code=422, detail=f"Failed to process heartbeat: {str(exc)}")
+
+
+@app.get("/api/v1/ecg/samples")
+def get_ecg_samples():
+    """Retrieve verified benchmark ECG cases from PTB-XL, Chapman, and MIT-BIH."""
+    return {
+        "status": "ok",
+        "samples_12lead": ecg_service.samples_12lead,
+        "samples_holter": ecg_service.samples_holter,
+        "descriptions_12lead": ecg_service.model1_descriptions,
+        "descriptions_holter": ecg_service.model2_descriptions
+    }
+
+
+@app.get("/api/v1/ecg/metrics")
+def get_ecg_metrics():
+    """Retrieve deep 1D-ResNet evaluation metrics on test set."""
+    return ecg_service.metrics
 
 
 @app.get("/api/v1/models")

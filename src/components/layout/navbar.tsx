@@ -125,14 +125,11 @@ export function Navbar() {
                   </Button>
                 </div>
               ) : (
-                <Link href={ROUTES.LOGIN}>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 px-3 text-xs font-medium text-muted-foreground hover:text-foreground rounded-full"
-                  >
-                    Sign In
-                  </Button>
+                <Link
+                  href={ROUTES.LOGIN}
+                  className="h-8 px-3 text-xs font-medium text-muted-foreground hover:text-foreground rounded-full flex items-center justify-center hover:bg-muted transition-colors"
+                >
+                  Sign In
                 </Link>
               )}
               <Link href={ROUTES.PREDICTION}>
@@ -213,10 +210,12 @@ export function Navbar() {
                   </>
                 ) : (
                   <>
-                    <Link href={ROUTES.LOGIN}>
-                      <Button variant="outline" className="w-full text-xs h-9 justify-center rounded-xl">
-                        Sign In
-                      </Button>
+                    <Link
+                      href={ROUTES.LOGIN}
+                      onClick={() => setIsOpen(false)}
+                      className="w-full text-xs h-9 flex items-center justify-center rounded-xl border border-border bg-background hover:bg-muted font-medium transition-colors"
+                    >
+                      Sign In
                     </Link>
                     <Link href={ROUTES.PREDICTION}>
                       <Button className="w-full text-xs h-9 justify-center bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl">

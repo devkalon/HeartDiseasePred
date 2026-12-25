@@ -1,0 +1,58 @@
+{
+  "model": "12-Lead Multi-Dataset ResNet",
+  "datasets": "PTB-XL + Chapman ECG + PTB Diagnostic",
+  "macro_auc": 0.916,
+  "classes": [
+    "NORM",
+    "MI",
+    "STTC",
+    "CD",
+    "HYP",
+    "AFIB",
+    "ARRH"
+  ],
+  "class_metrics": {
+    "NORM": {
+      "auc": 0.9266,
+      "f1": 0.7958,
+      "recall": 0.8636,
+      "precision": 0.7379
+    },
+    "MI": {
+      "auc": 0.8996,
+      "f1": 0.7081,
+      "recall": 0.7403,
+      "precision": 0.6786
+    },
+    "STTC": {
+      "auc": 0.8791,
+      "f1": 0.5243,
+      "recall": 0.7941,
+      "precision": 0.3913
+    },
+    "CD": {
+      "auc": 0.9121,
+      "f1": 0.6596,
+      "recall": 0.775,
+      "precision": 0.5741
+    },
+    "HYP": {
+      "auc": 0.8371,
+      "f1": 0.2545,
+      "recall": 0.4375,
+      "precision": 0.1795
+    },
+    "AFIB": {
+      "auc": 0.9807,
+      "f1": 0.7727,
+      "recall": 0.8095,
+      "precision": 0.7391
+    },
+    "ARRH": {
+      "auc": 0.977,
+      "f1": 0.8966,
+      "recall": 0.9455,
+      "precision": 0.8525
+    }
+  }
+}

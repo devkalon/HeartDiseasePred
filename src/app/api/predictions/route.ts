@@ -107,67 +107,71 @@ export async function POST(req: NextRequest) {
       ? "medium"
       : "low";
 
-    // 5. If authenticated, persist to database
+    // 5. If authenticated, attempt persistence to database
     if (payload) {
-      // Determine target user (doctor assessing a patient vs patient assessing themselves)
-      const targetUserId = (["doctor", "admin"].includes(payload.role) && input.targetPatientUserId)
-        ? input.targetPatientUserId
-        : payload.id;
+      try {
+        // Determine target user (doctor assessing a patient vs patient assessing themselves)
+        const targetUserId = (["doctor", "admin"].includes(payload.role) && input.targetPatientUserId)
+          ? input.targetPatientUserId
+          : payload.id;
 
-      // Find patient profile if exists
-      const patientProfile = await prisma.patientProfile.findUnique({
-        where: { userId: targetUserId },
-      });
+        // Find patient profile if exists
+        const patientProfile = await prisma.patientProfile.findUnique({
+          where: { userId: targetUserId },
+        });
 
-      // Persist the real prediction record
-      const prediction = await prisma.predictionRecord.create({
-        data: {
-          userId:           targetUserId,
-          patientProfileId: patientProfile?.id || null,
-          age:              input.age,
-          sex:              input.sex,
-          cp:               input.chest_pain_type,
-          trestbps:         input.resting_bp,
-          chol:             input.cholesterol,
-          fbs:              input.fasting_blood_sugar,
-          restecg:          input.resting_ecg,
-          thalach:          input.max_heart_rate,
-          exang:            input.exercise_angina,
-          oldpeak:          input.oldpeak,
-          slope:            input.st_slope,
-          ca:               0,
-          thal:             0,
-          prediction:       mlData.has_disease ? 1 : 0,
-          confidence:       mlData.risk_probability,
-          riskLevel:        riskLevel,
-          modelUsed:        mlData.model_used || "Stacking Ensemble (XGBoost + LightGBM + RF)",
-        },
-      });
-
-      // Update patient profile status and health score if profile exists
-      if (patientProfile) {
-        const computedScore = Math.max(10, Math.min(99, Math.round((1 - mlData.risk_probability) * 100)));
-        await prisma.patientProfile.update({
-          where: { id: patientProfile.id },
+        // Persist the real prediction record
+        const prediction = await prisma.predictionRecord.create({
           data: {
-            riskLevel,
-            healthScore: computedScore,
-            lastSeen: new Date(),
-            status: riskLevel === "critical" ? "critical" : riskLevel === "high" ? "requires_attention" : "stable",
+            userId:           targetUserId,
+            patientProfileId: patientProfile?.id || null,
+            age:              input.age,
+            sex:              input.sex,
+            cp:               input.chest_pain_type,
+            trestbps:         input.resting_bp,
+            chol:             input.cholesterol,
+            fbs:              input.fasting_blood_sugar,
+            restecg:          input.resting_ecg,
+            thalach:          input.max_heart_rate,
+            exang:            input.exercise_angina,
+            oldpeak:          input.oldpeak,
+            slope:            input.st_slope,
+            ca:               0,
+            thal:             0,
+            prediction:       mlData.has_disease ? 1 : 0,
+            confidence:       mlData.risk_probability,
+            riskLevel:        riskLevel,
+            modelUsed:        mlData.model_used || "Stacking Ensemble (XGBoost + LightGBM + RF)",
           },
         });
-      }
 
-      return NextResponse.json({
-        message: "Cardiovascular assessment completed and recorded to patient record.",
-        savedToDatabase: true,
-        prediction: {
-          ...prediction,
-          risk_probability: mlData.risk_probability,
-          has_disease: mlData.has_disease,
-          model_used: mlData.model_used,
-        },
-      });
+        // Update patient profile status and health score if profile exists
+        if (patientProfile) {
+          const computedScore = Math.max(10, Math.min(99, Math.round((1 - mlData.risk_probability) * 100)));
+          await prisma.patientProfile.update({
+            where: { id: patientProfile.id },
+            data: {
+              riskLevel,
+              healthScore: computedScore,
+              lastSeen: new Date(),
+              status: riskLevel === "critical" ? "critical" : riskLevel === "high" ? "requires_attention" : "stable",
+            },
+          });
+        }
+
+        return NextResponse.json({
+          message: "Cardiovascular assessment completed and recorded to patient record.",
+          savedToDatabase: true,
+          prediction: {
+            ...prediction,
+            risk_probability: mlData.risk_probability,
+            has_disease: mlData.has_disease,
+            model_used: mlData.model_used,
+          },
+        });
+      } catch (dbErr) {
+        console.warn("[predictions/route] Database persistence unavailable; returning session triage:", dbErr);
+      }
     }
 
     // 6. Unregistered/Guest Assessment — return genuine prediction without inventing DB records

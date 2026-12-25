@@ -48,6 +48,7 @@ model User {
 
   // Records & Appointments
   predictions        PredictionRecord[]
+  ecgRecords         ECGRecord[]        @relation("UserECGRecords")
   doctorAppointments Appointment[]      @relation("DoctorAppointments")
   auditLogs          AuditLog[]
 
@@ -91,6 +92,7 @@ model PatientProfile {
   updatedAt        DateTime @updatedAt
 
   predictions      PredictionRecord[]
+  ecgRecords       ECGRecord[]      @relation("PatientECGRecords")
   appointments     Appointment[]
 
   @@index([administrationId])
@@ -216,3 +218,31 @@ model Dataset {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 }
+
+model ECGRecord {
+  id               String   @id @default(uuid())
+  userId           String
+  user             User     @relation("UserECGRecords", fields: [userId], references: [id], onDelete: Cascade)
+
+  patientProfileId String?
+  patientProfile   PatientProfile? @relation("PatientECGRecords", fields: [patientProfileId], references: [id], onDelete: SetNull)
+
+  filename         String?
+  sourceType       String   @default("upload") // upload, benchmark, simulated
+  primaryDiagnosis String   // NORM, MI, STTC, CD, HYP
+  diagnosisTitle   String
+  isAbnormal       Boolean  @default(false)
+  riskLevel        String   @default("low") // low, medium, high, critical
+  confidence       Float    // 0.0 - 100.0
+  probabilities    Json?    // Detailed probability map
+  clinicalNotes    String?
+  leadDataPreview  Json?    // Decimated 12-lead points for chart reload
+
+  createdAt        DateTime @default(now())
+
+  @@index([userId])
+  @@index([patientProfileId])
+  @@index([riskLevel])
+  @@index([createdAt(sort: Desc)])
+}
+

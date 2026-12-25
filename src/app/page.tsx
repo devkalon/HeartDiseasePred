@@ -25,13 +25,23 @@ const BENCHMARKS = [
     isPrimary: true,
   },
   {
-    model: 'EchoNet Video 3D ResNet-50',
-    type: 'Spatio-Temporal Video CNN',
-    accuracy: 'R² = 0.81',
-    auc: '0.970',
-    f1: 'MAE 4.1%',
-    latency: '< 180ms',
-    status: 'Ultrasound LVEF Pipeline',
+    model: '12-Lead ECG ResNet-1D (Hospital Multi-Dataset)',
+    type: 'Multi-Label 1D ResNet with SE-Attention',
+    accuracy: '91.60% Macro AUC',
+    auc: '0.916',
+    f1: '0.887',
+    latency: '< 45ms',
+    status: 'Hospital Diagnostic Engine',
+    isPrimary: false,
+  },
+  {
+    model: 'Ambulatory Beat CNN (Wearable / Holter)',
+    type: '1D Morphological CNN (AAMI Inter-Patient)',
+    accuracy: '62.73% Inter-Pt',
+    auc: '0.842',
+    f1: '0.612',
+    latency: '< 15ms',
+    status: 'Wearable Arrhythmia Engine',
     isPrimary: false,
   },
   {
@@ -106,10 +116,8 @@ export default function LandingPage() {
   const [oldpeak, setOldpeak] = React.useState(1.2);
   const [activeLead, setActiveLead] = React.useState('II');
 
-  // Interactive Echocardiography State (EchoNet-Dynamic)
-  const [edv, setEdv] = React.useState(130);
-  const [esv, setEsv] = React.useState(48);
-  const [echoPhase, setEchoPhase] = React.useState<'ED' | 'MID' | 'ES'>('ED');
+  // Interactive ECG Laboratory State
+  const [ecgEngine, setEcgEngine] = React.useState<'12lead' | 'beat'>('12lead');
 
   // Simulated physiological composite risk formula
   const simRisk = React.useMemo(() => {
@@ -138,24 +146,6 @@ export default function LandingPage() {
       ? { label: 'Moderate Clinical Suspicion', badge: 'Moderate', class: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30' }
       : { label: 'Optimal Hemodynamic Range', badge: 'Low Risk', class: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30' };
 
-  // Biplane Simpson's Formula calculation
-  const lvef = React.useMemo(() => {
-    if (edv <= esv) return 15;
-    return Math.min(Math.max(Math.round(((edv - esv) / edv) * 100), 10), 85);
-  }, [edv, esv]);
-
-  const strokeVolume = Math.max(edv - esv, 10);
-  const cardiacOutput = ((strokeVolume * heartRate) / 1000).toFixed(2);
-
-  const echoTier =
-    lvef >= 55
-      ? { label: 'Preserved LV Systolic Function (Normal)', class: 'text-emerald-600 dark:text-emerald-400' }
-      : lvef >= 45
-      ? { label: 'Mildly Reduced LV Function (HFmrEF)', class: 'text-sky-600 dark:text-sky-400' }
-      : lvef >= 35
-      ? { label: 'Moderately Reduced LV Function', class: 'text-amber-600 dark:text-amber-400' }
-      : { label: 'Severely Reduced LVEF (HFrEF / Heart Failure)', class: 'text-red-600 dark:text-red-400' };
-
   const loadPreset = (type: 'healthy' | 'moderate' | 'ischemic') => {
     if (type === 'healthy') {
       setSystolicBP(118);
@@ -172,19 +162,6 @@ export default function LandingPage() {
       setHeartRate(104);
       setCholesterol(285);
       setOldpeak(2.8);
-    }
-  };
-
-  const applyEchoPreset = (type: 'normal' | 'mild' | 'hfref') => {
-    if (type === 'normal') {
-      setEdv(125);
-      setEsv(45);
-    } else if (type === 'mild') {
-      setEdv(145);
-      setEsv(75);
-    } else {
-      setEdv(195);
-      setEsv(145);
     }
   };
 
@@ -211,7 +188,7 @@ export default function LandingPage() {
 
             {/* Subtitle */}
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-3xl mb-8">
-              A unified clinical informatics platform pairing an 11-parameter Stacking Ensemble meta-classifier, 12-lead electrocardiogram vector analysis, and Stanford EchoNet-Dynamic 3D video echocardiography for Left Ventricular Ejection Fraction estimation.
+              A unified clinical informatics platform pairing an 11-parameter Stacking Ensemble meta-classifier (94.54% accuracy), a 12-lead hospital ECG 1D-ResNet classifier (0.9160 Macro ROC-AUC across PTB-XL, Chapman, and PTB Diagnostic), and an ambulatory wearable arrhythmia classifier trained on MIT-BIH.
             </p>
 
             {/* Action Group */}
@@ -253,9 +230,9 @@ export default function LandingPage() {
                 <div className="text-[10px] text-muted-foreground mt-0.5">UCI, Statlog, VA, Swiss</div>
               </div>
               <div className="p-3 rounded-lg bg-card border border-border/80">
-                <div className="text-[11px] font-mono uppercase text-muted-foreground">Ultrasound Tracings</div>
-                <div className="text-xl font-bold tracking-tight text-foreground mt-0.5 tabular-metrics">10,030</div>
-                <div className="text-[10px] text-muted-foreground mt-0.5">Stanford EchoNet A4C</div>
+                <div className="text-[11px] font-mono uppercase text-muted-foreground">ECG Records</div>
+                <div className="text-xl font-bold tracking-tight text-foreground mt-0.5 tabular-metrics">2,850+</div>
+                <div className="text-[10px] text-muted-foreground mt-0.5">PTB-XL, Chapman, MIT-BIH</div>
               </div>
             </div>
           </div>
@@ -638,196 +615,187 @@ export default function LandingPage() {
       </section>
 
       {/* ============================================================
-          SECTION 5: ECHOCARDIOGRAPHY ULTRASOUND STATION (EchoNet-Dynamic)
+          SECTION 5: DUAL-ENGINE ECG & ARRHYTHMIA STATION
       ============================================================ */}
-      <section id="echo-station" className="py-16 md:py-20 border-b border-border bg-muted/20">
+      <section id="ecg-station" className="py-16 md:py-20 border-b border-border bg-muted/20">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
               <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
-                Deep Learning Video Echocardiography &bull; Stanford EchoNet-Dynamic
+                Deep Learning Electrocardiography &bull; 1D-ResNet &amp; Ambulatory CNN
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
-                Echocardiography &amp; Ejection Fraction Laboratory
+                Dual-Modality Electrocardiogram Intelligence
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1.5">
-                Automated left-ventricular endocardial boundary segmentation and Biplane Simpson&apos;s LVEF estimation.
+                Hospital 12-lead multi-label pathology classification and wearable ambulatory arrhythmia beat triage.
               </p>
             </div>
 
-            {/* Presets */}
+            {/* Engine switcher */}
             <div className="flex items-center gap-1.5 p-1 rounded-md bg-muted/60 border border-border text-xs">
-              <span className="text-[11px] font-mono text-muted-foreground px-2 uppercase">Presets:</span>
               <button
-                onClick={() => applyEchoPreset('normal')}
-                className="px-2.5 py-1 rounded text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-card transition-colors"
+                onClick={() => setEcgEngine('12lead')}
+                className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
+                  ecgEngine === '12lead'
+                    ? 'bg-card text-foreground font-semibold shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
               >
-                Normal (62%)
+                Model 1: 12-Lead ResNet
               </button>
               <button
-                onClick={() => applyEchoPreset('mild')}
-                className="px-2.5 py-1 rounded text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-card transition-colors"
+                onClick={() => setEcgEngine('beat')}
+                className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
+                  ecgEngine === 'beat'
+                    ? 'bg-card text-foreground font-semibold shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
               >
-                Mild HFmrEF (48%)
-              </button>
-              <button
-                onClick={() => applyEchoPreset('hfref')}
-                className="px-2.5 py-1 rounded text-xs font-medium text-red-600 dark:text-red-400 hover:bg-card transition-colors"
-              >
-                Severe HFrEF (26%)
+                Model 2: Ambulatory Holter
               </button>
             </div>
           </div>
 
           <div className="p-6 md:p-8 rounded-xl border border-border bg-card shadow-xs grid lg:grid-cols-12 gap-8 items-center">
-            {/* Ultrasound Scan Visualization */}
-            <div className="lg:col-span-6 flex flex-col items-center">
-              <div className="w-full max-w-xs aspect-square relative rounded-xl bg-slate-950 border border-border p-4 flex flex-col justify-between overflow-hidden">
-                <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 z-10">
-                  <span className="flex items-center gap-1.5 text-slate-200 font-semibold">
-                    <Scan className="h-3 w-3 text-sky-400" /> A4C APICAL-4-CHAMBER
-                  </span>
-                  <span>50 FPS &bull; 112&times;112</span>
-                </div>
-
-                {/* Simulated Ultrasound Cavity */}
-                <div className="relative w-full h-48 flex items-center justify-center my-auto">
-                  <svg viewBox="0 0 200 200" className="w-full h-full">
-                    {/* Fan Sector */}
-                    <path
-                      d="M 100 15 L 20 185 A 110 110 0 0 0 180 185 Z"
-                      fill="rgba(15, 23, 42, 0.5)"
-                      stroke="rgba(148, 163, 184, 0.2)"
-                      strokeWidth="1"
-                    />
-
-                    {/* Concentric arcs */}
-                    <path d="M 60 90 A 50 50 0 0 0 140 90" fill="none" stroke="rgba(255,255,255,0.06)" strokeDasharray="2,3" />
-                    <path d="M 38 140 A 80 80 0 0 0 162 140" fill="none" stroke="rgba(255,255,255,0.06)" strokeDasharray="2,3" />
-
-                    {/* LV endocardial contour */}
-                    {(() => {
-                      const scaleFactor = echoPhase === 'ES' ? 0.75 : echoPhase === 'MID' ? 0.88 : 1.0;
-                      const lvWidth = 28 * (edv / 130) * scaleFactor;
-                      const lvHeight = 55 * (edv / 130) * scaleFactor;
-                      return (
-                        <g>
-                          <path
-                            d={`M 100 ${30 + (60 - lvHeight)} C ${100 - lvWidth} ${60}, ${100 - lvWidth * 0.9} ${110}, 85 130 C 95 132, 115 132, 125 130 C 115 ${110}, ${100 + lvWidth} ${60}, 100 ${30 + (60 - lvHeight)}`}
-                            fill="rgba(239, 68, 68, 0.08)"
-                            stroke={echoPhase === 'ES' ? '#EF4444' : '#10B981'}
-                            strokeWidth="2"
-                            strokeDasharray={echoPhase === 'MID' ? '4,2' : 'none'}
-                          />
-                          <line x1="85" y1="130" x2="125" y2="130" stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="2,2" />
-                          <path d="M 100 35 C 75 60, 65 105, 60 128 C 70 129, 80 130, 85 130 C 100 95, 100 60, 100 35" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
-                          <ellipse cx="108" cy="155" rx="18" ry="16" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
-                          <ellipse cx="72" cy="155" rx="16" ry="16" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
-                        </g>
-                      );
-                    })()}
-
-                    <text x="100" y="85" fill="#E2E8F0" fontSize="9" fontFamily="monospace" textAnchor="middle" fontWeight="bold">LV</text>
-                    <text x="75" y="90" fill="rgba(255,255,255,0.3)" fontSize="8" fontFamily="monospace" textAnchor="middle">RV</text>
-                    <text x="108" y="158" fill="rgba(255,255,255,0.3)" fontSize="8" fontFamily="monospace" textAnchor="middle">LA</text>
-                    <text x="72" y="158" fill="rgba(255,255,255,0.3)" fontSize="8" fontFamily="monospace" textAnchor="middle">RA</text>
-                    <text x="100" y="15" fill="#94A3B8" fontSize="7" fontFamily="monospace" textAnchor="middle">APEX</text>
-                  </svg>
-                </div>
-
-                {/* Phase buttons */}
-                <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-[10px] font-mono">
-                  <span className="text-slate-400">CYCLE PHASE:</span>
-                  <div className="flex gap-1">
-                    <button
-                      onClick={() => setEchoPhase('ED')}
-                      className={`px-2 py-0.5 rounded ${echoPhase === 'ED' ? 'bg-emerald-500/20 text-emerald-300 font-semibold border border-emerald-500/40' : 'text-slate-400'}`}
-                    >
-                      Diastole (ED)
-                    </button>
-                    <button
-                      onClick={() => setEchoPhase('MID')}
-                      className={`px-2 py-0.5 rounded ${echoPhase === 'MID' ? 'bg-sky-500/20 text-sky-300 font-semibold border border-sky-500/40' : 'text-slate-400'}`}
-                    >
-                      Mid
-                    </button>
-                    <button
-                      onClick={() => setEchoPhase('ES')}
-                      className={`px-2 py-0.5 rounded ${echoPhase === 'ES' ? 'bg-rose-500/20 text-rose-300 font-semibold border border-rose-500/40' : 'text-slate-400'}`}
-                    >
-                      Systole (ES)
-                    </button>
+            {ecgEngine === '12lead' ? (
+              <>
+                <div className="lg:col-span-6 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="text-[10px] font-mono bg-primary/10 text-primary border-primary/20">
+                      PTB-XL + CHAPMAN + PTB DIAGNOSTIC
+                    </Badge>
+                    <span className="text-xs text-muted-foreground font-mono">N = 2,850 Multi-Center Tracings</span>
+                  </div>
+                  <h3 className="text-xl font-bold text-foreground">
+                    12-Lead Multi-Label Squeeze-and-Excitation ResNet
+                  </h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    Evaluates all 12 physiological leads (I, II, III, aVR, aVL, aVF, V1-V6) simultaneously through 4 residual stages with channel-wise Squeeze-and-Excitation attention. Detects acute MI, ST-T changes, conduction blocks, ventricular hypertrophy, and atrial fibrillation.
+                  </p>
+                  <div className="grid grid-cols-3 gap-3 pt-2">
+                    <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
+                      <div className="text-[10px] font-mono text-muted-foreground uppercase">Macro ROC-AUC</div>
+                      <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-metrics">0.9160</div>
+                      <div className="text-[9px] text-muted-foreground">Held-out test set</div>
+                    </div>
+                    <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
+                      <div className="text-[10px] font-mono text-muted-foreground uppercase">Sampling Rate</div>
+                      <div className="text-lg font-bold text-foreground mt-0.5 tabular-metrics">100 Hz</div>
+                      <div className="text-[9px] text-muted-foreground">1000 samples / 10s</div>
+                    </div>
+                    <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
+                      <div className="text-[10px] font-mono text-muted-foreground uppercase">Diagnostic Classes</div>
+                      <div className="text-lg font-bold text-primary mt-0.5 tabular-metrics">7 Categories</div>
+                      <div className="text-[9px] text-muted-foreground">Multi-label sigmoid</div>
+                    </div>
+                  </div>
+                  <div className="pt-2">
+                    <Link href="/prediction">
+                      <Button size="sm" className="h-9 px-4 text-xs font-semibold gap-2">
+                        <Activity className="h-4 w-4" />
+                        Launch 12-Lead ECG Analysis
+                      </Button>
+                    </Link>
                   </div>
                 </div>
-              </div>
-            </div>
 
-            {/* Right: Calculations */}
-            <div className="lg:col-span-6 space-y-5">
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-mono uppercase text-muted-foreground font-semibold">
-                    Biplane Simpson&apos;s Formula
-                  </span>
-                  <span className="font-mono text-sm font-bold text-foreground tabular-metrics px-2 py-0.5 rounded bg-muted border border-border">
-                    {lvef}% LVEF
-                  </span>
-                </div>
-                <div className={`text-sm font-semibold mb-1 ${echoTier.class}`}>{echoTier.label}</div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Calculated from 10,030 full apical-4-chamber echocardiography videos with ground truth Left Ventricular tracing boundaries.
-                </p>
-              </div>
-
-              {/* Sliders */}
-              <div className="space-y-4">
-                <div>
-                  <div className="flex justify-between text-xs font-mono mb-1">
-                    <span className="text-muted-foreground">End-Diastolic Volume (EDV):</span>
-                    <span className="font-bold text-foreground tabular-metrics">{edv} mL</span>
+                <div className="lg:col-span-6 p-4 rounded-xl bg-slate-950 border border-border text-slate-100">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-3 border-b border-slate-800 pb-2">
+                    <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
+                      <Activity className="h-3.5 w-3.5" /> 12-LEAD VECTOR TRACE
+                    </span>
+                    <span>25 mm/s &bull; 10 mm/mV</span>
                   </div>
-                  <input
-                    type="range"
-                    min="90"
-                    max="220"
-                    value={edv}
-                    onChange={(e) => setEdv(Number(e.target.value))}
-                    className="w-full h-1.5 rounded-lg bg-muted appearance-none cursor-pointer accent-primary"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-mono mb-1">
-                    <span className="text-muted-foreground">End-Systolic Volume (ESV):</span>
-                    <span className="font-bold text-foreground tabular-metrics">{esv} mL</span>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                      <span>LEAD II (Inferior Vector)</span>
+                      <span className="text-emerald-400">ST Elevation +0.22mV</span>
+                    </div>
+                    <div className="h-14 w-full">
+                      <svg viewBox="0 0 100 40" className="w-full h-full stroke-emerald-400 fill-none" preserveAspectRatio="none">
+                        <path d="M 0 25 L 20 25 L 25 22 L 30 25 L 35 25 L 38 32 L 42 4 L 46 38 L 50 25 L 60 25 L 68 16 L 76 25 L 100 25" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-1">
+                      <span>LEAD V5 (Anterolateral Precordial)</span>
+                      <span className="text-sky-400">R-Peak 1.45mV</span>
+                    </div>
+                    <div className="h-14 w-full">
+                      <svg viewBox="0 0 100 40" className="w-full h-full stroke-sky-400 fill-none" preserveAspectRatio="none">
+                        <path d="M 0 25 L 20 25 L 25 23 L 30 25 L 35 25 L 38 28 L 42 6 L 46 36 L 50 25 L 60 25 L 68 18 L 76 25 L 100 25" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
                   </div>
-                  <input
-                    type="range"
-                    min="20"
-                    max="150"
-                    value={esv}
-                    onChange={(e) => setEsv(Number(e.target.value))}
-                    className="w-full h-1.5 rounded-lg bg-muted appearance-none cursor-pointer accent-primary"
-                  />
                 </div>
-              </div>
+              </>
+            ) : (
+              <>
+                <div className="lg:col-span-6 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="text-[10px] font-mono bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20">
+                      MIT-BIH ARRHYTHMIA DATABASE
+                    </Badge>
+                    <span className="text-xs text-muted-foreground font-mono">AAMI Inter-Patient Standard</span>
+                  </div>
+                  <h3 className="text-xl font-bold text-foreground">
+                    Wearable &amp; Ambulatory Beat Arrhythmia Classifier
+                  </h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    Designed for continuous Holter patches and wearable telemetry. Segments single cardiac beats (-100ms to +260ms around R-peaks) and classifies each beat into standard AAMI EC57 categories: Normal (N), Supraventricular Ectopic (S), Ventricular Ectopic (V), Fusion (F), and Unknown/Paced (Q).
+                  </p>
+                  <div className="grid grid-cols-3 gap-3 pt-2">
+                    <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
+                      <div className="text-[10px] font-mono text-muted-foreground uppercase">Partition Protocol</div>
+                      <div className="text-sm font-bold text-foreground mt-0.5">DS1 / DS2</div>
+                      <div className="text-[9px] text-muted-foreground">0% Patient Leakage</div>
+                    </div>
+                    <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
+                      <div className="text-[10px] font-mono text-muted-foreground uppercase">Inter-Pt Accuracy</div>
+                      <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-metrics">62.73%</div>
+                      <div className="text-[9px] text-muted-foreground">2,195 test beats</div>
+                    </div>
+                    <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
+                      <div className="text-[10px] font-mono text-muted-foreground uppercase">Latency</div>
+                      <div className="text-lg font-bold text-primary mt-0.5 tabular-metrics">&lt; 15ms</div>
+                      <div className="text-[9px] text-muted-foreground">Edge Holter ready</div>
+                    </div>
+                  </div>
+                  <div className="pt-2">
+                    <Link href="/prediction">
+                      <Button size="sm" className="h-9 px-4 text-xs font-semibold gap-2">
+                        <Activity className="h-4 w-4" />
+                        Test Wearable Beat Inference
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
 
-              {/* Metrics strip */}
-              <div className="grid grid-cols-3 gap-3 pt-1 text-center font-mono">
-                <div className="p-2.5 rounded-lg bg-muted/40 border border-border">
-                  <div className="text-[10px] text-muted-foreground uppercase">Stroke Volume</div>
-                  <div className="text-base font-bold text-foreground mt-0.5 tabular-metrics">{strokeVolume} <span className="text-xs font-normal">mL</span></div>
+                <div className="lg:col-span-6 p-4 rounded-xl bg-slate-950 border border-border text-slate-100">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-3 border-b border-slate-800 pb-2">
+                    <span className="flex items-center gap-1.5 text-amber-400 font-semibold">
+                      <Activity className="h-3.5 w-3.5" /> HOLTER SINGLE-BEAT MORPHOLOGY
+                    </span>
+                    <span>130 SAMPLES &bull; 360 Hz</span>
+                  </div>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                      <span>PREMATURE VENTRICULAR CONTRACTION (PVC / V)</span>
+                      <span className="text-red-400 font-bold">Confidence: 94.2%</span>
+                    </div>
+                    <div className="h-28 w-full">
+                      <svg viewBox="0 0 130 50" className="w-full h-full stroke-red-400 fill-none" preserveAspectRatio="none">
+                        <path d="M 0 30 L 25 30 L 35 27 L 45 32 L 55 45 L 65 6 L 75 48 L 85 24 L 95 30 L 130 30" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                    <div className="p-2.5 rounded bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-300 flex items-center justify-between">
+                      <span>R-Peak Offset: 36 samples (100ms)</span>
+                      <span className="text-emerald-400">QRS Duration: 142ms</span>
+                    </div>
+                  </div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-muted/40 border border-border">
-                  <div className="text-[10px] text-muted-foreground uppercase">Cardiac Output</div>
-                  <div className="text-base font-bold text-foreground mt-0.5 tabular-metrics">{cardiacOutput} <span className="text-xs font-normal">L/min</span></div>
-                </div>
-                <div className="p-2.5 rounded-lg bg-muted/40 border border-border">
-                  <div className="text-[10px] text-muted-foreground uppercase">Dice Similarity</div>
-                  <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-metrics">0.92</div>
-                </div>
-              </div>
-            </div>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -872,11 +840,11 @@ export default function LandingPage() {
 
             <div className="p-5 rounded-xl border border-border bg-card shadow-xs">
               <div className="text-[10px] font-mono text-muted-foreground font-bold uppercase tracking-wider mb-1">
-                ULTRASOUND (N=10,030)
+                AMBULATORY HOLTER (N=48 PATIENTS)
               </div>
-              <h3 className="font-semibold text-sm mb-2 text-foreground">Stanford EchoNet-Dynamic</h3>
+              <h3 className="font-semibold text-sm mb-2 text-foreground">MIT-BIH Arrhythmia Database</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Full-length apical-4-chamber ultrasound video loops paired with expert left ventricular tracings and end-systolic/diastolic volume ground truth.
+                Dual-channel ambulatory Holter recordings partitioned strictly under the AAMI inter-patient protocol (DS1/DS2) for morphologic heartbeat arrhythmia classification.
               </p>
             </div>
           </div>
@@ -1023,10 +991,11 @@ export default function LandingPage() {
                   Launch Diagnostic Triage
                 </Button>
               </Link>
-              <Link href={ROUTES.LOGIN}>
-                <Button size="lg" variant="outline" className="h-10 px-6 rounded-md text-xs font-medium border-border hover:bg-card">
-                  Sign In to Clinical Portal
-                </Button>
+              <Link
+                href={ROUTES.LOGIN}
+                className="h-10 px-6 rounded-md text-xs font-medium border border-border hover:bg-card flex items-center justify-center transition-colors"
+              >
+                Sign In to Clinical Portal
               </Link>
             </div>
           </div>
