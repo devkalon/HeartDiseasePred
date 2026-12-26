@@ -3,20 +3,25 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_ECG_WS_URL: ${NEXT_PUBLIC_ECG_WS_URL:-}
     container_name: cardioai-web
     restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
       - DATABASE_URL=${DATABASE_URL}
-      - DIRECT_URL=${DIRECT_URL}
-      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
-      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
-      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - GOOGLE_APP_ORIGIN=${GOOGLE_APP_ORIGIN:-}
       - JWT_SECRET=${JWT_SECRET}
       - ML_API_URL=http://backend:8000
       - ML_API_KEY=${ML_API_KEY}
       - NODE_ENV=production
+      - EMAIL_FROM=${EMAIL_FROM:-}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - APP_URL=${APP_URL:-}
+      - TRUST_PROXY=${TRUST_PROXY:-false}
     depends_on:
       backend:
         condition: service_healthy
@@ -30,9 +35,10 @@ services:
     container_name: cardioai-ml-service
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       - ML_API_KEY=${ML_API_KEY}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000}
     networks:
       - cardioai-network
     healthcheck:

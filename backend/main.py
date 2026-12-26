@@ -1,8 +1,10 @@
+from explanation import explain
 from contextlib import asynccontextmanager
-from typing import Optional
+from typing import Literal, Optional
+import math
 from fastapi import FastAPI, HTTPException, Header, Depends, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 import joblib
 import numpy as np
 import pandas as pd
@@ -38,9 +40,14 @@ METRICS: dict = {}
 async def lifespan(app: FastAPI):
     base = os.path.dirname(os.path.abspath(__file__))
 
-    # === Clinical Models ===
+    if not os.environ.get("ML_API_KEY", "").strip():
+        raise RuntimeError("ML_API_KEY environment variable must be set at startup.")
+
+    # === Clinical Models (13-Feature UCI Pipeline) ===
     required = {
+        "imputer":  "models/imputer.pkl",
         "scaler":   "models/scaler.pkl",
+        "lr":       "models/logistic_regression.pkl",
         "rf":       "models/random_forest.pkl",
         "xgb":      "models/xgboost.pkl",
         "lgbm":     "models/lightgbm.pkl",
@@ -59,6 +66,10 @@ async def lifespan(app: FastAPI):
         MODELS['ecg_scaler']   = joblib.load(os.path.join(base, "models/ecg_unified/unified_scaler.pkl"))
         MODELS['ecg_stacking'] = joblib.load(os.path.join(base, "models/ecg_unified/unified_stacking.pkl"))
         logger.info("Unified ECG model loaded (Normal vs Abnormal)")
+        ecg_metrics_path = os.path.join(base, "models/ecg_unified/metrics.json")
+        if os.path.exists(ecg_metrics_path):
+            with open(ecg_metrics_path) as f:
+                METRICS["unified"] = json.load(f)
     except Exception as exc:
         logger.warning("ECG unified model not loaded: %s", exc)
 
@@ -109,24 +120,44 @@ async def require_api_key(x_api_key: str = Header(...)):
 # ============================================================
 
 class ClinicalPredictionRequest(BaseModel):
-    age: int               = Field(..., description="Age in years")
-    sex: int               = Field(..., description="1 = male; 0 = female")
-    chest_pain_type: int   = Field(..., description="1: typical, 2: atypical, 3: non-anginal, 4: asymptomatic")
-    resting_bp: int        = Field(..., description="Resting blood pressure (mm Hg)")
-    cholesterol: int       = Field(..., description="Serum cholesterol (mg/dl)")
-    fasting_blood_sugar: int = Field(..., description="1 = > 120 mg/dl; 0 = < 120 mg/dl")
-    resting_ecg: int       = Field(..., description="0: normal, 1: ST-T abnormality, 2: LV hypertrophy")
-    max_heart_rate: int    = Field(..., description="Maximum heart rate achieved")
-    exercise_angina: int   = Field(..., description="1 = yes; 0 = no")
-    oldpeak: float         = Field(..., description="ST depression induced by exercise")
-    st_slope: int          = Field(..., description="1: upsloping, 2: flat, 3: downsloping")
-    model_type: str        = Field(default="stacking", description="'stacking', 'xgb', 'rf', or 'lgbm'")
+    age: int                 = Field(..., ge=18, le=120, description="Age in years")
+    sex: int                 = Field(..., ge=0, le=1, description="1 = male; 0 = female")
+    chest_pain_type: int     = Field(..., ge=1, le=4, description="1: typical, 2: atypical, 3: non-anginal, 4: asymptomatic")
+    resting_bp: int          = Field(..., ge=60, le=260, description="Resting blood pressure (mm Hg)")
+    cholesterol: int         = Field(..., ge=80, le=700, description="Serum cholesterol (mg/dl)")
+    fasting_blood_sugar: int = Field(..., ge=0, le=1, description="1 = > 120 mg/dl; 0 = <= 120 mg/dl")
+    resting_ecg: int         = Field(..., ge=0, le=2, description="0: normal, 1: ST-T abnormality, 2: LV hypertrophy")
+    max_heart_rate: int      = Field(..., ge=50, le=230, description="Maximum heart rate achieved")
+    exercise_angina: int     = Field(..., ge=0, le=1, description="1 = yes; 0 = no")
+    oldpeak: float           = Field(..., ge=-3.0, le=10.0, description="ST depression induced by exercise")
+    st_slope: int            = Field(..., ge=1, le=3, description="1: upsloping, 2: flat, 3: downsloping")
+    ca: int                  = Field(..., ge=0, le=3, description="Number of major vessels colored by fluoroscopy (0-3)")
+    thal: int                = Field(..., ge=1, le=3, description="Thalassemia: 1 = normal, 2 = fixed defect, 3 = reversible defect")
+    model_type: Literal["stacking", "xgb", "rf", "lgbm", "lr"] = Field(
+        default="stacking",
+        description="Supported models: 'stacking', 'xgb', 'rf', 'lgbm', or 'lr'",
+    )
+
+    @field_validator("oldpeak")
+    @classmethod
+    def check_finite_oldpeak(cls, v: float) -> float:
+        if not math.isfinite(v):
+            raise ValueError("oldpeak must be a finite number")
+        return v
+
+class Explanation(BaseModel):
+    baseline: float
+    contributions: dict[str, float]
+
 
 class PredictionResponse(BaseModel):
+    explanation: Optional[Explanation] = None
     has_disease: bool
     risk_probability: float
     model_used: str
+    model_version: str
     dataset: str
+    warning: str = "For research and clinical decision support only. Not a standalone medical diagnosis."
 
 class ECGPredictionRequest(BaseModel):
     """Expects exactly 120 statistical features extracted from a 12-lead ECG signal."""
@@ -134,6 +165,7 @@ class ECGPredictionRequest(BaseModel):
                                    description="Exactly 120 ECG feature values (10 stats × 12 leads)")
 
 class ECGPredictionResponse(BaseModel):
+    warning: str = "Research only. Evaluated on an internal split of mixed ECG cohorts."
     is_abnormal: bool
     abnormality_probability: float
     label: str
@@ -162,11 +194,11 @@ def root():
 @app.get("/health")
 def health():
     """Health check — returns 503 if clinical models are not loaded (B3)."""
-    loaded = "stacking" in MODELS
+    loaded = "stacking" in MODELS and ecg_service.model1 is not None and ecg_service.model2 is not None
     if not loaded:
         raise HTTPException(
             status_code=503,
-            detail="Clinical models not loaded. Startup may have failed."
+            detail="One or more required inference models are unavailable."
         )
     return {"status": "ok", "models_loaded": True}
 
@@ -174,49 +206,66 @@ def health():
 @app.post("/api/v1/predict", response_model=PredictionResponse,
           dependencies=[Depends(require_api_key)])
 def predict_clinical(request: ClinicalPredictionRequest):
-    """Clinical heart disease prediction using 11 clinical parameters."""
-    if 'scaler' not in MODELS:
+    """Clinical heart disease risk estimation using all 13 UCI parameters."""
+    if 'scaler' not in MODELS or 'imputer' not in MODELS:
         raise HTTPException(status_code=503, detail="Clinical models not loaded.")
 
     model_key = request.model_type.lower()
-    if model_key not in ['xgb', 'rf', 'lgbm', 'stacking']:
-        model_key = 'stacking'
+    if model_key not in ('xgb', 'rf', 'lgbm', 'lr', 'stacking') or model_key not in MODELS:
+        raise HTTPException(status_code=400, detail=f"Unsupported model_type '{request.model_type}'.")
 
-    model  = MODELS[model_key]
-    scaler = MODELS['scaler']
+    model   = MODELS[model_key]
+    imputer = MODELS['imputer']
+    scaler  = MODELS['scaler']
 
     features = pd.DataFrame([{
-        "age":                 request.age,
-        "sex":                 request.sex,
-        "chest pain type":     request.chest_pain_type,
-        "resting bp s":        request.resting_bp,
-        "cholesterol":         request.cholesterol,
-        "fasting blood sugar": request.fasting_blood_sugar,
-        "resting ecg":         request.resting_ecg,
-        "max heart rate":      request.max_heart_rate,
-        "exercise angina":     request.exercise_angina,
-        "oldpeak":             request.oldpeak,
-        "ST slope":            request.st_slope
+        "age":      request.age,
+        "sex":      request.sex,
+        "cp":       request.chest_pain_type,
+        "trestbps": request.resting_bp,
+        "chol":     request.cholesterol,
+        "fbs":      request.fasting_blood_sugar,
+        "restecg":  request.resting_ecg,
+        "thalach":  request.max_heart_rate,
+        "exang":    request.exercise_angina,
+        "oldpeak":  request.oldpeak,
+        "slope":    request.st_slope,
+        "ca":       request.ca,
+        "thal":     request.thal,
     }])
 
-    features_scaled = scaler.transform(features)
+    features_imp    = imputer.transform(features)
+    features_scaled = scaler.transform(features_imp)
     prediction      = int(model.predict(features_scaled)[0])
     probabilities   = model.predict_proba(features_scaled)[0]
 
-    # Verify class ordering before trusting index 1 (T9)
+    # Verify class ordering and output validity
     classes = list(model.classes_) if hasattr(model, 'classes_') else [0, 1]
     pos_idx = classes.index(1) if 1 in classes else 1
     risk_prob = float(probabilities[pos_idx])
 
+    if prediction not in (0, 1) or not math.isfinite(risk_prob) or not (0.0 <= risk_prob <= 1.0):
+        raise HTTPException(status_code=500, detail="Model produced an invalid prediction output.")
+
     model_names = {
-        'xgb': 'XGBoost', 'rf': 'Random Forest',
-        'lgbm': 'LightGBM', 'stacking': 'Stacking Ensemble'
+        'lr': 'Logistic Regression',
+        'xgb': 'XGBoost',
+        'rf': 'Random Forest',
+        'lgbm': 'LightGBM',
+        'stacking': 'Stacking Ensemble',
     }
+    try:
+        explanation = explain(model, features_scaled, pos_idx, risk_prob)
+    except Exception:
+        logger.exception("Clinical explanation unavailable")
+        explanation = None
     return PredictionResponse(
+        explanation=explanation,
         has_disease=bool(prediction),
         risk_probability=risk_prob,
-        model_used=model_names.get(model_key, 'Stacking Ensemble'),
-        dataset="Clinical (UCI + SATLOG + Hungarian + Switzerland)"
+        model_used=model_names[model_key],
+        model_version=METRICS.get("model_version", "3.0.0-uci13"),
+        dataset=METRICS.get("dataset", "UCI Cleveland (Deduplicated 13-Feature Cohort)"),
     )
 
 
@@ -241,7 +290,7 @@ def predict_ecg(request: ECGPredictionRequest):
         is_abnormal=bool(prediction),
         abnormality_probability=abnormal_prob,
         label="Abnormal ECG" if prediction else "Normal ECG",
-        model_used="Unified Stacking Ensemble (PTB-XL + MIT-BIH + Chapman)"
+        model_used="Unified Stacking Ensemble (PTB-XL + PTB Diagnostic + MIT-BIH + Chapman)"
     )
 
 
@@ -255,24 +304,33 @@ class ECGBeatPredictionRequest(BaseModel):
     source_name: str = Field(default="Holter / Telemetry Lead", description="Source descriptor")
 
 
+MAX_ECG_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
+ALLOWED_ECG_EXTENSIONS = {".csv", ".mat", ".txt", ".tsv"}
+
+
 @app.post("/api/v1/predict/ecg/file", dependencies=[Depends(require_api_key)])
 async def predict_ecg_file(
     file: UploadFile = File(...),
     modality: Optional[str] = Form(None)
 ):
     """
-    Direct ECG file inference: accepts .csv, .mat, or .txt ECG files.
-    If modality == 'holter' or file is single-column beat waveform, routes to Model 2 (MIT-BIH Beat CNN).
-    Otherwise routes to Model 1 (12-Lead Multi-Dataset ResNet).
+    Direct ECG file inference: accepts .csv, .mat, .txt, or .tsv ECG files up to 10 MB.
     """
+    filename = file.filename or "uploaded_ecg.csv"
+    ext = os.path.splitext(filename)[1].lower()
+    if ext not in ALLOWED_ECG_EXTENSIONS:
+        raise HTTPException(status_code=415, detail="Unsupported ECG file format. Upload .csv, .mat, .txt, or .tsv.")
+
     try:
-        content = await file.read()
-        filename = file.filename or "uploaded_ecg.csv"
+        content = await file.read(MAX_ECG_UPLOAD_BYTES + 1)
+        if len(content) == 0:
+            raise HTTPException(status_code=422, detail="Uploaded ECG file is empty.")
+        if len(content) > MAX_ECG_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="ECG file exceeds maximum 10 MB size limit.")
 
         from ecg_preprocessor import parse_ecg_bytes
         raw_arr = parse_ecg_bytes(content, filename)
 
-        # Check if single-beat Holter was requested or auto-detected:
         is_single_beat = (
             modality == "holter"
             or (raw_arr.ndim == 1 and len(raw_arr) <= 500)
@@ -286,9 +344,17 @@ async def predict_ecg_file(
             result = ecg_service.predict_12lead(raw_arr, filename, is_raw_signal=True)
 
         return result
-    except Exception as exc:
-        logger.error("ECG file prediction error: %s", exc)
-        raise HTTPException(status_code=422, detail=f"Failed to process ECG file: {str(exc)}")
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        logger.warning("Invalid ECG file upload: %s", exc)
+        raise HTTPException(status_code=422, detail=str(exc))
+    except RuntimeError as exc:
+        logger.error("ECG model unavailable: %s", exc)
+        raise HTTPException(status_code=503, detail="ECG analysis model is currently unavailable.")
+    except Exception:
+        logger.exception("Unexpected ECG file prediction error")
+        raise HTTPException(status_code=500, detail="Unable to process ECG file.")
 
 
 @app.post("/api/v1/predict/ecg/signal", dependencies=[Depends(require_api_key)])
@@ -298,26 +364,33 @@ def predict_ecg_signal(request: ECGSignalPredictionRequest):
         arr = np.array(request.signal, dtype=np.float32)
         result = ecg_service.predict_12lead(arr, request.source_name, is_raw_signal=True)
         return result
-    except Exception as exc:
-        logger.error("ECG signal prediction error: %s", exc)
-        raise HTTPException(status_code=422, detail=f"Failed to process ECG signal: {str(exc)}")
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except RuntimeError:
+        raise HTTPException(status_code=503, detail="ECG 12-lead model is currently unavailable.")
+    except Exception:
+        logger.exception("ECG signal prediction error")
+        raise HTTPException(status_code=500, detail="Unable to process ECG signal.")
 
 
 @app.post("/api/v1/predict/ecg/beat", dependencies=[Depends(require_api_key)])
 def predict_ecg_beat(request: ECGBeatPredictionRequest):
     """
     Model 2: Ambulatory single-beat arrhythmia classifier (MIT-BIH Arrhythmia Database).
-    Classifies single heartbeat into: Normal (N), Supraventricular/PAC (S), Ventricular/PVC (V), Fusion (F), Paced (Q).
     """
     try:
         result = ecg_service.predict_beat(request.beat_waveform, request.source_name)
         return result
-    except Exception as exc:
-        logger.error("ECG beat prediction error: %s", exc)
-        raise HTTPException(status_code=422, detail=f"Failed to process heartbeat: {str(exc)}")
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except RuntimeError:
+        raise HTTPException(status_code=503, detail="ECG beat model is currently unavailable.")
+    except Exception:
+        logger.exception("ECG beat prediction error")
+        raise HTTPException(status_code=500, detail="Unable to process heartbeat.")
 
 
-@app.get("/api/v1/ecg/samples")
+@app.get("/api/v1/ecg/samples", dependencies=[Depends(require_api_key)])
 def get_ecg_samples():
     """Retrieve verified benchmark ECG cases from PTB-XL, Chapman, and MIT-BIH."""
     return {
@@ -329,17 +402,18 @@ def get_ecg_samples():
     }
 
 
-@app.get("/api/v1/ecg/metrics")
+@app.get("/api/v1/ecg/metrics", dependencies=[Depends(require_api_key)])
 def get_ecg_metrics():
     """Retrieve deep 1D-ResNet evaluation metrics on test set."""
     return ecg_service.metrics
 
 
-@app.get("/api/v1/models")
+@app.get("/api/v1/models", dependencies=[Depends(require_api_key)])
 def list_models():
     """List available models and their metrics (served from verified metrics.json if present)."""
     clinical_accuracy = METRICS.get("accuracy", "Unavailable (evaluation pending)")
     clinical_dataset  = METRICS.get("dataset", "Clinical Benchmark Cohort")
+    unified = METRICS.get("unified", {})
     return {
         "clinical": {
             "stacking_ensemble": "stacking" in MODELS,
@@ -352,9 +426,62 @@ def list_models():
         },
         "ecg_unified": {
             "stacking_ensemble": "ecg_stacking" in MODELS,
-            "accuracy":          METRICS.get("ecg_accuracy", "Unavailable (ECG benchmark pending)"),
-            "overfit_margin":    METRICS.get("ecg_overfit_margin", "Unavailable"),
-            "datasets":          "PTB-XL + MIT-BIH + Chapman ECG",
+            "accuracy":          f"{unified['accuracy']:.2%}" if unified else "Unavailable",
+            "cv_accuracy":       f"{unified['cv_accuracy']:.2%}" if unified else "Unavailable",
+            "overfit_margin":    "Unavailable",
+            "datasets":          "PTB-XL + PTB Diagnostic + MIT-BIH + Chapman ECG",
             "task":              "Binary (Normal vs Abnormal)"
         }
     }
+
+
+import asyncio
+import hashlib
+import hmac
+import time
+from fastapi import WebSocket, WebSocketDisconnect
+
+
+@app.websocket("/ws/ecg")
+async def live_ecg(ws: WebSocket):
+    secret = os.environ.get("ML_API_KEY", "")
+    if not secret or ws.headers.get("origin") not in _allowed_origins:
+        await ws.close(code=1008)
+        return
+    await ws.accept()
+    try:
+        auth = await asyncio.wait_for(ws.receive_text(), 5)
+        if len(auth) > 512:
+            raise ValueError()
+        payload, signature = json.loads(auth)["ticket"].rsplit(".", 1)
+        purpose, expiry, nonce = payload.split(".")
+        expected = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+        if (purpose != "ecg" or not hmac.compare_digest(signature, expected)
+                or not time.time() < int(expiry) <= time.time() + 65):
+            raise ValueError()
+        await ws.send_json({"ready": True})
+        while True:
+            frame = await asyncio.wait_for(ws.receive_text(), 10)
+            if len(frame) > 8192:
+                raise ValueError()
+            if time.time() >= int(expiry) - 2:
+                await ws.send_json({"renew": True})
+                break
+            window = json.loads(frame)["beat_waveform"]
+            if (not isinstance(window, list) or len(window) != 128
+                    or any(type(x) not in (float, int) or not math.isfinite(x)
+                           or abs(x) > 1e6 for x in window)):
+                raise ValueError()
+            result = await asyncio.to_thread(ecg_service.predict_beat, window)
+            await ws.send_json({"beat_class": result["primary_diagnosis"],
+                                "confidence": result["confidence"],
+                                "is_abnormal": result["is_abnormal"],
+                                "beat_points": result["beat_points"]})
+            await asyncio.sleep(0.1)
+        await ws.close()
+    except WebSocketDisconnect:
+        return
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError, asyncio.TimeoutError):
+        await ws.close(code=1008)
+    except Exception:
+        await ws.close(code=1011)

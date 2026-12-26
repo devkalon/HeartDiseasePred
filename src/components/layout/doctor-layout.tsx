@@ -12,16 +12,17 @@ import { LogoutButton } from '@/components/layout/logout-button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth-context';
+import { RoleGuard } from '@/components/auth/role-guard';
 
 const LINKS = [
-  { icon: Activity, label: 'Clinical Dashboard', href: '/doctor/dashboard' },
-  { icon: Users, label: 'Patient Cohort', href: '/doctor/patients' },
-  { icon: FileText, label: 'Diagnostic Reports', href: '/doctor/reports' },
-  { icon: BarChart3, label: 'Risk Analytics', href: '/doctor/analytics' },
-  { icon: Calendar, label: 'Consultations', href: '/doctor/appointments' },
-  { icon: Bot, label: 'Clinical Copilot', href: '/doctor/assistant' },
+  { icon: Activity, label: 'Dashboard', href: '/doctor/dashboard' },
+  { icon: Users, label: 'Patients', href: '/doctor/patients' },
+  { icon: FileText, label: 'Reports', href: '/doctor/reports' },
+  { icon: BarChart3, label: 'Analytics', href: '/doctor/analytics' },
+  { icon: Calendar, label: 'Appointments', href: '/doctor/appointments' },
+  { icon: Bot, label: 'Clinical Assistant', href: '/doctor/assistant' },
   { icon: MessageSquare, label: 'Messages', href: '/doctor/messages' },
-  { icon: User, label: 'Physician Profile', href: '/doctor/profile' },
+  { icon: User, label: 'My Profile', href: '/doctor/profile' },
   { icon: Settings, label: 'Settings', href: '/doctor/settings' },
 ];
 
@@ -41,7 +42,8 @@ export function DoctorLayout({ children }: { children: React.ReactNode }) {
   const specialization = user?.doctorProfile?.specialization || 'Cardiology Attending';
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground">
+    <RoleGuard allowedRole="doctor">
+      <div className="min-h-screen flex bg-background text-foreground">
       {/* Clinician Minimal Sidebar */}
       <aside
         className={cn(
@@ -60,7 +62,7 @@ export function DoctorLayout({ children }: { children: React.ReactNode }) {
                   Cardio<span className="text-primary font-bold">AI</span>
                 </span>
                 <span className="text-[11px] text-muted-foreground -mt-0.5">
-                  Cardiology Console
+                  Cardiology Portal
                 </span>
               </div>
             )}
@@ -123,7 +125,7 @@ export function DoctorLayout({ children }: { children: React.ReactNode }) {
             className="flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" />
-            {open && <span>Public Portal</span>}
+            {open && <span>Back to Home</span>}
           </Link>
         </div>
       </aside>
@@ -133,14 +135,14 @@ export function DoctorLayout({ children }: { children: React.ReactNode }) {
         <header className="h-16 border-b border-black/[0.05] dark:border-white/[0.08] bg-background/80 backdrop-blur-xl flex items-center justify-between px-6 sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <span className="text-xs font-medium text-muted-foreground">
-              Clinical Telemetry &amp; Cohort Management
+              Patient Care &amp; Risk Overview
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span>Ward Connected</span>
+              <span>System Connected</span>
             </div>
 
             <ThemeToggle />
@@ -161,5 +163,6 @@ export function DoctorLayout({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </div>
+    </RoleGuard>
   );
 }

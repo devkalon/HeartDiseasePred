@@ -1,18 +1,15 @@
 import { NextResponse, NextRequest } from "next/server";
 import prisma from "@/lib/db";
-import { verifyToken } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
+import { getMlApiUrl } from "@/lib/ml-url";
 import os from "os";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const token = req.cookies.get("token")?.value;
-    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const payload = await verifyToken(token);
-    if (!payload || !["admin", "management"].includes(payload.role)) {
-      return NextResponse.json({ error: "Forbidden: Admin access required" }, { status: 403 });
-    }
+    const auth = await requireAuth(req, ["admin"]);
+    if (auth.error) return auth.error;
 
     // 1. Check real Database Connectivity & latency
     let dbStatus = "healthy";
@@ -28,7 +25,7 @@ export async function GET(req: NextRequest) {
     // 2. Check real Python ML Microservice
     let mlStatus = "healthy";
     let mlLatencyMs = 0;
-    const mlApiUrl = process.env.ML_API_URL || "http://localhost:8000";
+    const mlApiUrl = getMlApiUrl();
     try {
       const mlStart = performance.now();
       const res = await fetch(`${mlApiUrl}/health`, {
@@ -53,7 +50,7 @@ export async function GET(req: NextRequest) {
       {
         name: "Next.js Web Server",
         status: "healthy",
-        latency: "< 5ms",
+        latency: "Local",
         uptime: `${Math.floor(uptimeSeconds / 3600)}h ${Math.floor((uptimeSeconds % 3600) / 60)}m`,
         details: `Node.js ${process.version} (${process.platform})`,
       },
@@ -61,7 +58,7 @@ export async function GET(req: NextRequest) {
         name: "PostgreSQL Database (Prisma)",
         status: dbStatus,
         latency: `${dbLatencyMs}ms`,
-        uptime: "100%",
+        uptime: dbStatus==="healthy"?"Online":"Unavailable",
         details: `Connection pooling active`,
       },
       {
@@ -69,14 +66,16 @@ export async function GET(req: NextRequest) {
         status: mlStatus,
         latency: mlStatus === "offline" ? "Timeout" : `${mlLatencyMs}ms`,
         uptime: mlStatus === "offline" ? "Unavailable" : "Online",
-        details: `Stacking Ensemble v2.4 (Port 8000)`,
+        details: "Clinical and ECG inference",
       },
     ];
 
     return NextResponse.json({
+      dbStatus, dbLatencyMs, mlLatencyMs,
       timestamp: new Date().toISOString(),
       system: {
-        cpuCount,
+        cpuCount, arch:os.arch(), platform:os.platform(), memoryPercent:memPct,
+        totalMemoryGB:(totalMem/1024**3).toFixed(1), usedMemoryGB:(usedMem/1024**3).toFixed(1),
         processMemoryMb: Math.round(memUsage.heapUsed / 1024 / 1024),
         totalSystemMemoryGb: (totalMem / 1024 / 1024 / 1024).toFixed(1),
         systemMemoryUsagePct: memPct,

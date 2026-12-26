@@ -1,5 +1,8 @@
 'use client';
 
+import {useRequest} from "@/lib/use-request";
+import type { Booking } from "@/lib/dashboard-types";
+import {useLive} from "@/components/shared/live";
 import React from 'react';
 import { PatientLayout } from '@/components/layout/patient-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -38,6 +41,7 @@ const statusIcon = (s: string) => (s === 'scheduled' ? Clock : s === 'completed'
 
 export default function AppointmentsPage() {
   const [showForm, setShowForm] = React.useState(false);
+  const {indicator,revision}=useLive();
   const [appointments, setAppointments] = React.useState<AppointmentItem[]>([]);
   const [doctors, setDoctors] = React.useState<DoctorOption[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
@@ -51,14 +55,14 @@ export default function AppointmentsPage() {
   const [type, setType] = React.useState('Follow-up');
   const [notes, setNotes] = React.useState('');
 
-  const fetchAppointments = React.useCallback(async () => {
+  const fetchAppointments = React.useCallback(async (signal?:AbortSignal) => {
     try {
-      setIsLoading(true);
-      const res = await fetch('/api/appointments');
+
+      const res = await fetch('/api/appointments',{signal});
       if (res.ok) {
         const data = await res.json();
         if (data.appointments) {
-          const mapped: AppointmentItem[] = data.appointments.map((a: any) => ({
+          const mapped: AppointmentItem[] = data.appointments.map((a: Booking) => ({
             id: a.id,
             date: new Date(a.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
             time: a.time,
@@ -76,15 +80,14 @@ export default function AppointmentsPage() {
         }
       }
     } catch (err) {
+      if(signal?.aborted)return;
       console.error('Failed to load appointments', err);
     } finally {
-      setIsLoading(false);
+      if(!signal?.aborted)setIsLoading(false);
     }
   }, []);
 
-  React.useEffect(() => {
-    fetchAppointments();
-  }, [fetchAppointments]);
+  useRequest(fetchAppointments, revision);
 
   const handleBooking = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -145,19 +148,20 @@ export default function AppointmentsPage() {
 
   return (
     <PatientLayout>
+      {indicator}
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <Calendar className="h-6 w-6 text-primary" />
-              Clinical Consultations
+              Appointments
             </h1>
             <p className="text-muted-foreground text-sm">
-              Schedule and monitor appointments with verified hospital cardiology staff
+              Book and manage appointments with your cardiology care team
             </p>
           </div>
           <Button className="rounded-md shadow-xs text-xs font-semibold" onClick={() => setShowForm(!showForm)}>
-            <Plus className="mr-1.5 h-3.5 w-3.5" /> Book Consultation
+            <Plus className="mr-1.5 h-3.5 w-3.5" /> Book Appointment
           </Button>
         </div>
 
@@ -167,7 +171,7 @@ export default function AppointmentsPage() {
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <Plus className="h-4 w-4 text-primary" />
-                Schedule Cardiology Consultation
+                Book Cardiology Appointment
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -253,7 +257,7 @@ export default function AppointmentsPage() {
                   <Button type="submit" disabled={isSubmitting} className="flex-1 rounded-md h-8 text-xs font-semibold">
                     {isSubmitting ? (
                       <span className="flex items-center gap-2">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Confirming with Registry...
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Booking Appointment...
                       </span>
                     ) : (
                       'Confirm Appointment'
@@ -274,7 +278,7 @@ export default function AppointmentsPage() {
             <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
               <span className="flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 text-primary" />
-                Upcoming Consultations ({upcomingAppointments.length})
+                Upcoming Appointments ({upcomingAppointments.length})
               </span>
               {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
             </CardTitle>
@@ -314,9 +318,9 @@ export default function AppointmentsPage() {
             ) : (
               <div className="p-8 text-center border border-dashed border-border rounded-lg space-y-2">
                 <Calendar className="h-7 w-7 text-muted-foreground mx-auto" />
-                <p className="text-xs font-semibold text-foreground">No Upcoming Consultations Scheduled</p>
+                <p className="text-xs font-semibold text-foreground">No Upcoming Appointments Scheduled</p>
                 <p className="text-[11px] text-muted-foreground max-w-sm mx-auto">
-                  There are no future appointments on record. Use the button above to book a consultation with an attending cardiologist.
+                  You have no upcoming appointments on record. Use the button above to book an appointment with a cardiologist.
                 </p>
               </div>
             )}
@@ -328,7 +332,7 @@ export default function AppointmentsPage() {
           <CardHeader className="pb-3 border-b border-border/70">
             <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              Historical Completed Consultations ({pastAppointments.length})
+              Past Appointments ({pastAppointments.length})
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 space-y-3">

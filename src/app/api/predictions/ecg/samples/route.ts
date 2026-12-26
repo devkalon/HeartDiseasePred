@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { getMlApiUrl } from "@/lib/ml-url";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const mlApiUrl = process.env.ML_API_URL || "http://localhost:8000";
+    const mlApiUrl = getMlApiUrl();
     try {
       const res = await fetch(`${mlApiUrl}/api/v1/ecg/samples`, {
+        headers:{"X-API-Key":process.env.ML_API_KEY||""},
         next: { revalidate: 60 },
       });
       if (res.ok) {
@@ -29,7 +31,7 @@ export async function GET() {
     }
 
     return NextResponse.json({ samples: {} });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Unable to load sample ECG cases right now. Please try again." }, { status: 500 });
   }
 }

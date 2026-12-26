@@ -1,34 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { motion } from 'framer-motion';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Brain,
-  Database,
-  Cpu,
-  Activity,
-  CheckCircle2,
-  Server,
-  Layers,
-  Shield,
-  ArrowRight,
-  Share2,
-  ChevronRight,
-  Lock,
-  Terminal,
-  Clock,
-  KeyRound,
-  FileCode2,
-  CpuIcon
-} from 'lucide-react';
+import { Brain, Database, Activity, Server, Shield, ChevronRight, Lock, Terminal, KeyRound } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/lib/constants';
 
-const fadeUp = { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
-const staggerContainer = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.08 } } };
 
 const TECH_STACK = [
   {
@@ -61,7 +38,7 @@ const TECH_STACK = [
       { name: "Scikit-Learn Ensemble", desc: "Calibrated Random Forest, Logistic Regression, & Gradient Boosting" },
       { name: "XGBoost 2.0 Core", desc: "Optimized distributed tree boosting with extreme gradient handling" },
       { name: "TensorFlow 2.16 ANN", desc: "Multi-layer perceptron with dropout regularization for complex margins" },
-      { name: "TreeSHAP Local Explainability", desc: "Exact game-theoretic feature attribution per inference query" },
+      { name: "Single-reference Shapley Local Explainability", desc: "Exact game-theoretic feature attribution per inference query" },
     ],
   },
   {
@@ -84,7 +61,7 @@ const AI_PIPELINE = [
   { step: "04", name: "Derived Feature Synthesis", latency: "< 10ms", desc: "Pulse pressure, mean arterial pressure, and non-HDL lipid ratios computed" },
   { step: "05", name: "Variance Filtering", latency: "< 6ms", desc: "High-signal biomarker alignment against validated Cleveland/Statlog cohorts" },
   { step: "06", name: "Triple Ensemble Scoring", latency: "< 45ms", desc: "Soft-voting aggregation: Random Forest (0.871), XGBoost (0.865), ANN (0.852)" },
-  { step: "07", name: "TreeSHAP Attribution", latency: "< 35ms", desc: "Game-theoretic Shapley values calculated for each contributing biomarker" },
+  { step: "07", name: "Single-reference Shapley Attribution", latency: "Variable", desc: "Game-theoretic Shapley values calculated for each contributing biomarker" },
   { step: "08", name: "Guideline Protocol Match", latency: "< 15ms", desc: "Algorithmic mapping against AHA/ACC primary prevention clinical pathways" },
   { step: "09", name: "Vector Dossier Output", latency: "< 60ms", desc: "Structured JSON response payload and signed PDF diagnostic artifact generation" },
 ];
@@ -99,24 +76,21 @@ export default function TechnologyPage() {
             <div className="max-w-3xl">
               <div className="flex items-center gap-2 mb-3">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-border text-[11px] font-mono text-muted-foreground uppercase tracking-widest bg-background">
-                  <Terminal className="h-3 w-3 text-primary" /> SYSTEM SPECIFICATION // DOC-REV-2026.4
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-emerald-500/30 text-[11px] font-mono text-emerald-500 bg-emerald-500/5">
-                  STATUS: VERIFIED
+                  <Terminal className="h-3 w-3 text-primary" /> SYSTEM ARCHITECTURE
                 </span>
               </div>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground">
-                CardioAI Engineering Architecture
+                How CardioAI Works
               </h1>
               <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed">
-                Technical overview of our deterministic 3-tier clinical inference platform, 9-stage ML triage pipeline, normalized schema, and cryptographic security protocols.
+                Technical overview of our 3-tier clinical decision support platform, 9-step assessment pipeline, database schema, and privacy safeguards.
               </p>
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
               <Link href={ROUTES.PREDICTION}>
                 <Button className="h-10 px-5 text-sm font-medium gap-2">
-                  Launch Inference Test <ChevronRight className="h-4 w-4" />
+                  Try Risk Assessment <ChevronRight className="h-4 w-4" />
                 </Button>
               </Link>
             </div>
@@ -169,8 +143,6 @@ export default function TechnologyPage() {
             </div>
             <div className="flex items-center gap-4 text-xs font-mono text-muted-foreground">
               <span>AVG LATENCY: ~197ms</span>
-              <span className="h-3 w-px bg-border" />
-              <span>DETERMINISTIC: 100%</span>
             </div>
           </div>
 
@@ -216,7 +188,7 @@ export default function TechnologyPage() {
                   <div className="text-foreground"><span className="text-primary font-bold">PK</span> id: uuid (v4)</div>
                   <div><span className="text-amber-500 font-bold">UQ</span> email: varchar(255)</div>
                   <div>password_hash: varchar(128)</div>
-                  <div>role: enum ('patient', 'doctor', 'admin')</div>
+                  <div>role: patient, doctor, management, admin</div>
                   <div>created_at: timestamptz</div>
                 </div>
               </div>
@@ -279,7 +251,7 @@ export default function TechnologyPage() {
                   <div className="text-foreground"><span className="text-primary font-bold">PK</span> id: uuid</div>
                   <div><span className="text-sky-500 font-bold">FK</span> exam_id -&gt; CLINICAL_EXAMINATIONS(id)</div>
                   <div>probability: numeric(5, 4)</div>
-                  <div>risk_tier: enum ('LOW', 'MODERATE', 'HIGH')</div>
+                  <div>riskLevel: low, medium, high, critical</div>
                   <div>shap_attributions: jsonb</div>
                 </div>
               </div>
@@ -397,7 +369,7 @@ export default function TechnologyPage() {
               <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">COMPLIANCE & TESTING</span>
               <h2 className="text-2xl font-semibold tracking-tight mt-1">Requirement Traceability Matrix</h2>
             </div>
-            <span className="text-xs font-mono text-muted-foreground">TOTAL MODULES: 8 // TEST SUITE: 100% PASS</span>
+            <span className="text-xs font-mono text-muted-foreground">CORE SYSTEM MODULES</span>
           </div>
 
           <div className="border border-border rounded-lg bg-card overflow-hidden">
@@ -436,8 +408,8 @@ export default function TechnologyPage() {
                   </tr>
                   <tr>
                     <td className="px-5 py-3 font-semibold text-foreground">REQ-XAI-04</td>
-                    <td className="px-5 py-3 text-muted-foreground">TreeSHAP Additive Explanations</td>
-                    <td className="px-5 py-3 text-muted-foreground">Kernel Additivity Check</td>
+                    <td className="px-5 py-3 text-muted-foreground">Single-reference Shapley Additive Explanations</td>
+                    <td className="px-5 py-3 text-muted-foreground">Probability additivity check</td>
                     <td className="px-5 py-3 text-amber-500 font-semibold">HIGH</td>
                     <td className="px-5 py-3"><span className="text-emerald-500">PRODUCTION</span></td>
                   </tr>

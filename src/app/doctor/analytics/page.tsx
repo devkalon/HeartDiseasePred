@@ -1,24 +1,25 @@
 'use client';
 
+import type { Summary, Metrics } from "@/lib/dashboard-types";
+import { clinicalMetrics } from '@/lib/clinical-metrics';
 import { DoctorLayout } from '@/components/layout/doctor-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { BarChart3, TrendingUp, Users, Brain, Activity, AlertTriangle, ShieldCheck, Loader2 } from 'lucide-react';
+import { BarChart3, TrendingUp, Users, Brain, Activity, AlertTriangle, Loader2 } from 'lucide-react';
 import { BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import React from 'react';
 
 export default function DoctorAnalyticsPage() {
   const [loading, setLoading] = React.useState(true);
-  const [analytics, setAnalytics] = React.useState<any>(null);
-  const [modelsData, setModelsData] = React.useState<any>(null);
+  const [analytics, setAnalytics] = React.useState<Summary | null>(null);
+  const [modelsData, setModelsData] = React.useState<Metrics | null>(null);
 
   React.useEffect(() => {
     async function loadAnalytics() {
       try {
         setLoading(true);
         const [anaRes, modRes] = await Promise.all([
-          fetch('/api/admin/analytics'),
+          fetch('/api/doctor/analytics'),
           fetch('/api/models'),
         ]);
 
@@ -52,10 +53,10 @@ export default function DoctorAnalyticsPage() {
     if (!modelsData?.models) return [];
     const m = modelsData.models;
     return [
-      { name: 'Stacking Ensemble', accuracy: Math.round((m.stacking?.test_accuracy ?? 0.937) * 100), auc: (m.stacking?.auc ?? 0.967).toFixed(3) },
-      { name: 'XGBoost', accuracy: Math.round((m.xgboost?.test_accuracy ?? 0.941) * 100), auc: (m.xgboost?.auc ?? 0.968).toFixed(3) },
-      { name: 'LightGBM', accuracy: Math.round((m.lightgbm?.test_accuracy ?? 0.903) * 100), auc: (m.lightgbm?.auc ?? 0.963).toFixed(3) },
-      { name: 'Random Forest', accuracy: Math.round((m.random_forest?.test_accuracy ?? 0.891) * 100), auc: (m.random_forest?.auc ?? 0.954).toFixed(3) },
+      { name: 'Stacking Ensemble', accuracy: Math.round((m.stacking?.test_accuracy ?? clinicalMetrics.models.stacking.test_accuracy) * 100), auc: (m.stacking?.auc ?? clinicalMetrics.models.stacking.auc).toFixed(3) },
+      { name: 'XGBoost', accuracy: Math.round((m.xgboost?.test_accuracy ?? clinicalMetrics.models.xgboost.test_accuracy) * 100), auc: (m.xgboost?.auc ?? clinicalMetrics.models.xgboost.auc).toFixed(3) },
+      { name: 'LightGBM', accuracy: Math.round((m.lightgbm?.test_accuracy ?? clinicalMetrics.models.lightgbm.test_accuracy) * 100), auc: (m.lightgbm?.auc ?? clinicalMetrics.models.lightgbm.auc).toFixed(3) },
+      { name: 'Random Forest', accuracy: Math.round((m.random_forest?.test_accuracy ?? clinicalMetrics.models.random_forest.test_accuracy) * 100), auc: (m.random_forest?.auc ?? clinicalMetrics.models.random_forest.auc).toFixed(3) },
     ];
   }, [modelsData]);
 
@@ -64,7 +65,7 @@ export default function DoctorAnalyticsPage() {
       <DoctorLayout>
         <div className="flex flex-col items-center justify-center min-h-[400px] gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-xs font-mono text-muted-foreground">Synthesizing clinical department analytics &amp; model metrics...</p>
+          <p className="text-xs font-mono text-muted-foreground">Loading department analytics and model metrics...</p>
         </div>
       </DoctorLayout>
     );
@@ -76,7 +77,7 @@ export default function DoctorAnalyticsPage() {
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <BarChart3 className="h-6 w-6 text-primary" />
-            Clinical Department Analytics
+            Department Analytics
           </h1>
           <p className="text-muted-foreground text-sm">
             Verified platform outcomes, patient risk stratification, and validated machine learning performance
@@ -125,7 +126,7 @@ export default function DoctorAnalyticsPage() {
                 {analytics?.patientCount ?? 0}
               </div>
               <div className="text-[11px] text-muted-foreground mt-1">
-                Registered clinical cohort
+                Registered patients
               </div>
             </CardContent>
           </Card>
@@ -137,7 +138,7 @@ export default function DoctorAnalyticsPage() {
                 <Activity className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-metrics">
-                {modelsData?.accuracy || '93.70%'}
+                {modelsData?.accuracy || clinicalMetrics.accuracy}
               </div>
               <div className="text-[11px] text-muted-foreground mt-1">
                 Stacking meta-learner test split
@@ -156,7 +157,7 @@ export default function DoctorAnalyticsPage() {
                 Validated ML Benchmark Accuracy (Test Split)
               </CardTitle>
               <Badge variant="outline" className="text-[10px] font-mono">
-                N=1,190 COHORT
+                N=1,190 PATIENTS
               </Badge>
             </CardHeader>
             <CardContent className="p-4 pt-5">
@@ -175,7 +176,7 @@ export default function DoctorAnalyticsPage() {
                 </ResponsiveContainer>
               </div>
               <div className="pt-2 text-[11px] text-muted-foreground">
-                Evaluated across multi-center clinical cohort (UCI + Statlog + Hungarian + Switzerland + Long Beach VA).
+                Evaluated across multi-center clinical datasets (UCI + Statlog + Hungarian + Switzerland + Long Beach VA).
               </div>
             </CardContent>
           </Card>

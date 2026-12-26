@@ -9,7 +9,7 @@ import {
   Send, Bot, User, Database, Globe, Cpu, AlertTriangle,
   ExternalLink, Copy, Check, RotateCcw, Sparkles, ShieldCheck
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 export interface OkfSource {
   title: string;
@@ -93,7 +93,7 @@ export function RagChat({ initialGreeting, userType, suggestedPrompts }: RagChat
       role: 'assistant',
       content: initialGreeting,
       category: 'static_ontology',
-      categoryLabel: 'Clinical Knowledge Core',
+      categoryLabel: 'Clinical Guidelines',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -119,11 +119,11 @@ export function RagChat({ initialGreeting, userType, suggestedPrompts }: RagChat
   const handleClear = () => {
     setMessages([
       {
-        id: `init-${Date.now()}`,
+        id: `init-${crypto.randomUUID()}`,
         role: 'assistant',
         content: initialGreeting,
         category: 'static_ontology',
-        categoryLabel: 'Clinical Knowledge Core',
+        categoryLabel: 'Clinical Guidelines',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       },
     ]);
@@ -133,7 +133,7 @@ export function RagChat({ initialGreeting, userType, suggestedPrompts }: RagChat
   const handleSend = async (text: string) => {
     if (!text.trim() || isTyping) return;
     const userMsg = text.trim();
-    const userMessageId = `u-${Date.now()}`;
+    const userMessageId = `u-${crypto.randomUUID()}`;
 
     setMessages((prev) => [
       ...prev,
@@ -160,7 +160,7 @@ export function RagChat({ initialGreeting, userType, suggestedPrompts }: RagChat
       });
 
       if (!res.ok) {
-        throw new Error('OKF Assistant service returned an error status.');
+        throw new Error('Unable to reach the clinical assistant right now.');
       }
 
       const data = await res.json();
@@ -182,7 +182,7 @@ export function RagChat({ initialGreeting, userType, suggestedPrompts }: RagChat
           setMessages((prev) => [
             ...prev,
             {
-              id: `a-${Date.now()}`,
+              id: `a-${crypto.randomUUID()}`,
               role: 'assistant',
               content: fullResponse,
               category: data.category,
@@ -202,9 +202,9 @@ export function RagChat({ initialGreeting, userType, suggestedPrompts }: RagChat
       setMessages((prev) => [
         ...prev,
         {
-          id: `err-${Date.now()}`,
+          id: `err-${crypto.randomUUID()}`,
           role: 'assistant',
-          content: 'The clinical knowledge retrieval engine is currently unavailable. Please verify network connectivity or try again in a moment.',
+          content: 'The clinical assistant is currently unavailable. Please check your connection and try again in a moment.',
           category: 'unsupported_or_emergency',
           categoryLabel: 'Service Connectivity Notice',
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -227,12 +227,9 @@ export function RagChat({ initialGreeting, userType, suggestedPrompts }: RagChat
               <div>
                 <CardTitle className="text-sm font-semibold tracking-tight text-foreground flex items-center gap-2">
                   <span>CardioAI Clinical Copilot</span>
-                  <span className="text-[10px] font-medium bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20">
-                    OKF Knowledge System
-                  </span>
                 </CardTitle>
                 <p className="text-[11px] text-muted-foreground">
-                  Ontology-grounded reasoning, real-time medical retrieval &amp; EHR provenance
+                  Evidence-based medical guidance &amp; patient health insights
                 </p>
               </div>
             </div>
@@ -349,7 +346,7 @@ export function RagChat({ initialGreeting, userType, suggestedPrompts }: RagChat
                   ) : (
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <span className="h-2 w-2 rounded-full bg-primary animate-ping" />
-                      <span>Traversing clinical ontology and verifying authoritative sources...</span>
+                      <span>Reviewing clinical guidelines and verifying sources...</span>
                     </div>
                   )}
                 </div>
@@ -384,7 +381,7 @@ export function RagChat({ initialGreeting, userType, suggestedPrompts }: RagChat
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask guidelines, real-time trial updates, patient records, or AI model telemetry..."
+              placeholder="Ask about heart health, guidelines, lab results, or your health records..."
               className="flex-1 rounded-xl bg-background border-border/80 text-xs sm:text-sm h-10 px-3.5"
               disabled={isTyping}
             />
@@ -407,7 +404,7 @@ export function RagChat({ initialGreeting, userType, suggestedPrompts }: RagChat
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
               <span className="flex items-center gap-1.5">
                 <Database className="h-3.5 w-3.5 text-primary" />
-                <span>Evidence &amp; Provenance</span>
+                <span>Sources &amp; References</span>
               </span>
               <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground font-mono">
                 {activeSources.length} sources
@@ -421,9 +418,9 @@ export function RagChat({ initialGreeting, userType, suggestedPrompts }: RagChat
                 <div className="h-10 w-10 rounded-full bg-muted/60 flex items-center justify-center">
                   <Database className="h-5 w-5 text-muted-foreground/60" />
                 </div>
-                <span className="text-xs font-medium text-foreground">No active query fragments</span>
+                <span className="text-xs font-medium text-foreground">No references loaded yet</span>
                 <p className="text-[11px] leading-relaxed">
-                  When you submit a clinical query, resolved ontology items, official guidelines, EHR data, and external research citations will appear here.
+                  When you ask a question, supporting medical guidelines and research references will appear here.
                 </p>
               </div>
             ) : (

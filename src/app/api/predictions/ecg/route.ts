@@ -1,24 +1,39 @@
+import { forbidden } from "@/lib/audit";
+import { serial, failure, Problem } from "@/lib/atomic";
+import {notify} from "@/lib/notifications";
+import { publish, chart } from "@/lib/events";
+import { z } from "zod";
 import { NextResponse, NextRequest } from "next/server";
 import prisma from "@/lib/db";
-import { verifyToken } from "@/lib/auth";
+import { recordOwner } from "@/lib/record-owner";
+import { hasAdminClinicalPermission } from "@/lib/rbac";
+import { getMlApiUrl } from "@/lib/ml-url";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { writeAuditLog } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. Auth check (optional — allows public/guest assessment while saving for logged-in users)
-    const token = req.cookies.get("token")?.value;
-    let payload = null;
-    if (token) {
-      try {
-        payload = await verifyToken(token);
-      } catch {
-        payload = null;
-      }
-    }
+    const ip = getClientIp(req);
 
-    const mlApiUrl = process.env.ML_API_URL || "http://localhost:8000";
+    const payload = await recordOwner(req);
+    const subject = payload?.id || getClientIp(req);
+    const limited = await checkRateLimit("ecg:"+(subject || "guest"), subject ? 20 : 200, 60000);
+    if(limited) return limited;
+    if (req.cookies.has("token") && !payload) {
+      return NextResponse.json({ error: "Sign in again before uploading." }, { status: 401 });
+    }
+    if (payload?.role === "management") {
+      return forbidden(payload?.id,"Forbidden: Management accounts cannot run clinical ECG assessments.");
+    }
+    let upload: File | null = null;
+    let patient: { id: string; userId: string } | null = null;
+    const mlApiUrl = getMlApiUrl();
     const mlApiKey = process.env.ML_API_KEY;
+    if (!mlApiKey) {
+      return NextResponse.json({ error: "ECG service credentials are not configured." }, { status: 500 });
+    }
 
     const contentType = req.headers.get("content-type") || "";
 
@@ -29,12 +44,46 @@ export async function POST(req: NextRequest) {
       const formData = await req.formData();
       const file = formData.get("file") as File | null;
       const modality = formData.get("modality") as string | null;
-      const targetPatientUserId = formData.get("targetPatientUserId") as string | null;
+      const targetPatientUserId=z.string().uuid().nullish().safeParse(formData.get("targetPatientUserId")||null);
+      if(!targetPatientUserId.success||!z.enum(["holter","12lead"]).nullish().safeParse(modality).success)return failure(new SyntaxError());
+      if(payload?.role==="patient"&&targetPatientUserId.data&&targetPatientUserId.data!==payload.id)return forbidden(payload.id);
 
-      if (!file) {
+      if (!(file instanceof File) || !file.size) {
         return NextResponse.json({ error: "No ECG file was uploaded." }, { status: 400 });
       }
 
+      if (file.size > 10 * 1024 * 1024) {
+        return NextResponse.json({ error: "ECG files must be 10 MB or smaller." }, { status: 413 });
+      }
+      if (payload) {
+        const userId = payload.role === "patient" ? payload.id : targetPatientUserId.data;
+        if (!userId || !["patient", "doctor", "admin"].includes(payload.role)) {
+          return forbidden(payload?.id,"Select a patient before uploading.");
+        }
+        if (payload.role === "doctor" && !payload.administrationId) {
+          return forbidden(payload?.id,"Doctor is not assigned to an organization.");
+        }
+        if (payload.role === "admin") {
+          const hasPermission = await hasAdminClinicalPermission(payload.id, userId);
+          if (!hasPermission) {
+            return forbidden(payload?.id,"Explicit patient permission is required to upload clinical ECGs.");
+          }
+        }
+        patient = await prisma.patientProfile.findFirst({
+          where: {
+            userId, user: { role: "patient", isActive: true },
+            ...(payload.role === "doctor"
+              ? {
+                  administrationId: payload.administrationId,
+                  assignedDoctor: { userId: payload.id },
+                }
+              : {}),
+          },
+          select: { id: true, userId: true },
+        });
+        if (!patient) return NextResponse.json({ error: "Patient unavailable." }, { status: 404 });
+        upload = file;
+      }
       const backendFormData = new FormData();
       backendFormData.append("file", file, file.name);
       if (modality) {
@@ -107,20 +156,21 @@ export async function POST(req: NextRequest) {
 
     const data = await mlRes.json();
 
-    // Persist to database if authenticated
-    let savedRecordId = null;
-    if (payload) {
+    // Only uploaded recordings belong in a chart. JSON benchmark cases stay temporary.
+    let savedRecordId: string | null = null;
+    if (patient && payload && upload) {
+      const owner = patient;
+      const file = upload;
+      const bytes = Buffer.from(await file.arrayBuffer());
       try {
-        const targetUserId = payload.id;
-        const patientProfile = await prisma.patientProfile.findUnique({
-          where: { userId: targetUserId },
-        });
-
-        const created = await prisma.eCGRecord.create({
-          data: {
-            userId: targetUserId,
-            patientProfileId: patientProfile?.id || null,
-            filename: data.source || "ECG-Assessment",
+        z.object({confidence:z.number().min(0).max(100),is_abnormal:z.boolean(),primary_diagnosis:z.string().min(1)}).parse(data);
+        const result=await serial(async tx => {
+          if((await chart(tx,payload,owner.userId)).id!==owner.id)throw new Problem(403);
+          const created = await tx.eCGRecord.create({
+            data: {
+            userId: owner.userId,
+            patientProfileId: owner.id,
+            filename: file.name,
             sourceType: "upload",
             primaryDiagnosis: data.primary_diagnosis,
             diagnosisTitle: data.diagnosis_title,
@@ -128,25 +178,29 @@ export async function POST(req: NextRequest) {
             riskLevel: data.risk_level,
             confidence: data.confidence,
             probabilities: data.probabilities,
-            clinicalNotes: data.clinical_recommendation,
+            aiRecommendation: data.clinical_recommendation,
             leadDataPreview: data.leads || data.beat_points || null,
-          },
+            },
+          });
+          await tx.$executeRaw`INSERT INTO cardio_private.ecg_files (record_id, contents) VALUES (${created.id}, ${bytes})`;
+          await writeAuditLog({userId:payload.id,entityId:created.id,action:"ECG_UPLOAD_SAVED",category:"prediction",ipAddress:ip},tx);
+          return {id:created.id,event:await publish(tx,owner.userId,data.is_abnormal?"abnormal":"report")};
         });
-        savedRecordId = created.id;
-      } catch (dbErr) {
-        console.warn("[ecg/route] Could not save ECGRecord to DB:", dbErr);
-      }
+        savedRecordId=result.id;
+        await notify(result.event);
+      } catch(e) {if(e instanceof Problem&&e.status===403)return forbidden(payload.id);return failure(e)}
     }
 
     return NextResponse.json({
       ...data,
       id: savedRecordId,
       savedToDatabase: !!savedRecordId,
+      saveFailed: !!upload && !savedRecordId,
     });
-  } catch (err: any) {
+  } catch (err) {
     console.error("[ecg/route] Unhandled exception:", err);
     return NextResponse.json(
-      { error: err.message || "Failed to process ECG analysis" },
+      { error: "Unable to complete ECG analysis right now. Please try again." },
       { status: 500 }
     );
   }

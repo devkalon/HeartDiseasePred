@@ -8,7 +8,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { AuthProvider } from '@/lib/auth-context';
 
 export const metadata: Metadata = {
-  title: `${APP_NAME} — AI-Powered Heart Disease Prediction`,
+  title: `${APP_NAME} — Cardiovascular Risk Assessment & Decision Support`,
   description: APP_DESCRIPTION,
 };
 

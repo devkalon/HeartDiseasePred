@@ -10,6 +10,7 @@ export function Footer() {
   const pathname = usePathname();
 
   const isDashboard =
+    ['/login', '/register', '/forgot-password'].includes(pathname) ||
     pathname.includes('/dashboard') ||
     pathname.includes('/patient') ||
     pathname.includes('/doctor') ||
@@ -28,16 +29,11 @@ export function Footer() {
               <ShieldCheck className="h-3.5 w-3.5" />
             </div>
             <div>
-              <span className="font-semibold text-foreground">Clinical Research &amp; Decision Support Notice:</span>{' '}
+              <span className="font-semibold text-foreground">Clinical Decision Support Notice:</span>{' '}
               <span className="text-muted-foreground leading-relaxed">
-                CardioAI is an investigational clinical decision support platform engineered for cardiovascular risk stratification and academic research. Risk probabilities and model assessments do not substitute for bedside clinical evaluation by licensed physicians.
+                CardioAI is a clinical decision support tool designed for cardiovascular risk assessment and medical research. Risk estimates and model insights do not replace an in-person evaluation by a licensed physician.
               </span>
             </div>
-          </div>
-          <div className="shrink-0 flex items-center gap-2">
-            <span className="text-[11px] text-muted-foreground px-2.5 py-1 rounded-full bg-muted border border-border/60 font-medium">
-              Protocol IRB-RVITM-2025
-            </span>
           </div>
         </div>
 
@@ -54,7 +50,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-muted-foreground leading-relaxed max-w-sm">
-              Unified multi-modal cardiovascular risk stratification platform. Integrates an 11-biomarker Stacking Ensemble, 12-lead ECG vector analysis, and deep-learning echocardiography metrics.
+              Cardiovascular risk assessment platform combining standard clinical health metrics, 12-lead ECG analysis, and clear risk explanations to support care teams and patients.
             </p>
             <div className="flex flex-col gap-0.5 text-[11px] text-muted-foreground pt-2">
               <span className="font-medium text-foreground">Department of Computer Science &amp; Engineering</span>
@@ -70,19 +66,16 @@ export function Footer() {
             </h4>
             <div className="flex flex-col gap-2">
               <Link href={ROUTES.PREDICTION} className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
-                Risk Calculator <ArrowUpRight className="h-3 w-3 opacity-60" />
+                Risk Assessment <ArrowUpRight className="h-3 w-3 opacity-60" />
               </Link>
-              <Link href="/#telemetry-deck" className="text-muted-foreground hover:text-foreground transition-colors">
-                Vector Simulator
+              <Link href="/#simulator" className="text-muted-foreground hover:text-foreground transition-colors">
+                Risk Simulator
               </Link>
-              <Link href="/#echo-station" className="text-muted-foreground hover:text-foreground transition-colors">
-                EchoNet Ultrasound
-              </Link>
-              <Link href="/#benchmarks" className="text-muted-foreground hover:text-foreground transition-colors">
-                Stacking Benchmarks
+              <Link href="/#models" className="text-muted-foreground hover:text-foreground transition-colors">
+                Model Accuracy
               </Link>
               <Link href={ROUTES.TECHNOLOGY} className="text-muted-foreground hover:text-foreground transition-colors">
-                Model Architecture
+                How It Works
               </Link>
             </div>
           </div>
@@ -90,23 +83,14 @@ export function Footer() {
           {/* Role Portals */}
           <div className="flex flex-col gap-2.5">
             <h4 className="text-xs font-semibold text-foreground">
-              Workstations
+              Account Access
             </h4>
             <div className="flex flex-col gap-2">
               <Link href={ROUTES.LOGIN} className="text-muted-foreground hover:text-foreground transition-colors">
-                Cardiologist Portal
-              </Link>
-              <Link href={ROUTES.LOGIN} className="text-muted-foreground hover:text-foreground transition-colors">
-                Patient Records
-              </Link>
-              <Link href={ROUTES.LOGIN} className="text-muted-foreground hover:text-foreground transition-colors">
-                Hospital Administration
-              </Link>
-              <Link href={ROUTES.LOGIN} className="text-muted-foreground hover:text-foreground transition-colors">
-                System Operations
+                Sign In
               </Link>
               <Link href={ROUTES.REGISTER} className="text-muted-foreground hover:text-foreground transition-colors">
-                Register Account
+                Create Patient Account
               </Link>
             </div>
           </div>
@@ -114,20 +98,20 @@ export function Footer() {
           {/* Research & Publications */}
           <div className="flex flex-col gap-2.5">
             <h4 className="text-xs font-semibold text-foreground">
-              Research &amp; Protocol
+              Research &amp; Education
             </h4>
             <div className="flex flex-col gap-2">
               <Link href={ROUTES.RESEARCH} className="text-muted-foreground hover:text-foreground transition-colors">
-                Cohort Methodology
+                Research &amp; Datasets
               </Link>
               <Link href={ROUTES.ABOUT} className="text-muted-foreground hover:text-foreground transition-colors">
-                Institutional Background
+                About CardioAI
               </Link>
               <Link href={ROUTES.EDUCATION} className="text-muted-foreground hover:text-foreground transition-colors">
-                Cardiovascular Health
+                Heart Health Guide
               </Link>
               <Link href={ROUTES.CONTACT} className="text-muted-foreground hover:text-foreground transition-colors">
-                Clinical Inquiries
+                Contact Us
               </Link>
             </div>
           </div>
@@ -138,18 +122,18 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-3">
             <span className="flex items-center gap-1.5 text-foreground font-medium">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              <span>CardioAI v2.4</span>
+              <span>CardioAI</span>
             </span>
             <span>&bull;</span>
             <span>RVITM Research Initiative</span>
             <span>&bull;</span>
-            <span>HIPAA Concordant</span>
+            <span>Privacy-First Design</span>
           </div>
 
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1">
               <Lock className="h-3 w-3 text-muted-foreground" />
-              Encrypted Telemetry
+              Encrypted Data Transfer
             </span>
             <span>&bull;</span>
             <span>&copy; {new Date().getFullYear()} CardioAI</span>

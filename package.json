@@ -3,6 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "test": "tsx --test tests/auth.test.ts tests/google-auth.test.ts tests/hydration.test.ts tests/prediction.test.ts tests/route.test.ts tests/release.test.ts",
+    "test:db": "tsx tests/rbac.test.ts && tsx tests/acid.test.ts",
+    "test:e2e": "playwright test tests/e2e --workers=1",
+    "maintenance": "tsx scripts/maintenance.ts",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "typecheck": "tsc --noEmit --incremental false",
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
@@ -46,6 +53,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",

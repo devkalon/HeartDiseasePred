@@ -1,14 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { motion } from 'framer-motion';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { HeartPulse, Activity, Stethoscope, ArrowRight, ShieldAlert, Heart, TestTube, FileText, Zap, BookOpen, Layers } from 'lucide-react';
+import { HeartPulse, Activity, Stethoscope, ShieldAlert, TestTube, FileText, Zap, BookOpen } from 'lucide-react';
 
-const fadeUp = { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
-const staggerContainer = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.08 } } };
 
 const HEART_CHAMBERS = [
   { name: 'Right Atrium (RA)', circuit: 'Pulmonary Circuit', desc: 'Receives deoxygenated venous return from systemic circulation via superior and inferior vena cava.', pressure: 'Normal mean: 2–6 mmHg' },
@@ -61,14 +56,14 @@ export default function EducationPage() {
           <div className="max-w-3xl">
             <div className="flex items-center gap-2 mb-3">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-border text-[11px] font-mono text-muted-foreground uppercase tracking-widest bg-background">
-                <BookOpen className="h-3 w-3 text-primary" /> CLINICAL KNOWLEDGE REPOSITORY // REF-CARDIO-2026
+                <BookOpen className="h-3 w-3 text-primary" /> PATIENT &amp; CLINICIAN EDUCATION
               </span>
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground">
-              Cardiovascular Physiology & Pathology
+              Cardiovascular Physiology &amp; Pathology
             </h1>
             <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed">
-              Curated medical curriculum covering cardiac hemodynamics, common cardiovascular pathophysiologies, and evidence-based diagnostic staging workflows.
+              Clear medical guides covering how the heart pumps blood, common cardiovascular conditions, and standard diagnostic steps.
             </p>
           </div>
         </div>
@@ -154,10 +149,10 @@ export default function EducationPage() {
           {/* Tab 2: Diseases */}
           <TabsContent value="diseases" className="space-y-8">
             <div className="max-w-2xl mb-8">
-              <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">NOSOLOGY</span>
-              <h2 className="text-2xl font-semibold tracking-tight mt-1">Etiology & Clinical Manifestations</h2>
+              <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">CONDITIONS</span>
+              <h2 className="text-2xl font-semibold tracking-tight mt-1">Causes &amp; Clinical Symptoms</h2>
               <p className="text-sm text-muted-foreground mt-2">
-                Differential characteristics of the primary cardiovascular disease categories targeted by CardioAI screening algorithms.
+                Overview of the primary cardiovascular conditions evaluated during heart health screening.
               </p>
             </div>
 
@@ -196,9 +191,9 @@ export default function EducationPage() {
           <TabsContent value="diagnosis" className="space-y-8">
             <div className="max-w-2xl mb-8">
               <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">CLINICAL PROTOCOL</span>
-              <h2 className="text-2xl font-semibold tracking-tight mt-1">Standard 5-Stage Diagnostic Cascade</h2>
+              <h2 className="text-2xl font-semibold tracking-tight mt-1">Standard 5-Step Diagnostic Pathway</h2>
               <p className="text-sm text-muted-foreground mt-2">
-                Progressive diagnostic protocol from non-invasive AI triage screening through definitive coronary catheterization.
+                How clinicians evaluate heart symptoms from initial screening through confirmatory testing.
               </p>
             </div>
 

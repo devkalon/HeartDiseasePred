@@ -1,11 +1,18 @@
+import { forbidden } from "@/lib/audit";
+import { serial, failure, Problem } from "@/lib/atomic";
+import {notify} from "@/lib/notifications";
+import { publish, chart } from "@/lib/events";
 import { NextResponse, NextRequest } from "next/server";
-import prisma from "@/lib/db";
-import { verifyToken } from "@/lib/auth";
+
+import { requireAuth, optionalAuth, canDoctorAccessPatient, hasAdminClinicalPermission } from "@/lib/rbac";
+import { getMlApiUrl } from "@/lib/ml-url";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { writeAuditLog } from "@/lib/audit";
 import { z } from "zod";
 
 export const dynamic = "force-dynamic";
 
-// The 11 features the model was trained on — single source of truth (H4)
+// All 13 original UCI Heart Disease clinical features — never insert artificial defaults
 const predictionInputSchema = z.object({
   age: z.number().int().min(18).max(120),
   sex: z.number().int().min(0).max(1),
@@ -16,23 +23,29 @@ const predictionInputSchema = z.object({
   resting_ecg: z.number().int().min(0).max(2),
   max_heart_rate: z.number().int().min(50).max(230),
   exercise_angina: z.number().int().min(0).max(1),
-  oldpeak: z.number().min(-3).max(10),
+  oldpeak: z.number().finite().min(-3).max(10),
   st_slope: z.number().int().min(1).max(3),
-  model_type: z.string().default("stacking"),
+  ca: z.number().int().min(0).max(3),
+  thal: z.number().int().min(1).max(3),
+  model_type: z.enum(["stacking", "xgb", "rf", "lgbm", "lr"]).default("stacking"),
   targetPatientUserId: z.string().uuid().optional(),
 });
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. Auth check (optional — allows unregistered temporary assessment while saving to DB for authenticated users)
+    const ip = getClientIp(req);
+
+    // 1. Auth check (rejects expired/invalid/inactive tokens with 401; allows unauthenticated guest mode)
     const token = req.cookies.get("token")?.value;
-    let payload = null;
-    if (token) {
-      try {
-        payload = await verifyToken(token);
-      } catch {
-        payload = null;
-      }
+    const auth = await optionalAuth(req);
+    if (auth.error) return auth.error;
+    const payload = auth.user;
+    const subject = payload?.id || getClientIp(req);
+    const limited = await checkRateLimit("predict:"+(subject || "guest"), subject ? 30 : 300, 60000);
+    if(limited) return limited;
+
+    if (payload?.role === "management") {
+      return forbidden(payload?.id,"Forbidden: Management accounts cannot run clinical assessments.");
     }
 
     // 2. Validate input against clinical model feature specification
@@ -51,10 +64,31 @@ export async function POST(req: NextRequest) {
       );
     }
     const input = parsed.data;
+    if (payload?.role === "patient" && input.targetPatientUserId && input.targetPatientUserId !== payload.id) {
+      return forbidden(payload?.id,"Forbidden");
+    }
+    if (payload?.role === "doctor" && input.targetPatientUserId) {
+      const access = await canDoctorAccessPatient(payload, input.targetPatientUserId);
+      if (!access.allowed) {
+        return forbidden(payload?.id,"Patient unavailable or not assigned in your organization");
+      }
+    }
+    if (payload?.role === "admin" && input.targetPatientUserId) {
+      const hasPermission = await hasAdminClinicalPermission(payload.id, input.targetPatientUserId);
+      if (!hasPermission) {
+        return forbidden(payload?.id,"Explicit patient permission is required to record clinical assessments.");
+      }
+    }
 
     // 3. Forward to Python ML service
-    const mlApiUrl = process.env.ML_API_URL || "http://localhost:8000";
+    const mlApiUrl = getMlApiUrl();
     const mlApiKey = process.env.ML_API_KEY;
+    if (!mlApiKey) {
+      return NextResponse.json(
+        { error: "Prediction service credentials are not configured." },
+        { status: 500 }
+      );
+    }
 
     let mlRes: Response;
     try {
@@ -62,8 +96,9 @@ export async function POST(req: NextRequest) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(mlApiKey ? { "X-API-Key": mlApiKey } : {}),
+          "X-API-Key": mlApiKey,
         },
+        signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           age: input.age,
           sex: input.sex,
@@ -76,13 +111,15 @@ export async function POST(req: NextRequest) {
           exercise_angina: input.exercise_angina,
           oldpeak: input.oldpeak,
           st_slope: input.st_slope,
+          ca: input.ca,
+          thal: input.thal,
           model_type: input.model_type,
         }),
       });
     } catch (networkErr) {
       console.error("[predictions/route] ML service unreachable:", networkErr);
       return NextResponse.json(
-        { error: "Cardiovascular prediction service is unreachable. Please ensure the Python ML engine is active on port 8000 (cd backend && uvicorn main:app --port 8000)." },
+        { error: "Cardiovascular prediction service is temporarily unavailable. Please try again in a moment." },
         { status: 503 }
       );
     }
@@ -108,69 +145,76 @@ export async function POST(req: NextRequest) {
       : "low";
 
     // 5. If authenticated, attempt persistence to database
-    if (payload) {
+    if (payload && (payload.role==="patient" || input.targetPatientUserId)) {
       try {
         // Determine target user (doctor assessing a patient vs patient assessing themselves)
         const targetUserId = (["doctor", "admin"].includes(payload.role) && input.targetPatientUserId)
           ? input.targetPatientUserId
           : payload.id;
 
-        // Find patient profile if exists
-        const patientProfile = await prisma.patientProfile.findUnique({
-          where: { userId: targetUserId },
-        });
-
-        // Persist the real prediction record
-        const prediction = await prisma.predictionRecord.create({
-          data: {
-            userId:           targetUserId,
-            patientProfileId: patientProfile?.id || null,
-            age:              input.age,
-            sex:              input.sex,
-            cp:               input.chest_pain_type,
-            trestbps:         input.resting_bp,
-            chol:             input.cholesterol,
-            fbs:              input.fasting_blood_sugar,
-            restecg:          input.resting_ecg,
-            thalach:          input.max_heart_rate,
-            exang:            input.exercise_angina,
-            oldpeak:          input.oldpeak,
-            slope:            input.st_slope,
-            ca:               0,
-            thal:             0,
-            prediction:       mlData.has_disease ? 1 : 0,
-            confidence:       mlData.risk_probability,
-            riskLevel:        riskLevel,
-            modelUsed:        mlData.model_used || "Stacking Ensemble (XGBoost + LightGBM + RF)",
-          },
-        });
-
-        // Update patient profile status and health score if profile exists
-        if (patientProfile) {
-          const computedScore = Math.max(10, Math.min(99, Math.round((1 - mlData.risk_probability) * 100)));
-          await prisma.patientProfile.update({
-            where: { id: patientProfile.id },
+        z.object({risk_probability:z.number().min(0).max(1),has_disease:z.boolean()}).parse(mlData);
+        const {prediction,event} = await serial(async tx=>{
+          const patientProfile=await chart(tx,payload,targetUserId);
+          // Persist the real prediction record
+          const prediction = await tx.predictionRecord.create({
             data: {
-              riskLevel,
-              healthScore: computedScore,
-              lastSeen: new Date(),
-              status: riskLevel === "critical" ? "critical" : riskLevel === "high" ? "requires_attention" : "stable",
+              userId:           targetUserId,
+              patientProfileId: patientProfile?.id || null,
+              age:              input.age,
+              sex:              input.sex,
+              cp:               input.chest_pain_type,
+              trestbps:         input.resting_bp,
+              chol:             input.cholesterol,
+              fbs:              input.fasting_blood_sugar,
+              restecg:          input.resting_ecg,
+              thalach:          input.max_heart_rate,
+              exang:            input.exercise_angina,
+              oldpeak:          input.oldpeak,
+              slope:            input.st_slope,
+              ca:               input.ca,
+              thal:             input.thal,
+              prediction:       mlData.has_disease ? 1 : 0,
+              confidence:       mlData.risk_probability,
+              riskLevel:        riskLevel,
+              modelUsed:        mlData.model_used || "Stacking Ensemble",
             },
           });
-        }
 
+          // Update patient profile status and health score if profile exists
+          if (patientProfile) {
+            const computedScore = Math.max(10, Math.min(99, Math.round((1 - mlData.risk_probability) * 100)));
+            await tx.patientProfile.update({
+              where: { id: patientProfile.id },
+              data: {
+                riskLevel,
+                healthScore: computedScore,
+                lastSeen: new Date(),
+                status: riskLevel === "critical" ? "critical" : riskLevel === "high" ? "requires_attention" : "stable",
+              },
+            });
+          }
+
+          await writeAuditLog({userId:payload.id,entityId:prediction.id,action:"CLINICAL_PREDICTION_SAVED",category:"prediction",ipAddress:ip},tx);
+          return {prediction,event:await publish(tx,targetUserId,["critical","high"].includes(riskLevel)?"risk":"report")};
+        });
+        await notify(event);
         return NextResponse.json({
           message: "Cardiovascular assessment completed and recorded to patient record.",
           savedToDatabase: true,
           prediction: {
             ...prediction,
+            explanation: mlData.explanation,
             risk_probability: mlData.risk_probability,
             has_disease: mlData.has_disease,
             model_used: mlData.model_used,
           },
         });
       } catch (dbErr) {
-        console.warn("[predictions/route] Database persistence unavailable; returning session triage:", dbErr);
+        if(dbErr instanceof Problem && dbErr.status===403)return forbidden(payload.id);
+        const response=failure(dbErr);
+        if(response.status!==500)return response;
+        // Preserve the unsaved assessment when storage is unavailable.
+
       }
     }
 
@@ -180,7 +224,9 @@ export async function POST(req: NextRequest) {
       message: "Cardiovascular assessment completed (Temporary Session — Not Saved to EHR).",
       savedToDatabase: false,
       isTemporaryAssessment: true,
+      saveFailed: Boolean(payload || token),
       prediction: {
+        explanation: mlData.explanation,
         id: tempId,
         userId: "unregistered",
         patientProfileId: null,
@@ -195,6 +241,8 @@ export async function POST(req: NextRequest) {
         exang: input.exercise_angina,
         oldpeak: input.oldpeak,
         slope: input.st_slope,
+        ca: input.ca,
+        thal: input.thal,
         prediction: mlData.has_disease ? 1 : 0,
         confidence: mlData.risk_probability,
         risk_probability: mlData.risk_probability,
@@ -211,17 +259,14 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const token = req.cookies.get("token")?.value;
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    const payload = await verifyToken(token);
-    if (!payload) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireAuth(req, ["patient"]);
+    if (auth.error) return auth.error;
+    const payload = auth.user;
 
-    const { count } = await prisma.predictionRecord.deleteMany({
-      where: { userId: payload.id },
+    const {count}=await serial(async tx=>{
+      const result=await tx.predictionRecord.deleteMany({where:{userId:payload.id}});
+      await writeAuditLog({userId:payload.id,action:"DELETE_PREDICTIONS",category:"prediction"},tx);
+      return result;
     });
 
     return NextResponse.json({

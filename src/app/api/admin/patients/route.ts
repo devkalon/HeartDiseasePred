@@ -1,6 +1,9 @@
+import type {Prisma} from "@prisma/client";
+import { serial, failure, Problem } from "@/lib/atomic";
+import { writeAuditLog } from "@/lib/audit";
 import { NextResponse, NextRequest } from "next/server";
 import prisma from "@/lib/db";
-import { verifyToken } from "@/lib/auth";
+import { requireAuth, hasAdminClinicalPermission } from "@/lib/rbac";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 
@@ -9,7 +12,7 @@ export const dynamic = "force-dynamic";
 const createPatientSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
-  password: z.string().min(6).default("demo1234"),
+  password: z.string().min(12).refine(value=>Buffer.byteLength(value)<=72,"Use at most 72 bytes"),
   age: z.number().int().min(1).max(120),
   gender: z.enum(["male", "female", "other"]),
   bloodGroup: z.string().default("O+"),
@@ -26,12 +29,8 @@ const createPatientSchema = z.object({
 
 export async function GET(req: NextRequest) {
   try {
-    const token = req.cookies.get("token")?.value;
-    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const payload = await verifyToken(token);
-    if (!payload || !["admin", "doctor", "management"].includes(payload.role)) {
-      return NextResponse.json({ error: "Forbidden: Administrative access required" }, { status: 403 });
-    }
+    const auth = await requireAuth(req, ["admin"]);
+    if (auth.error) return auth.error;
 
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search") || "";
@@ -40,7 +39,7 @@ export async function GET(req: NextRequest) {
     const administrationId = searchParams.get("administrationId");
 
     // Build Prisma query filter
-    const where: any = {};
+    const where: Prisma.PatientProfileWhereInput = {};
 
     if (risk !== "all") where.riskLevel = risk;
     if (status !== "all") where.status = status;
@@ -50,8 +49,6 @@ export async function GET(req: NextRequest) {
       where.OR = [
         { user: { name: { contains: search, mode: "insensitive" } } },
         { user: { email: { contains: search, mode: "insensitive" } } },
-        { currentDiagnosis: { contains: search, mode: "insensitive" } },
-        { medicalHistory: { contains: search, mode: "insensitive" } },
       ];
     }
 
@@ -95,31 +92,35 @@ export async function GET(req: NextRequest) {
       orderBy: { updatedAt: "desc" },
     });
 
-    const formatted = patients.map((p) => {
-      const latestPred = p.predictions[0];
-      return {
-        id: p.id,
-        userId: p.userId,
-        name: p.user.name,
-        email: p.user.email,
-        phone: p.user.phone,
-        age: p.age,
-        gender: p.gender,
-        bloodGroup: p.bloodGroup,
-        city: p.city,
-        address: p.address,
-        medicalHistory: p.medicalHistory,
-        currentDiagnosis: p.currentDiagnosis,
-        healthScore: p.healthScore,
-        riskLevel: p.riskLevel,
-        status: p.status,
-        notes: p.notes,
-        administration: p.administration ? { id: p.administration.id, name: p.administration.name, code: p.administration.code } : null,
-        assignedDoctor: p.assignedDoctor ? { id: p.assignedDoctor.id, name: p.assignedDoctor.user.name, specialization: p.assignedDoctor.specialization } : null,
-        latestPrediction: latestPred || null,
-        updatedAt: p.updatedAt,
-      };
-    });
+    const formatted = await Promise.all(
+      patients.map(async (p) => {
+        const hasClinicalConsent = await hasAdminClinicalPermission(auth.user.id, p.userId);
+        const latestPred = hasClinicalConsent ? p.predictions[0] : null;
+        return {
+          id: p.id,
+          userId: p.userId,
+          name: p.user.name,
+          email: p.user.email,
+          phone: p.user.phone,
+          age: p.age,
+          gender: p.gender,
+          bloodGroup: hasClinicalConsent ? p.bloodGroup : null,
+          city: p.city,
+          address: p.address,
+          medicalHistory: hasClinicalConsent ? p.medicalHistory : null,
+          currentDiagnosis: hasClinicalConsent ? p.currentDiagnosis : null,
+          healthScore: hasClinicalConsent ? p.healthScore : null,
+          riskLevel: hasClinicalConsent ? p.riskLevel : "restricted",
+          status: hasClinicalConsent ? p.status : "restricted",
+          notes: hasClinicalConsent ? p.notes : null,
+          clinicalAccessGranted: hasClinicalConsent,
+          administration: p.administration ? { id: p.administration.id, name: p.administration.name, code: p.administration.code } : null,
+          assignedDoctor: p.assignedDoctor ? { id: p.assignedDoctor.id, name: p.assignedDoctor.user.name, specialization: p.assignedDoctor.specialization } : null,
+          latestPrediction: latestPred || null,
+          updatedAt: p.updatedAt,
+        };
+      })
+    );
 
     return NextResponse.json({ patients: formatted, count: formatted.length });
   } catch (err) {
@@ -130,12 +131,8 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const token = req.cookies.get("token")?.value;
-    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const payload = await verifyToken(token);
-    if (!payload || !["admin", "management"].includes(payload.role)) {
-      return NextResponse.json({ error: "Forbidden: Administrator role required" }, { status: 403 });
-    }
+    const auth = await requireAuth(req, ["admin"]);
+    if (auth.error) return auth.error;
 
     const body = await req.json();
     const parsed = createPatientSchema.safeParse(body);
@@ -152,33 +149,42 @@ export async function POST(req: NextRequest) {
 
     const hashedPassword = await bcrypt.hash(data.password, 10);
 
-    const user = await prisma.user.create({
-      data: {
-        name: data.name,
-        email: data.email,
-        password: hashedPassword,
-        role: "patient",
-        phone: data.phone,
-        administrationId: data.administrationId || null,
-        patientProfile: {
-          create: {
-            age: data.age,
-            gender: data.gender,
-            bloodGroup: data.bloodGroup,
-            city: data.city,
-            address: data.address,
-            medicalHistory: data.medicalHistory,
-            currentDiagnosis: data.currentDiagnosis,
-            riskLevel: data.riskLevel,
-            status: data.status,
-            administrationId: data.administrationId || null,
-            assignedDoctorId: data.assignedDoctorId || null,
+    const user = await serial(async tx => {
+      if (data.assignedDoctorId && (!data.administrationId || !await tx.doctorProfile.findFirst({
+        where: {
+          id: data.assignedDoctorId, administrationId: data.administrationId,
+          administration: { status: "active" }, user: { isActive: true, role: "doctor", administrationId: data.administrationId }
+        }
+      }))) throw new Problem(403);
+      await writeAuditLog({ userId: auth.user.id, action: "CREATE_ACCOUNT", category: "admin" }, tx);
+      return tx.user.create({
+        data: {
+          name: data.name,
+          email: data.email,
+          password: hashedPassword,
+          role: "patient",
+          phone: data.phone,
+          administrationId: data.administrationId || null,
+          patientProfile: {
+            create: {
+              age: data.age,
+              gender: data.gender,
+              bloodGroup: data.bloodGroup,
+              city: data.city,
+              address: data.address,
+              medicalHistory: data.medicalHistory,
+              currentDiagnosis: data.currentDiagnosis,
+              riskLevel: data.riskLevel,
+              status: data.status,
+              administrationId: data.administrationId || null,
+              assignedDoctorId: data.assignedDoctorId || null,
+            },
           },
         },
-      },
-      include: {
-        patientProfile: true,
-      },
+        include: {
+          patientProfile: true,
+        },
+      });
     });
 
     return NextResponse.json({
@@ -186,8 +192,5 @@ export async function POST(req: NextRequest) {
       patient: user.patientProfile,
       user: { id: user.id, email: user.email, name: user.name },
     }, { status: 201 });
-  } catch (err) {
-    console.error("[api/admin/patients] POST Error:", err);
-    return NextResponse.json({ error: "Failed to create patient", details: String(err) }, { status: 500 });
-  }
+  } catch (err) { return failure(err) }
 }

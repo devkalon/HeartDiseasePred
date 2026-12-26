@@ -3,9 +3,13 @@ import prisma from "../src/lib/db";
 import bcrypt from "bcryptjs";
 
 async function main() {
-  console.log("🌱 Seeding Supabase database with Administration, Staff, and Patients...");
-
-  const defaultPassword = await bcrypt.hash("demo1234", 10);
+  const host = new URL(process.env.DATABASE_URL || "").hostname;
+  if (process.env.NODE_ENV === "production" || !["127.0.0.1","localhost","[::1]"].includes(host)) {
+    throw new Error("Seed only a disposable local database.");
+  }
+  const password=process.env.LOCAL_SEED_PASSWORD;
+  if (!password || password.length<12 || Buffer.byteLength(password)>72) throw new Error("Set LOCAL_SEED_PASSWORD (12 characters minimum, 72 bytes maximum).");
+  const defaultPassword = await bcrypt.hash(password, 12);
 
   // 1. Seed Administrations
   const adminOrg1 = await prisma.administration.upsert({
@@ -345,7 +349,6 @@ async function main() {
   }
 
   console.log("\n✨ Supabase database seeding complete!");
-  console.log("   Default password for all seeded accounts: demo1234");
 }
 
 main()

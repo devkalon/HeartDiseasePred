@@ -1,11 +1,11 @@
 'use client';
 
 import { ManagementLayout } from '@/components/layout/management-layout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Users, Search, ChevronRight, Activity, TrendingUp } from 'lucide-react';
+import { Users, Search, ChevronRight } from 'lucide-react';
 import React from 'react';
 
 const PATIENTS = [

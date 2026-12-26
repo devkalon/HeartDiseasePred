@@ -1,0 +1,2201 @@
+{
+  "source": "https://physionet.org/files/ptbdb/1.0.0/",
+  "records": {
+    "s0001_re": [
+      "patient119",
+      null
+    ],
+    "s0002_re": [
+      "patient196",
+      null
+    ],
+    "s0003_re": [
+      "patient110",
+      null
+    ],
+    "s0004_re": [
+      "patient152",
+      "MI"
+    ],
+    "s0005_re": [
+      "patient138",
+      "MI"
+    ],
+    "s0006_re": [
+      "patient125",
+      null
+    ],
+    "s0007_re": [
+      "patient146",
+      null
+    ],
+    "s0008_re": [
+      "patient193",
+      "MI"
+    ],
+    "s0009_re": [
+      "patient175",
+      null
+    ],
+    "s0010_re": [
+      "patient001",
+      "MI"
+    ],
+    "s0011_re": [
+      "patient178",
+      null
+    ],
+    "s0012_re": [
+      "patient114",
+      null
+    ],
+    "s0013_re": [
+      "patient108",
+      "MI"
+    ],
+    "s0014lre": [
+      "patient001",
+      "MI"
+    ],
+    "s0015lre": [
+      "patient002",
+      "MI"
+    ],
+    "s0016lre": [
+      "patient001",
+      "MI"
+    ],
+    "s0017lre": [
+      "patient003",
+      "MI"
+    ],
+    "s0018cre": [
+      "patient113",
+      null
+    ],
+    "s0018lre": [
+      "patient113",
+      null
+    ],
+    "s0019_re": [
+      "patient140",
+      "MI"
+    ],
+    "s0020are": [
+      "patient004",
+      "MI"
+    ],
+    "s0020bre": [
+      "patient004",
+      "MI"
+    ],
+    "s0021are": [
+      "patient005",
+      "MI"
+    ],
+    "s0021bre": [
+      "patient005",
+      "MI"
+    ],
+    "s0022lre": [
+      "patient006",
+      "MI"
+    ],
+    "s0023_re": [
+      "patient115",
+      null
+    ],
+    "s0024are": [
+      "patient164",
+      null
+    ],
+    "s0024bre": [
+      "patient164",
+      null
+    ],
+    "s0025lre": [
+      "patient005",
+      "MI"
+    ],
+    "s0026lre": [
+      "patient007",
+      "MI"
+    ],
+    "s0027lre": [
+      "patient006",
+      "MI"
+    ],
+    "s0028lre": [
+      "patient008",
+      "MI"
+    ],
+    "s0029lre": [
+      "patient007",
+      "MI"
+    ],
+    "s0030_re": [
+      "patient106",
+      null
+    ],
+    "s0031lre": [
+      "patient005",
+      "MI"
+    ],
+    "s0032_re": [
+      "patient168",
+      null
+    ],
+    "s0033_re": [
+      "patient168",
+      null
+    ],
+    "s0034_re": [
+      "patient163",
+      "MI"
+    ],
+    "s0035_re": [
+      "patient009",
+      "MI"
+    ],
+    "s0036lre": [
+      "patient010",
+      "MI"
+    ],
+    "s0037lre": [
+      "patient008",
+      "MI"
+    ],
+    "s0038lre": [
+      "patient007",
+      "MI"
+    ],
+    "s0039lre": [
+      "patient011",
+      "MI"
+    ],
+    "s0040_re": [
+      "patient190",
+      null
+    ],
+    "s0041_re": [
+      "patient190",
+      null
+    ],
+    "s0042lre": [
+      "patient010",
+      "MI"
+    ],
+    "s0043lre": [
+      "patient012",
+      "MI"
+    ],
+    "s0044lre": [
+      "patient011",
+      "MI"
+    ],
+    "s0045lre": [
+      "patient013",
+      "MI"
+    ],
+    "s0046lre": [
+      "patient014",
+      "MI"
+    ],
+    "s0047lre": [
+      "patient015",
+      "MI"
+    ],
+    "s0048_re": [
+      "patient192",
+      null
+    ],
+    "s0049lre": [
+      "patient011",
+      "MI"
+    ],
+    "s0050lre": [
+      "patient012",
+      "MI"
+    ],
+    "s0051lre": [
+      "patient013",
+      "MI"
+    ],
+    "s0052lre": [
+      "patient016",
+      "MI"
+    ],
+    "s0053lre": [
+      "patient017",
+      "MI"
+    ],
+    "s0054lre": [
+      "patient018",
+      "MI"
+    ],
+    "s0055lre": [
+      "patient017",
+      "MI"
+    ],
+    "s0056lre": [
+      "patient014",
+      "MI"
+    ],
+    "s0057lre": [
+      "patient015",
+      "MI"
+    ],
+    "s0058lre": [
+      "patient019",
+      "MI"
+    ],
+    "s0059lre": [
+      "patient018",
+      "MI"
+    ],
+    "s0060lre": [
+      "patient016",
+      "MI"
+    ],
+    "s0061lre": [
+      "patient010",
+      "MI"
+    ],
+    "s0062lre": [
+      "patient020",
+      "MI"
+    ],
+    "s0063lre": [
+      "patient017",
+      "MI"
+    ],
+    "s0064lre": [
+      "patient006",
+      "MI"
+    ],
+    "s0065lre": [
+      "patient021",
+      "MI"
+    ],
+    "s0066lre": [
+      "patient022",
+      "MI"
+    ],
+    "s0067lre": [
+      "patient011",
+      "MI"
+    ],
+    "s0068lre": [
+      "patient008",
+      "MI"
+    ],
+    "s0069lre": [
+      "patient020",
+      "MI"
+    ],
+    "s0070lre": [
+      "patient019",
+      "MI"
+    ],
+    "s0071lre": [
+      "patient014",
+      "MI"
+    ],
+    "s0072lre": [
+      "patient013",
+      "MI"
+    ],
+    "s0073lre": [
+      "patient021",
+      "MI"
+    ],
+    "s0074lre": [
+      "patient022",
+      "MI"
+    ],
+    "s0075lre": [
+      "patient017",
+      "MI"
+    ],
+    "s0076lre": [
+      "patient016",
+      "MI"
+    ],
+    "s0077lre": [
+      "patient019",
+      "MI"
+    ],
+    "s0078lre": [
+      "patient007",
+      "MI"
+    ],
+    "s0079lre": [
+      "patient020",
+      "MI"
+    ],
+    "s0080lre": [
+      "patient023",
+      "MI"
+    ],
+    "s0081lre": [
+      "patient023",
+      "MI"
+    ],
+    "s0082lre": [
+      "patient018",
+      "MI"
+    ],
+    "s0083lre": [
+      "patient024",
+      "MI"
+    ],
+    "s0084lre": [
+      "patient024",
+      "MI"
+    ],
+    "s0085lre": [
+      "patient023",
+      "MI"
+    ],
+    "s0086lre": [
+      "patient024",
+      "MI"
+    ],
+    "s0087lre": [
+      "patient025",
+      "MI"
+    ],
+    "s0088lre": [
+      "patient026",
+      "MI"
+    ],
+    "s0089lre": [
+      "patient027",
+      "MI"
+    ],
+    "s0090lre": [
+      "patient028",
+      "MI"
+    ],
+    "s0091lre": [
+      "patient025",
+      "MI"
+    ],
+    "s0092lre": [
+      "patient029",
+      "MI"
+    ],
+    "s0093lre": [
+      "patient028",
+      "MI"
+    ],
+    "s0094lre": [
+      "patient024",
+      "MI"
+    ],
+    "s0095lre": [
+      "patient026",
+      "MI"
+    ],
+    "s0096lre": [
+      "patient027",
+      "MI"
+    ],
+    "s0097lre": [
+      "patient021",
+      "MI"
+    ],
+    "s0098lre": [
+      "patient029",
+      "MI"
+    ],
+    "s0099lre": [
+      "patient030",
+      "MI"
+    ],
+    "s0100lre": [
+      "patient031",
+      "MI"
+    ],
+    "s0101lre": [
+      "patient005",
+      "MI"
+    ],
+    "s0102lre": [
+      "patient032",
+      "MI"
+    ],
+    "s0103lre": [
+      "patient023",
+      "MI"
+    ],
+    "s0104lre": [
+      "patient031",
+      "MI"
+    ],
+    "s0105lre": [
+      "patient033",
+      "MI"
+    ],
+    "s0106lre": [
+      "patient032",
+      "MI"
+    ],
+    "s0107lre": [
+      "patient030",
+      "MI"
+    ],
+    "s0108lre": [
+      "patient028",
+      "MI"
+    ],
+    "s0109lre": [
+      "patient034",
+      "MI"
+    ],
+    "s0110lre": [
+      "patient035",
+      "MI"
+    ],
+    "s0111lre": [
+      "patient036",
+      "MI"
+    ],
+    "s0112lre": [
+      "patient037",
+      "MI"
+    ],
+    "s0113lre": [
+      "patient033",
+      "MI"
+    ],
+    "s0114lre": [
+      "patient031",
+      "MI"
+    ],
+    "s0115lre": [
+      "patient032",
+      "MI"
+    ],
+    "s0116lre": [
+      "patient036",
+      "MI"
+    ],
+    "s0117lre": [
+      "patient030",
+      "MI"
+    ],
+    "s0118lre": [
+      "patient034",
+      "MI"
+    ],
+    "s0119lre": [
+      "patient035",
+      "MI"
+    ],
+    "s0120lre": [
+      "patient037",
+      "MI"
+    ],
+    "s0121lre": [
+      "patient033",
+      "MI"
+    ],
+    "s0122lre": [
+      "patient029",
+      "MI"
+    ],
+    "s0123lre": [
+      "patient034",
+      "MI"
+    ],
+    "s0124lre": [
+      "patient035",
+      "MI"
+    ],
+    "s0125lre": [
+      "patient038",
+      "MI"
+    ],
+    "s0126lre": [
+      "patient036",
+      "MI"
+    ],
+    "s0127lre": [
+      "patient031",
+      "MI"
+    ],
+    "s0128lre": [
+      "patient038",
+      "MI"
+    ],
+    "s0129lre": [
+      "patient039",
+      "MI"
+    ],
+    "s0130lre": [
+      "patient040",
+      "MI"
+    ],
+    "s0131lre": [
+      "patient040",
+      "MI"
+    ],
+    "s0132lre": [
+      "patient041",
+      "MI"
+    ],
+    "s0133lre": [
+      "patient040",
+      "MI"
+    ],
+    "s0134lre": [
+      "patient039",
+      "MI"
+    ],
+    "s0135lre": [
+      "patient042",
+      "MI"
+    ],
+    "s0136lre": [
+      "patient041",
+      "MI"
+    ],
+    "s0137lre": [
+      "patient042",
+      "MI"
+    ],
+    "s0138lre": [
+      "patient041",
+      "MI"
+    ],
+    "s0140lre": [
+      "patient042",
+      "MI"
+    ],
+    "s0141lre": [
+      "patient043",
+      "MI"
+    ],
+    "s0142lre": [
+      "patient044",
+      "MI"
+    ],
+    "s0143lre": [
+      "patient044",
+      "MI"
+    ],
+    "s0144lre": [
+      "patient043",
+      "MI"
+    ],
+    "s0145lre": [
+      "patient035",
+      "MI"
+    ],
+    "s0146lre": [
+      "patient044",
+      "MI"
+    ],
+    "s0147lre": [
+      "patient045",
+      "MI"
+    ],
+    "s0148lre": [
+      "patient045",
+      "MI"
+    ],
+    "s0149lre": [
+      "patient022",
+      "MI"
+    ],
+    "s0150lre": [
+      "patient025",
+      "MI"
+    ],
+    "s0151lre": [
+      "patient027",
+      "MI"
+    ],
+    "s0152lre": [
+      "patient015",
+      "MI"
+    ],
+    "s0153lre": [
+      "patient030",
+      "MI"
+    ],
+    "s0154_re": [
+      "patient126",
+      null
+    ],
+    "s0155lre": [
+      "patient045",
+      "MI"
+    ],
+    "s0156lre": [
+      "patient046",
+      "MI"
+    ],
+    "s0157lre": [
+      "patient033",
+      "MI"
+    ],
+    "s0158lre": [
+      "patient034",
+      "MI"
+    ],
+    "s0159lre": [
+      "patient044",
+      "MI"
+    ],
+    "s0160lre": [
+      "patient047",
+      "MI"
+    ],
+    "s0161lre": [
+      "patient046",
+      "MI"
+    ],
+    "s0162lre": [
+      "patient038",
+      "MI"
+    ],
+    "s0163lre": [
+      "patient047",
+      "MI"
+    ],
+    "s0164lre": [
+      "patient039",
+      "MI"
+    ],
+    "s0165lre": [
+      "patient032",
+      "MI"
+    ],
+    "s0166_re": [
+      "patient130",
+      null
+    ],
+    "s0167lre": [
+      "patient047",
+      "MI"
+    ],
+    "s0168lre": [
+      "patient046",
+      "MI"
+    ],
+    "s0169_re": [
+      "patient112",
+      null
+    ],
+    "s0170_re": [
+      "patient154",
+      null
+    ],
+    "s0171lre": [
+      "patient048",
+      "MI"
+    ],
+    "s0172lre": [
+      "patient048",
+      "MI"
+    ],
+    "s0173lre": [
+      "patient049",
+      "MI"
+    ],
+    "s0174lre": [
+      "patient050",
+      "MI"
+    ],
+    "s0175_re": [
+      "patient183",
+      "MI"
+    ],
+    "s0176_re": [
+      "patient179",
+      null
+    ],
+    "s0177lre": [
+      "patient050",
+      "MI"
+    ],
+    "s0178lre": [
+      "patient049",
+      "MI"
+    ],
+    "s0179lre": [
+      "patient051",
+      "MI"
+    ],
+    "s0180lre": [
+      "patient048",
+      "MI"
+    ],
+    "s0181lre": [
+      "patient051",
+      "MI"
+    ],
+    "s0182_re": [
+      "patient128",
+      "MI"
+    ],
+    "s0183_re": [
+      "patient118",
+      null
+    ],
+    "s0184lre": [
+      "patient046",
+      "MI"
+    ],
+    "s0185lre": [
+      "patient050",
+      "MI"
+    ],
+    "s0186lre": [
+      "patient049",
+      "MI"
+    ],
+    "s0187lre": [
+      "patient051",
+      "MI"
+    ],
+    "s0188_re": [
+      "patient176",
+      null
+    ],
+    "s0189_re": [
+      "patient129",
+      null
+    ],
+    "s0190lre": [
+      "patient052",
+      "MI"
+    ],
+    "s0191lre": [
+      "patient053",
+      "MI"
+    ],
+    "s0192lre": [
+      "patient054",
+      "MI"
+    ],
+    "s0193_re": [
+      "patient162",
+      null
+    ],
+    "s0194lre": [
+      "patient055",
+      "MI"
+    ],
+    "s0195lre": [
+      "patient054",
+      "MI"
+    ],
+    "s0196lre": [
+      "patient056",
+      "MI"
+    ],
+    "s0197lre": [
+      "patient054",
+      "MI"
+    ],
+    "s0198lre": [
+      "patient057",
+      "MI"
+    ],
+    "s0199_re": [
+      "patient107",
+      null
+    ],
+    "s0200_re": [
+      "patient167",
+      null
+    ],
+    "s0201_re": [
+      "patient145",
+      "MI"
+    ],
+    "s0202are": [
+      "patient149",
+      "MI"
+    ],
+    "s0202bre": [
+      "patient149",
+      "MI"
+    ],
+    "s0203_re": [
+      "patient111",
+      "MI"
+    ],
+    "s0204are": [
+      "patient181",
+      null
+    ],
+    "s0204bre": [
+      "patient181",
+      null
+    ],
+    "s0205_re": [
+      "patient136",
+      null
+    ],
+    "s0206_re": [
+      "patient151",
+      null
+    ],
+    "s0207_re": [
+      "patient187",
+      null
+    ],
+    "s0208lre": [
+      "patient059",
+      "MI"
+    ],
+    "s0209lre": [
+      "patient060",
+      "MI"
+    ],
+    "s0210lre": [
+      "patient061",
+      "MI"
+    ],
+    "s0211_re": [
+      "patient147",
+      null
+    ],
+    "s0212lre": [
+      "patient062",
+      "MI"
+    ],
+    "s0213lre": [
+      "patient051",
+      "MI"
+    ],
+    "s0214lre": [
+      "patient063",
+      "MI"
+    ],
+    "s0215lre": [
+      "patient050",
+      "MI"
+    ],
+    "s0216lre": [
+      "patient058",
+      "MI"
+    ],
+    "s0217lre": [
+      "patient045",
+      "MI"
+    ],
+    "s0218lre": [
+      "patient054",
+      "MI"
+    ],
+    "s0219lre": [
+      "patient040",
+      "MI"
+    ],
+    "s0220lre": [
+      "patient064",
+      "MI"
+    ],
+    "s0221lre": [
+      "patient065",
+      "MI"
+    ],
+    "s0222_re": [
+      "patient160",
+      "MI"
+    ],
+    "s0223_re": [
+      "patient139",
+      "MI"
+    ],
+    "s0224_re": [
+      "patient123",
+      null
+    ],
+    "s0225lre": [
+      "patient066",
+      "MI"
+    ],
+    "s0226lre": [
+      "patient065",
+      "MI"
+    ],
+    "s0227lre": [
+      "patient067",
+      "MI"
+    ],
+    "s0228lre": [
+      "patient068",
+      "MI"
+    ],
+    "s0229lre": [
+      "patient065",
+      "MI"
+    ],
+    "s0230lre": [
+      "patient067",
+      "MI"
+    ],
+    "s0231lre": [
+      "patient066",
+      "MI"
+    ],
+    "s0232lre": [
+      "patient069",
+      "MI"
+    ],
+    "s0233lre": [
+      "patient069",
+      "MI"
+    ],
+    "s0234lre": [
+      "patient069",
+      "MI"
+    ],
+    "s0235lre": [
+      "patient070",
+      "MI"
+    ],
+    "s0236lre": [
+      "patient071",
+      "MI"
+    ],
+    "s0237lre": [
+      "patient072",
+      "MI"
+    ],
+    "s0238lre": [
+      "patient073",
+      "MI"
+    ],
+    "s0239lre": [
+      "patient074",
+      "MI"
+    ],
+    "s0240lre": [
+      "patient072",
+      "MI"
+    ],
+    "s0241lre": [
+      "patient074",
+      "MI"
+    ],
+    "s0242lre": [
+      "patient075",
+      "MI"
+    ],
+    "s0243lre": [
+      "patient073",
+      "MI"
+    ],
+    "s0244lre": [
+      "patient072",
+      "MI"
+    ],
+    "s0245lre": [
+      "patient074",
+      "MI"
+    ],
+    "s0246lre": [
+      "patient075",
+      "MI"
+    ],
+    "s0247lre": [
+      "patient076",
+      "MI"
+    ],
+    "s0248lre": [
+      "patient075",
+      "MI"
+    ],
+    "s0249lre": [
+      "patient073",
+      "MI"
+    ],
+    "s0250lre": [
+      "patient076",
+      "MI"
+    ],
+    "s0251lre": [
+      "patient077",
+      "MI"
+    ],
+    "s0252lre": [
+      "patient073",
+      "MI"
+    ],
+    "s0253lre": [
+      "patient076",
+      "MI"
+    ],
+    "s0254lre": [
+      "patient077",
+      "MI"
+    ],
+    "s0255lre": [
+      "patient078",
+      "MI"
+    ],
+    "s0256lre": [
+      "patient079",
+      "MI"
+    ],
+    "s0257lre": [
+      "patient079",
+      "MI"
+    ],
+    "s0258lre": [
+      "patient077",
+      "MI"
+    ],
+    "s0259lre": [
+      "patient078",
+      "MI"
+    ],
+    "s0260lre": [
+      "patient080",
+      "MI"
+    ],
+    "s0261lre": [
+      "patient080",
+      "MI"
+    ],
+    "s0262lre": [
+      "patient078",
+      "MI"
+    ],
+    "s0263lre": [
+      "patient079",
+      "MI"
+    ],
+    "s0264lre": [
+      "patient081",
+      "MI"
+    ],
+    "s0265lre": [
+      "patient080",
+      "MI"
+    ],
+    "s0266lre": [
+      "patient081",
+      "MI"
+    ],
+    "s0267lre": [
+      "patient082",
+      "MI"
+    ],
+    "s0268lre": [
+      "patient083",
+      "MI"
+    ],
+    "s0269lre": [
+      "patient079",
+      "MI"
+    ],
+    "s0270lre": [
+      "patient081",
+      "MI"
+    ],
+    "s0271lre": [
+      "patient082",
+      "MI"
+    ],
+    "s0272lre": [
+      "patient083",
+      "MI"
+    ],
+    "s0273lre": [
+      "patient131",
+      "NORM"
+    ],
+    "s0274lre": [
+      "patient170",
+      "NORM"
+    ],
+    "s0275lre": [
+      "patient166",
+      "NORM"
+    ],
+    "s0276lre": [
+      "patient041",
+      "MI"
+    ],
+    "s0277lre": [
+      "patient048",
+      "MI"
+    ],
+    "s0278lre": [
+      "patient043",
+      "MI"
+    ],
+    "s0279lre": [
+      "patient082",
+      "MI"
+    ],
+    "s0280lre": [
+      "patient066",
+      "MI"
+    ],
+    "s0281lre": [
+      "patient084",
+      "MI"
+    ],
+    "s0282lre": [
+      "patient065",
+      "MI"
+    ],
+    "s0283lre": [
+      "patient067",
+      "MI"
+    ],
+    "s0284lre": [
+      "patient069",
+      "MI"
+    ],
+    "s0285lre": [
+      "patient077",
+      "MI"
+    ],
+    "s0286lre": [
+      "patient083",
+      "MI"
+    ],
+    "s0287lre": [
+      "patient150",
+      "NORM"
+    ],
+    "s0288lre": [
+      "patient084",
+      "MI"
+    ],
+    "s0289lre": [
+      "patient084",
+      "MI"
+    ],
+    "s0290lre": [
+      "patient083",
+      "MI"
+    ],
+    "s0291lre": [
+      "patient117",
+      "NORM"
+    ],
+    "s0292lre": [
+      "patient117",
+      "NORM"
+    ],
+    "s0293lre": [
+      "patient186",
+      null
+    ],
+    "s0294lre": [
+      "patient158",
+      "MI"
+    ],
+    "s0295lre": [
+      "patient158",
+      "MI"
+    ],
+    "s0296lre": [
+      "patient085",
+      "MI"
+    ],
+    "s0297lre": [
+      "patient085",
+      "MI"
+    ],
+    "s0298lre": [
+      "patient085",
+      "MI"
+    ],
+    "s0299lre": [
+      "patient156",
+      "NORM"
+    ],
+    "s0300lre": [
+      "patient174",
+      "NORM"
+    ],
+    "s0301lre": [
+      "patient155",
+      "NORM"
+    ],
+    "s0302lre": [
+      "patient116",
+      "NORM"
+    ],
+    "s0303lre": [
+      "patient105",
+      "NORM"
+    ],
+    "s0304lre": [
+      "patient172",
+      "NORM"
+    ],
+    "s0305lre": [
+      "patient173",
+      "NORM"
+    ],
+    "s0306lre": [
+      "patient104",
+      "NORM"
+    ],
+    "s0307lre": [
+      "patient141",
+      "MI"
+    ],
+    "s0308lre": [
+      "patient182",
+      "NORM"
+    ],
+    "s0309lre": [
+      "patient189",
+      "MI"
+    ],
+    "s0310lre": [
+      "patient194",
+      null
+    ],
+    "s0311lre": [
+      "patient121",
+      "NORM"
+    ],
+    "s0312lre": [
+      "patient122",
+      "NORM"
+    ],
+    "s0313lre": [
+      "patient084",
+      "MI"
+    ],
+    "s0314lre": [
+      "patient049",
+      "MI"
+    ],
+    "s0315lre": [
+      "patient080",
+      "MI"
+    ],
+    "s0316lre": [
+      "patient086",
+      "MI"
+    ],
+    "s0317lre": [
+      "patient078",
+      "MI"
+    ],
+    "s0318lre": [
+      "patient072",
+      "MI"
+    ],
+    "s0319lre": [
+      "patient076",
+      "MI"
+    ],
+    "s0320lre": [
+      "patient082",
+      "MI"
+    ],
+    "s0321lre": [
+      "patient087",
+      "MI"
+    ],
+    "s0322lre": [
+      "patient165",
+      "NORM"
+    ],
+    "s0323lre": [
+      "patient165",
+      "NORM"
+    ],
+    "s0324lre": [
+      "patient174",
+      "NORM"
+    ],
+    "s0325lre": [
+      "patient174",
+      "NORM"
+    ],
+    "s0326lre": [
+      "patient087",
+      "MI"
+    ],
+    "s0327lre": [
+      "patient075",
+      "MI"
+    ],
+    "s0328lre": [
+      "patient169",
+      "NORM"
+    ],
+    "s0329lre": [
+      "patient169",
+      "NORM"
+    ],
+    "s0330lre": [
+      "patient087",
+      "MI"
+    ],
+    "s0331lre": [
+      "patient120",
+      "MI"
+    ],
+    "s0332lre": [
+      "patient103",
+      "MI"
+    ],
+    "s0333lre": [
+      "patient143",
+      null
+    ],
+    "s0334lre": [
+      "patient135",
+      "MI"
+    ],
+    "s0335lre": [
+      "patient148",
+      "MI"
+    ],
+    "s0336lre": [
+      "patient185",
+      "NORM"
+    ],
+    "s0337lre": [
+      "patient195",
+      "MI"
+    ],
+    "s0338lre": [
+      "patient157",
+      null
+    ],
+    "s0339lre": [
+      "patient088",
+      "MI"
+    ],
+    "s0340lre": [
+      "patient191",
+      null
+    ],
+    "s0341lre": [
+      "patient144",
+      null
+    ],
+    "s0342lre": [
+      "patient127",
+      null
+    ],
+    "s0343lre": [
+      "patient088",
+      "MI"
+    ],
+    "s0344lre": [
+      "patient089",
+      "MI"
+    ],
+    "s0345lre": [
+      "patient085",
+      "MI"
+    ],
+    "s0346lre": [
+      "patient081",
+      "MI"
+    ],
+    "s0347lre": [
+      "patient042",
+      "MI"
+    ],
+    "s0348lre": [
+      "patient090",
+      "MI"
+    ],
+    "s0349lre": [
+      "patient109",
+      null
+    ],
+    "s0350lre": [
+      "patient197",
+      "MI"
+    ],
+    "s0351lre": [
+      "patient142",
+      "MI"
+    ],
+    "s0352lre": [
+      "patient088",
+      "MI"
+    ],
+    "s0353lre": [
+      "patient091",
+      "MI"
+    ],
+    "s0354lre": [
+      "patient092",
+      "MI"
+    ],
+    "s0355lre": [
+      "patient089",
+      "MI"
+    ],
+    "s0356lre": [
+      "patient090",
+      "MI"
+    ],
+    "s0357lre": [
+      "patient091",
+      "MI"
+    ],
+    "s0358lre": [
+      "patient092",
+      "MI"
+    ],
+    "s0359lre": [
+      "patient089",
+      "MI"
+    ],
+    "s0360lre": [
+      "patient090",
+      "MI"
+    ],
+    "s0361lre": [
+      "patient091",
+      "MI"
+    ],
+    "s0362lre": [
+      "patient092",
+      "MI"
+    ],
+    "s0363lre": [
+      "patient184",
+      "NORM"
+    ],
+    "s0364lre": [
+      "patient171",
+      null
+    ],
+    "s0365lre": [
+      "patient188",
+      null
+    ],
+    "s0366lre": [
+      "patient177",
+      null
+    ],
+    "s0367lre": [
+      "patient093",
+      "MI"
+    ],
+    "s0368lre": [
+      "patient094",
+      "MI"
+    ],
+    "s0369lre": [
+      "patient095",
+      "MI"
+    ],
+    "s0370lre": [
+      "patient094",
+      "MI"
+    ],
+    "s0371lre": [
+      "patient093",
+      "MI"
+    ],
+    "s0372lre": [
+      "patient089",
+      "MI"
+    ],
+    "s0373lre": [
+      "patient095",
+      "MI"
+    ],
+    "s0374lre": [
+      "patient180",
+      "NORM"
+    ],
+    "s0375lre": [
+      "patient093",
+      "MI"
+    ],
+    "s0376lre": [
+      "patient094",
+      "MI"
+    ],
+    "s0377lre": [
+      "patient095",
+      "MI"
+    ],
+    "s0378lre": [
+      "patient093",
+      "MI"
+    ],
+    "s0379lre": [
+      "patient096",
+      "MI"
+    ],
+    "s0380lre": [
+      "patient097",
+      "MI"
+    ],
+    "s0381lre": [
+      "patient096",
+      "MI"
+    ],
+    "s0382lre": [
+      "patient097",
+      "MI"
+    ],
+    "s0383lre": [
+      "patient127",
+      null
+    ],
+    "s0384lre": [
+      "patient097",
+      "MI"
+    ],
+    "s0385lre": [
+      "patient096",
+      "MI"
+    ],
+    "s0386lre": [
+      "patient098",
+      "MI"
+    ],
+    "s0387lre": [
+      "patient099",
+      "MI"
+    ],
+    "s0388lre": [
+      "patient099",
+      "MI"
+    ],
+    "s0389lre": [
+      "patient098",
+      "MI"
+    ],
+    "s0390lre": [
+      "patient159",
+      null
+    ],
+    "s0391lre": [
+      "patient153",
+      null
+    ],
+    "s0392lre": [
+      "patient137",
+      null
+    ],
+    "s0393lre": [
+      "patient133",
+      null
+    ],
+    "s0394lre": [
+      "patient097",
+      "MI"
+    ],
+    "s0395lre": [
+      "patient096",
+      "MI"
+    ],
+    "s0396lre": [
+      "patient093",
+      "MI"
+    ],
+    "s0397lre": [
+      "patient099",
+      "MI"
+    ],
+    "s0398lre": [
+      "patient098",
+      "MI"
+    ],
+    "s0399lre": [
+      "patient100",
+      "MI"
+    ],
+    "s0400lre": [
+      "patient101",
+      "MI"
+    ],
+    "s0401lre": [
+      "patient100",
+      "MI"
+    ],
+    "s0402lre": [
+      "patient198",
+      "NORM"
+    ],
+    "s0403lre": [
+      "patient197",
+      "MI"
+    ],
+    "s0404lre": [
+      "patient199",
+      null
+    ],
+    "s0405lre": [
+      "patient200",
+      null
+    ],
+    "s0406lre": [
+      "patient074",
+      "MI"
+    ],
+    "s0407lre": [
+      "patient100",
+      "MI"
+    ],
+    "s0408lre": [
+      "patient091",
+      "MI"
+    ],
+    "s0409lre": [
+      "patient098",
+      "MI"
+    ],
+    "s0410lre": [
+      "patient101",
+      "MI"
+    ],
+    "s0411lre": [
+      "patient092",
+      "MI"
+    ],
+    "s0412lre": [
+      "patient094",
+      "MI"
+    ],
+    "s0413lre": [
+      "patient088",
+      "MI"
+    ],
+    "s0414lre": [
+      "patient101",
+      "MI"
+    ],
+    "s0415lre": [
+      "patient198",
+      "NORM"
+    ],
+    "s0416lre": [
+      "patient102",
+      "MI"
+    ],
+    "s0417lre": [
+      "patient095",
+      "MI"
+    ],
+    "s0418lre": [
+      "patient090",
+      "MI"
+    ],
+    "s0419lre": [
+      "patient099",
+      "MI"
+    ],
+    "s0420_re": [
+      "patient201",
+      null
+    ],
+    "s0421_re": [
+      "patient202",
+      null
+    ],
+    "s0422_re": [
+      "patient202",
+      null
+    ],
+    "s0423_re": [
+      "patient201",
+      null
+    ],
+    "s0424_re": [
+      "patient203",
+      null
+    ],
+    "s0425_re": [
+      "patient204",
+      null
+    ],
+    "s0426_re": [
+      "patient205",
+      "MI"
+    ],
+    "s0427_re": [
+      "patient206",
+      null
+    ],
+    "s0428_re": [
+      "patient207",
+      "MI"
+    ],
+    "s0429_re": [
+      "patient208",
+      null
+    ],
+    "s0430_re": [
+      "patient208",
+      null
+    ],
+    "s0431_re": [
+      "patient209",
+      null
+    ],
+    "s0432_re": [
+      "patient210",
+      null
+    ],
+    "s0433_re": [
+      "patient211",
+      "MI"
+    ],
+    "s0434_re": [
+      "patient212",
+      null
+    ],
+    "s0435_re": [
+      "patient213",
+      null
+    ],
+    "s0436_re": [
+      "patient214",
+      "NORM"
+    ],
+    "s0437_re": [
+      "patient215",
+      null
+    ],
+    "s0438_re": [
+      "patient216",
+      null
+    ],
+    "s0439_re": [
+      "patient217",
+      null
+    ],
+    "s0440_re": [
+      "patient218",
+      null
+    ],
+    "s0441_re": [
+      "patient219",
+      null
+    ],
+    "s0442_re": [
+      "patient220",
+      null
+    ],
+    "s0443_re": [
+      "patient221",
+      null
+    ],
+    "s0444_re": [
+      "patient222",
+      null
+    ],
+    "s0445_re": [
+      "patient223",
+      "MI"
+    ],
+    "s0446_re": [
+      "patient223",
+      "MI"
+    ],
+    "s0447_re": [
+      "patient224",
+      null
+    ],
+    "s0448_re": [
+      "patient225",
+      null
+    ],
+    "s0449_re": [
+      "patient226",
+      "MI"
+    ],
+    "s0450_re": [
+      "patient227",
+      null
+    ],
+    "s0451_re": [
+      "patient228",
+      null
+    ],
+    "s0452_re": [
+      "patient229",
+      "NORM"
+    ],
+    "s0453_re": [
+      "patient229",
+      "NORM"
+    ],
+    "s0454_re": [
+      "patient230",
+      "MI"
+    ],
+    "s0455_re": [
+      "patient231",
+      "MI"
+    ],
+    "s0456_re": [
+      "patient232",
+      null
+    ],
+    "s0457_re": [
+      "patient233",
+      "NORM"
+    ],
+    "s0458_re": [
+      "patient233",
+      "NORM"
+    ],
+    "s0459_re": [
+      "patient233",
+      "NORM"
+    ],
+    "s0460_re": [
+      "patient234",
+      "NORM"
+    ],
+    "s0461_re": [
+      "patient235",
+      "NORM"
+    ],
+    "s0462_re": [
+      "patient236",
+      "NORM"
+    ],
+    "s0463_re": [
+      "patient236",
+      "NORM"
+    ],
+    "s0464_re": [
+      "patient236",
+      "NORM"
+    ],
+    "s0465_re": [
+      "patient237",
+      "NORM"
+    ],
+    "s0466_re": [
+      "patient238",
+      "NORM"
+    ],
+    "s0467_re": [
+      "patient239",
+      "NORM"
+    ],
+    "s0468_re": [
+      "patient240",
+      "NORM"
+    ],
+    "s0469_re": [
+      "patient241",
+      "NORM"
+    ],
+    "s0470_re": [
+      "patient241",
+      "NORM"
+    ],
+    "s0471_re": [
+      "patient242",
+      "NORM"
+    ],
+    "s0472_re": [
+      "patient243",
+      "NORM"
+    ],
+    "s0473_re": [
+      "patient244",
+      "NORM"
+    ],
+    "s0474_re": [
+      "patient245",
+      "NORM"
+    ],
+    "s0475_re": [
+      "patient180",
+      "NORM"
+    ],
+    "s0476_re": [
+      "patient180",
+      "NORM"
+    ],
+    "s0477_re": [
+      "patient180",
+      "NORM"
+    ],
+    "s0478_re": [
+      "patient246",
+      "NORM"
+    ],
+    "s0479_re": [
+      "patient247",
+      "NORM"
+    ],
+    "s0480_re": [
+      "patient245",
+      "NORM"
+    ],
+    "s0481_re": [
+      "patient248",
+      "NORM"
+    ],
+    "s0482_re": [
+      "patient233",
+      "NORM"
+    ],
+    "s0483_re": [
+      "patient233",
+      "NORM"
+    ],
+    "s0484_re": [
+      "patient249",
+      null
+    ],
+    "s0485_re": [
+      "patient250",
+      null
+    ],
+    "s0486_re": [
+      "patient251",
+      "NORM"
+    ],
+    "s0487_re": [
+      "patient252",
+      "NORM"
+    ],
+    "s0488_re": [
+      "patient253",
+      null
+    ],
+    "s0489_re": [
+      "patient254",
+      null
+    ],
+    "s0490_re": [
+      "patient180",
+      "NORM"
+    ],
+    "s0491_re": [
+      "patient255",
+      "NORM"
+    ],
+    "s0492_re": [
+      "patient256",
+      null
+    ],
+    "s0493_re": [
+      "patient257",
+      null
+    ],
+    "s0494_re": [
+      "patient258",
+      null
+    ],
+    "s0495_re": [
+      "patient259",
+      "MI"
+    ],
+    "s0496_re": [
+      "patient260",
+      "NORM"
+    ],
+    "s0497_re": [
+      "patient261",
+      "MI"
+    ],
+    "s0498_re": [
+      "patient262",
+      null
+    ],
+    "s0499_re": [
+      "patient263",
+      "NORM"
+    ],
+    "s0500_re": [
+      "patient264",
+      "NORM"
+    ],
+    "s0501_re": [
+      "patient265",
+      "MI"
+    ],
+    "s0502_re": [
+      "patient266",
+      "NORM"
+    ],
+    "s0503_re": [
+      "patient251",
+      "NORM"
+    ],
+    "s0504_re": [
+      "patient267",
+      "NORM"
+    ],
+    "s0505_re": [
+      "patient268",
+      "MI"
+    ],
+    "s0506_re": [
+      "patient251",
+      "NORM"
+    ],
+    "s0507_re": [
+      "patient270",
+      "MI"
+    ],
+    "s0508_re": [
+      "patient269",
+      null
+    ],
+    "s0509_re": [
+      "patient271",
+      null
+    ],
+    "s0510_re": [
+      "patient272",
+      null
+    ],
+    "s0511_re": [
+      "patient273",
+      "MI"
+    ],
+    "s0512_re": [
+      "patient274",
+      "MI"
+    ],
+    "s0513_re": [
+      "patient275",
+      null
+    ],
+    "s0526_re": [
+      "patient276",
+      "NORM"
+    ],
+    "s0527_re": [
+      "patient277",
+      "NORM"
+    ],
+    "s0528_re": [
+      "patient278",
+      null
+    ],
+    "s0529_re": [
+      "patient278",
+      null
+    ],
+    "s0530_re": [
+      "patient278",
+      null
+    ],
+    "s0531_re": [
+      "patient279",
+      "NORM"
+    ],
+    "s0532_re": [
+      "patient279",
+      "NORM"
+    ],
+    "s0533_re": [
+      "patient279",
+      "NORM"
+    ],
+    "s0534_re": [
+      "patient279",
+      "NORM"
+    ],
+    "s0535_re": [
+      "patient280",
+      "MI"
+    ],
+    "s0537_re": [
+      "patient281",
+      null
+    ],
+    "s0539_re": [
+      "patient282",
+      "MI"
+    ],
+    "s0542_re": [
+      "patient283",
+      "MI"
+    ],
+    "s0543_re": [
+      "patient284",
+      "NORM"
+    ],
+    "s0544_re": [
+      "patient285",
+      null
+    ],
+    "s0545_re": [
+      "patient180",
+      "NORM"
+    ],
+    "s0546_re": [
+      "patient286",
+      null
+    ],
+    "s0547_re": [
+      "patient287",
+      "MI"
+    ],
+    "s0548_re": [
+      "patient287",
+      "MI"
+    ],
+    "s0549_re": [
+      "patient288",
+      null
+    ],
+    "s0550_re": [
+      "patient289",
+      null
+    ],
+    "s0551_re": [
+      "patient284",
+      "NORM"
+    ],
+    "s0552_re": [
+      "patient284",
+      "NORM"
+    ],
+    "s0553_re": [
+      "patient290",
+      "MI"
+    ],
+    "s0554_re": [
+      "patient291",
+      "MI"
+    ],
+    "s0555_re": [
+      "patient292",
+      "MI"
+    ],
+    "s0556_re": [
+      "patient292",
+      "MI"
+    ],
+    "s0557_re": [
+      "patient293",
+      "MI"
+    ],
+    "s0558_re": [
+      "patient293",
+      "MI"
+    ],
+    "s0559_re": [
+      "patient294",
+      "MI"
+    ],
+    "s0561_re": [
+      "patient180",
+      "NORM"
+    ]
+  }
+}

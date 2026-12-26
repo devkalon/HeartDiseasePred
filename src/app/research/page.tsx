@@ -1,21 +1,16 @@
 'use client';
 
 import * as React from 'react';
-import { motion } from 'framer-motion';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle2, XCircle, Search, Database, BookOpen, Layers, BarChart3, TrendingUp, AlertCircle, FileText, ArrowUpRight } from 'lucide-react';
+import { CheckCircle2, XCircle, Database, BookOpen, Layers, BarChart3, TrendingUp, AlertCircle } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
-const fadeUp = { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
-const staggerContainer = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.08 } } };
 
 const IN_SCOPE = [
   "Cryptographic JWT authentication & multi-tenant role-based access control (RBAC)",
   "Structured 13-feature clinical parameter ingestion & biometric validation",
   "Pydantic range checking, StandardScaler normalization, & derived hemodynamics",
   "Triple ensemble voting classifier (Calibrated Random Forest, XGBoost, ANN)",
-  "Local Explainable AI via TreeSHAP game-theoretic feature attribution",
+  "Local Explainable AI via Single-reference Shapley game-theoretic feature attribution",
   "Deterministic AHA/ACC guideline-mapped lifestyle and pharmacotherapy pathways",
   "Audited longitudinal patient history & clinical record versioning",
   "Automated vector PDF report generation with physician digital signature fields",
@@ -49,7 +44,7 @@ export default function ResearchPage() {
           <div className="max-w-3xl">
             <div className="flex items-center gap-2 mb-3">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-border text-[11px] font-mono text-muted-foreground uppercase tracking-widest bg-background">
-                <BookOpen className="h-3 w-3 text-primary" /> ACADEMIC LITERATURE & CLINICAL DATASETS // PROTOCOL 2026.1
+                <BookOpen className="h-3 w-3 text-primary" /> CLINICAL RESEARCH &amp; DATASETS
               </span>
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground">
@@ -124,7 +119,7 @@ export default function ResearchPage() {
 
             <div className="space-y-3">
               {[
-                { title: "Black-Box Omodality", desc: "Most models produce a bare probability score without local feature contribution attribution, preventing physicians from clinically validating the decision path." },
+                { title: "Black-Box Predictions", desc: "Most models produce a bare probability score without local feature contribution attribution, preventing physicians from clinically validating the decision path." },
                 { title: "Absence of Actionable Pathways", desc: "Predictions are isolated; almost no existing system maps the classified risk score to validated clinical practice guidelines (e.g. AHA/ACC primary prevention)." },
                 { title: "No Role-Based Workstation Integration", desc: "Models exist as offline Python scripts or Jupyter notebooks rather than secure, authenticated clinical workstations with EHR audit trails." },
                 { title: "Uncalibrated Class Disparities", desc: "Failure to account for clinical prevalence variations in asymptomatic cohorts leads to excessive false positives in low-risk outpatient screenings." },
@@ -199,7 +194,7 @@ export default function ResearchPage() {
           <div className="mt-4 p-4 rounded-lg border border-border bg-muted/20 flex items-start gap-3">
             <BarChart3 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
             <p className="text-xs text-muted-foreground leading-relaxed">
-              <strong className="text-foreground">Cohort Standardization Rationale:</strong> The Cleveland Heart Disease cohort was selected as the foundational ground-truth training distribution due to its comprehensive 13-feature diagnostic profile (age, resting BP, total cholesterol, resting ECG ST-T wave changes, exercise-induced angina, ST depression, fluoroscopy fluoroscopy-colored major vessels, and thallium scintigraphy). This provides complete clinical fidelity without synthetic artifacting.
+              <strong className="text-foreground">Cohort Standardization Rationale:</strong> The Cleveland Heart Disease cohort was selected as the foundational ground-truth training distribution due to its comprehensive 13-feature diagnostic profile (age, resting BP, total cholesterol, resting ECG ST-T wave changes, exercise-induced angina, ST depression, fluoroscopy-colored major vessels, and thallium scintigraphy). This provides complete clinical fidelity without synthetic artifacting.
             </p>
           </div>
         </section>

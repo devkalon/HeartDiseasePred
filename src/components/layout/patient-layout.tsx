@@ -13,18 +13,20 @@ import { LogoutButton } from '@/components/layout/logout-button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth-context';
+import { RoleGuard } from '@/components/auth/role-guard';
 
 const SIDEBAR_LINKS = [
   { icon: Activity, label: 'Health Overview', href: '/patient/dashboard' },
-  { icon: HeartPulse, label: 'Diagnostic Assessment', href: '/prediction' },
-  { icon: History, label: 'Historical Triage', href: '/patient/history' },
-  { icon: Brain, label: 'Explainable AI (XAI)', href: '/patient/xai' },
-  { icon: FileText, label: 'Clinical Reports', href: '/patient/reports' },
-  { icon: MessageSquare, label: 'Clinical Assistant', href: '/patient/assistant' },
-  { icon: Lightbulb, label: 'Care Recommendations', href: '/patient/recommendations' },
-  { icon: Calendar, label: 'Consultations', href: '/patient/appointments' },
-  { icon: User, label: 'Patient Record', href: '/patient/profile' },
-  { icon: Settings, label: 'Preferences', href: '/patient/settings' },
+  { icon: HeartPulse, label: 'Risk Check', href: '/prediction' },
+  { icon: History, label: 'Past Results', href: '/patient/history' },
+  { icon: Brain, label: 'What Drives Your Score', href: '/patient/xai' },
+  { icon: MessageSquare, label: 'Messages', href: '/patient/messages' },
+  { icon: FileText, label: 'Reports', href: '/patient/reports' },
+  { icon: MessageSquare, label: 'Health Assistant', href: '/patient/assistant' },
+  { icon: Lightbulb, label: 'Care Plan', href: '/patient/recommendations' },
+  { icon: Calendar, label: 'Appointments', href: '/patient/appointments' },
+  { icon: User, label: 'My Profile', href: '/patient/profile' },
+  { icon: Settings, label: 'Settings', href: '/patient/settings' },
 ];
 
 export function PatientLayout({ children }: { children: React.ReactNode }) {
@@ -45,7 +47,8 @@ export function PatientLayout({ children }: { children: React.ReactNode }) {
     : `ID: ${user?.id ? user.id.slice(0, 8) : '908214'}`;
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground">
+    <RoleGuard allowedRole="patient">
+      <div className="min-h-screen flex bg-background text-foreground">
       {/* Apple-Style Minimal Sidebar */}
       <aside
         className={cn(
@@ -128,7 +131,7 @@ export function PatientLayout({ children }: { children: React.ReactNode }) {
             className="flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" />
-            {isSidebarOpen && <span>Public Portal</span>}
+            {isSidebarOpen && <span>Back to Home</span>}
           </Link>
         </div>
       </aside>
@@ -139,14 +142,14 @@ export function PatientLayout({ children }: { children: React.ReactNode }) {
         <header className="h-16 border-b border-black/[0.05] dark:border-white/[0.08] bg-background/80 backdrop-blur-xl flex items-center justify-between px-6 sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <span className="text-xs font-medium text-muted-foreground">
-              Patient Workstation
+              Patient Portal
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span>Biomarkers Synchronized</span>
+              <span>Records Up to Date</span>
             </div>
 
             <ThemeToggle />
@@ -167,5 +170,6 @@ export function PatientLayout({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </div>
+    </RoleGuard>
   );
 }

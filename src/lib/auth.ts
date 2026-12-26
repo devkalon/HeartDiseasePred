@@ -4,6 +4,7 @@ import { z } from "zod";
 const claimsSchema = z.object({
   id: z.string().min(1),
   email: z.string().email(),
+  tokenVersion: z.number().int().nonnegative().default(0),
   role: z.enum(["patient", "doctor", "management", "admin"]),
 });
 
@@ -24,8 +25,8 @@ const getJwtSecretKey = (): Uint8Array => {
   return new TextEncoder().encode(secret);
 };
 
-export async function signToken(payload: JwtClaims): Promise<string> {
-  return new SignJWT(payload as Record<string, unknown>)
+export async function signToken(payload: z.input<typeof claimsSchema>): Promise<string> {
+  return new SignJWT(claimsSchema.parse(payload))
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setIssuer("cardioai")       // S8 — bound issuer

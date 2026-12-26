@@ -1,6 +1,6 @@
 -- =============================================================================
 -- CardioAI - Supabase PostgreSQL Schema & Patient Management
--- Run this in your Supabase project's SQL Editor (https://app.supabase.com)
+-- Historical reference only. For a new installation use the SQL files listed in REALTIME.md.
 -- =============================================================================
 
 -- Enable UUID extension

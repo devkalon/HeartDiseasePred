@@ -16,7 +16,7 @@ export default function PatientAssistantPage() {
         
         <RagChat 
           userType="patient"
-          initialGreeting="Hello! I'm your CardioAI Health Assistant, grounded in certified cardiology ontologies and your personal EHR assessments. How can I assist you with your health records or clinical guidelines today?"
+          initialGreeting="Hello! I'm your CardioAI Health Assistant, grounded in clinical cardiology guidelines and your past assessments. How can I help you understand your heart health today?"
           suggestedPrompts={[
             "What does my latest risk score mean?",
             "What are the latest 2024 blood pressure guidelines?",

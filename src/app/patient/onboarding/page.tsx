@@ -3,10 +3,7 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import {
-  Activity, ArrowRight, User, Calendar, Phone, MapPin, Heart,
-  ShieldCheck, AlertCircle, Sparkles, Scale, Stethoscope, Droplet
-} from 'lucide-react';
+import { Activity, ArrowRight, User, Phone, MapPin, Heart, ShieldCheck, AlertCircle, Sparkles, Scale, Droplet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,7 +25,7 @@ const COMMON_CONDITIONS = [
 
 export default function PatientOnboardingPage() {
   const router = useRouter();
-  const { user, refreshUser } = useAuth();
+  const { refreshUser } = useAuth();
 
   const [isLoadingProfile, setIsLoadingProfile] = React.useState(true);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -219,7 +216,7 @@ export default function PatientOnboardingPage() {
             Complete Your Clinical Profile
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            Welcome to CardioAI. Please provide your basic clinical and demographic parameters to calibrate your cardiovascular risk models and establish your longitudinal health record.
+            Welcome to CardioAI. Please share a few basic health details so we can personalize your cardiovascular risk assessment and set up your health profile.
           </p>
         </div>
 
@@ -374,12 +371,12 @@ export default function PatientOnboardingPage() {
             </CardContent>
           </Card>
 
-          {/* Section 2: Physiological & Anthropometric Measurements */}
+          {/* Section 2: Height & Weight */}
           <Card className="border-border bg-card shadow-xs rounded-2xl">
             <CardHeader className="py-4 px-6 border-b border-border/70 bg-muted/20">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <Scale className="h-4 w-4 text-primary" />
-                2. Anthropometric Measurements
+                2. Height &amp; Weight
               </CardTitle>
             </CardHeader>
             <CardContent className="p-6 space-y-5">
@@ -553,12 +550,12 @@ export default function PatientOnboardingPage() {
           <div className="p-6 rounded-2xl border border-border bg-card shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
               <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>All clinical parameters are encrypted and stored in HIPAA-compliant tables.</span>
+              <span>All health information is encrypted and stored securely.</span>
             </div>
 
             <Button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isLoadingProfile}
               className="w-full sm:w-auto h-11 px-8 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs gap-2"
             >
               {isSubmitting ? (
@@ -568,7 +565,7 @@ export default function PatientOnboardingPage() {
                 </>
               ) : (
                 <>
-                  <span>Save Profile &amp; Launch Health Dashboard</span>
+                  <span>Save Profile &amp; Continue</span>
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}

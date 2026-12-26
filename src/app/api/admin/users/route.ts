@@ -1,6 +1,9 @@
+import type {Prisma} from "@prisma/client";
+import { serial, failure } from "@/lib/atomic";
+import { writeAuditLog } from "@/lib/audit";
 import { NextResponse, NextRequest } from "next/server";
 import prisma from "@/lib/db";
-import { verifyToken } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 
@@ -9,7 +12,7 @@ export const dynamic = "force-dynamic";
 const createUserSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
-  password: z.string().min(6).default("demo1234"),
+  password: z.string().min(12).refine(value=>Buffer.byteLength(value)<=72,"Use at most 72 bytes"),
   role: z.enum(["patient", "doctor", "management", "admin"]),
   phone: z.string().optional(),
   administrationId: z.string().optional(),
@@ -19,18 +22,14 @@ const createUserSchema = z.object({
 
 export async function GET(req: NextRequest) {
   try {
-    const token = req.cookies.get("token")?.value;
-    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const payload = await verifyToken(token);
-    if (!payload || !["admin", "management"].includes(payload.role)) {
-      return NextResponse.json({ error: "Forbidden: Admin access required" }, { status: 403 });
-    }
+    const auth = await requireAuth(req, ["admin"]);
+    if (auth.error) return auth.error;
 
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search") || "";
     const role = searchParams.get("role") || "all";
 
-    const where: any = {};
+    const where: Prisma.UserWhereInput = {};
     if (role !== "all") where.role = role;
     if (search) {
       where.OR = [
@@ -43,9 +42,9 @@ export async function GET(req: NextRequest) {
       where,
       include: {
         administration: { select: { id: true, name: true, code: true } },
-        patientProfile: { select: { id: true, riskLevel: true, status: true } },
+
         doctorProfile: { select: { id: true, specialization: true, department: true } },
-        _count: { select: { predictions: true } },
+
       },
       orderBy: { createdAt: "desc" },
     });
@@ -60,8 +59,8 @@ export async function GET(req: NextRequest) {
       createdAt: u.createdAt,
       administration: u.administration,
       specialization: u.doctorProfile?.specialization || null,
-      patientStatus: u.patientProfile?.status || null,
-      predictionsCount: u._count.predictions,
+
+
     }));
 
     return NextResponse.json({ users: formatted, count: formatted.length });
@@ -73,12 +72,8 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const token = req.cookies.get("token")?.value;
-    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const payload = await verifyToken(token);
-    if (!payload || payload.role !== "admin") {
-      return NextResponse.json({ error: "Forbidden: Admin access required" }, { status: 403 });
-    }
+    const auth = await requireAuth(req, ["admin"]);
+    if (auth.error) return auth.error;
 
     const body = await req.json();
     const parsed = createUserSchema.safeParse(body);
@@ -95,43 +90,43 @@ export async function POST(req: NextRequest) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const newUser = await prisma.user.create({
-      data: {
-        name,
-        email,
-        password: hashedPassword,
-        role,
-        phone,
-        administrationId: administrationId || null,
-        ...(role === "doctor" ? {
-          doctorProfile: {
-            create: {
-              specialization: specialization || "Cardiologist",
-              department: department || "Cardiology",
-              administrationId: administrationId || null,
+    const newUser = await serial(async tx => {
+      await writeAuditLog({ userId: auth.user.id, action: "CREATE_ACCOUNT", category: "admin" }, tx);
+      return tx.user.create({
+        data: {
+          name,
+          email,
+          password: hashedPassword,
+          role,
+          phone,
+          administrationId: administrationId || null,
+          ...(role === "doctor" ? {
+            doctorProfile: {
+              create: {
+                specialization: specialization || "Cardiologist",
+                department: department || "Cardiology",
+                administrationId: administrationId || null,
+              },
             },
-          },
-        } : {}),
-        ...(role === "patient" ? {
-          patientProfile: {
-            create: {
-              administrationId: administrationId || null,
-              riskLevel: "low",
-              status: "stable",
+          } : {}),
+          ...(role === "patient" ? {
+            patientProfile: {
+              create: {
+                administrationId: administrationId || null,
+                riskLevel: "low",
+                status: "stable",
+              },
             },
-          },
-        } : {}),
-      },
-      include: {
-        administration: true,
-        doctorProfile: true,
-        patientProfile: true,
-      },
+          } : {}),
+        },
+        include: {
+          administration: true,
+          doctorProfile: true,
+          patientProfile: true,
+        },
+      });
     });
 
-    return NextResponse.json({ message: "User created successfully", user: newUser }, { status: 201 });
-  } catch (err) {
-    console.error("[api/admin/users] POST Error:", err);
-    return NextResponse.json({ error: "Failed to create user" }, { status: 500 });
-  }
+    return NextResponse.json({ message: "User created successfully", user: { id: newUser.id, name: newUser.name, email: newUser.email, role: newUser.role } }, { status: 201 });
+  } catch (err) { return failure(err) }
 }

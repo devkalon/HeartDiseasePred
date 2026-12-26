@@ -5,6 +5,7 @@ Trains regularized ML models on all 4 ECG datasets with overfitting/underfitting
 import pandas as pd
 import numpy as np
 import os
+from ptb_labels import training_records
 import ast
 import glob
 import warnings
@@ -217,15 +218,13 @@ def train_ptb_diagnostic():
         print(f"  PTB Diagnostic folder not found. Skipping.")
         return
 
-    csv_files = sorted(glob.glob(os.path.join(ptb_path, "*.csv")))
-    print(f"  Found {len(csv_files)} CSV files")
-
     features_list = []
     labels = []
 
-    for f in csv_files:
+    # These pipelines split rows, so only include one PTB recording per patient.
+    for f, diagnosis, _ in training_records(ptb_path, one_per_patient=True):
         try:
-            data = pd.read_csv(f, header=None, nrows=5000)  # limit rows for speed
+            data = pd.read_csv(f, nrows=5000)  # limit rows for speed
             signal = data.values
             if signal.shape[0] < 100:
                 continue
@@ -235,10 +234,7 @@ def train_ptb_diagnostic():
             feats = extract_signal_features(signal)
             features_list.append(feats)
 
-            # Label: files s0420-s0561 are healthy controls, rest are MI patients
-            fname = os.path.basename(f)
-            num = int(''.join(filter(str.isdigit, fname)))
-            label = 0 if num >= 420 else 1  # 0=Normal, 1=MI
+            label = int(diagnosis == "MI")
             labels.append(label)
         except Exception as e:
             continue

@@ -11,7 +11,6 @@ CardioAI is an enterprise-grade, full-stack cardiovascular risk assessment and d
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python)](https://python.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.0-06B6D4?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com/)
 [![Prisma](https://img.shields.io/badge/Prisma-7.9-2D3748?style=for-the-badge&logo=prisma)](https://www.prisma.io/)
-[![Accuracy](https://img.shields.io/badge/ML_Accuracy-94.54%25-brightgreen?style=for-the-badge)](#machine-learning--ai-architecture)
 
 ---
 
@@ -21,7 +20,7 @@ CardioAI is an enterprise-grade, full-stack cardiovascular risk assessment and d
 - [System Architecture](#-system-architecture)
 - [Technology Stack](#-technology-stack)
 - [Key Features & Role-Based Portals](#-key-features--role-based-portals)
-- [Demo Credentials](#-demo-credentials)
+- [Local test accounts](#local-test-accounts)
 - [Machine Learning & AI Architecture](#-machine-learning--ai-architecture)
 - [Project Directory Structure](#-project-directory-structure)
 - [Prerequisites & Environment Setup](#-prerequisites--environment-setup)
@@ -38,7 +37,7 @@ CardioAI is an enterprise-grade, full-stack cardiovascular risk assessment and d
 
 CardioAI addresses the leading global cause of mortality—cardiovascular disease (CVD)—by providing early, accurate, and interpretable risk assessments. It bridges clinical data science with modern web technology, offering:
 
-1. **Multi-Parametric Clinical Prediction**: Evaluates 11–13 patient biomarkers (e.g., ST depression, serum cholesterol, resting blood pressure, max heart rate) through trained ML classifiers achieving up to **94.54% accuracy**.
+1. **Multi-Parametric Clinical Prediction**: Evaluates 13 patient biomarkers (e.g., ST depression, serum cholesterol, resting blood pressure, max heart rate) through trained ML classifiers evaluated on held-out and cross-validation splits.
 2. **Unified 12-Lead ECG Classification**: Analyzes statistical signal extractions across 120 features to distinguish between Normal and Abnormal ECG rhythms using models trained on PTB-XL, MIT-BIH, and Chapman datasets.
 3. **Explainable AI (XAI)**: Demystifies "black box" ML models using SHAP (SHapley Additive exPlanations), enabling clinicians and patients to understand the specific risk drivers behind each score.
 4. **Interactive RAG AI Medical Assistant**: Conversational health agent built for patient guidance, medical jargon simplification, and lifestyle recommendation tracking.
@@ -110,48 +109,38 @@ CardioAI provides customized dashboards based on user privileges:
 
 | Portal | Core Functionalities & Features |
 | :--- | :--- |
-| **🩺 Patient Portal** | View risk prediction history, access SHAP explainability graphs, generate PDF reports, consult the RAG AI Assistant, manage appointments & profile settings. |
+| **🩺 Patient Portal** | View risk prediction history, view Shapley contributions, generate PDF reports, consult the RAG AI Assistant, manage appointments & profile settings. |
 | **👨‍⚕️ Doctor Portal** | Review assigned patient queues, analyze clinical parameter breakdowns, validate AI predictions, leave clinical notes, issue diagnostic reports. |
 | **🏥 Hospital Management**| Hospital analytics overview, department productivity monitoring, staff & doctor directory, appointment schedules, inventory & billing overview. |
 | **⚙️ Admin Portal** | System user management (CRUD), AI model accuracy tracking & re-training status, dataset management, system server logs, operational metrics. |
 
 ---
 
-## 🔐 Demo Credentials
+## Local test accounts
 
-Quickly test the platform by logging in with pre-configured accounts:
+Use a disposable local database and a unique LOCAL_SEED_PASSWORD for development fixtures. Never seed a shared database. Public registration creates patient accounts only.
 
-| Role | Email Address | Password | Default Dashboard |
-| :--- | :--- | :--- | :--- |
-| **Patient** | `patient@cardioai.com` | `demo1234` | `/patient/dashboard` |
-| **Doctor** | `doctor@cardioai.com` | `demo1234` | `/doctor/dashboard` |
-| **Management** | `management@cardioai.com` | `demo1234` | `/management/dashboard` |
-| **Administrator** | `admin@cardioai.com` | `demo1234` | `/admin/dashboard` |
-
-> *Note: Credentials can also be autofilled on the [Login Page](/login) with one click.*
-
----
 
 ## 📊 Machine Learning & AI Architecture
 
 ### 1. Clinical Parameter Model
-Evaluates patient biomarker data across 11 key parameters:
-- **Parameters**: Age, Sex, Chest Pain Type (1-4), Resting BP, Serum Cholesterol, Fasting Blood Sugar, Resting ECG, Max Heart Rate, Exercise Induced Angina, ST Oldpeak, ST Slope.
+Evaluates patient biomarker data across 13 key parameters:
+- **Parameters**: Age, Sex, Chest Pain Type (1-4), Resting BP, Serum Cholesterol, Fasting Blood Sugar, Resting ECG, Max Heart Rate, Exercise Induced Angina, ST Oldpeak, ST Slope, ca and thal.
 - **Combined Training Dataset**: Aggregated Cleveland, Hungarian, Switzerland, Long Beach VA, and SATLOG datasets (1,190+ instances).
-- **Benchmark Performance**:
+- [Recorded clinical metrics](backend/models/metrics.json) include test accuracy, cross-validation accuracy and per-model scores.
+- Clinical predictions use exact single-reference Shapley values across the input features. The reference is the training mean in each input dimension.
 
-| Model | Accuracy | Precision | Recall | F1-Score |
-| :--- | :---: | :---: | :---: | :---: |
-| **Random Forest** | **94.54%** | 94.20% | 95.10% | 0.946 |
-| **XGBoost** | 92.85% | 92.10% | 93.40% | 0.927 |
-| **LightGBM** | 93.20% | 92.80% | 93.90% | 0.933 |
-| **Stacking Ensemble (Production)** | **94.54%** | **94.50%** | **95.20%** | **0.948** |
+### PTB Diagnostic label provenance
+
+The [PhysioNet PTB Diagnostic ECG Database v1.0.0](https://physionet.org/content/ptbdb/1.0.0/) provides record headers. Run `python backend/ptb_labels.py` to rebuild the checked-in index from the admission reason. Of 549 records, 368 map to myocardial infarction and 80 to healthy control. The remaining 101 are excluded. The 12-lead trainer groups PTB Diagnostic recordings by patient. The binary trainers take one recording per PTB patient.
+
+Run `npm test`, `npm run typecheck` and `python backend/test_regressions.py` to check the prediction flow, benchmark consistency, labels and explanations.
 
 ### 2. Unified 12-Lead ECG Model
 - **Features**: 120 extracted statistical signal features (10 stats × 12 leads).
-- **Datasets**: Combined PTB-XL, MIT-BIH Arrhythmia, and Chapman University ECG Datasets.
+- **Datasets**: Combined PTB-XL, PTB Diagnostic, MIT-BIH Arrhythmia, and Chapman University ECG datasets.
 - **Classification**: Binary rhythm detection (Normal ECG vs Abnormal ECG).
-- **Accuracy**: **82.08%** (Balanced cross-validation, 1.65% overfit margin).
+- The [binary classifier](backend/models/ecg_unified/metrics.json) was retrained with one PTB Diagnostic recording per patient and MIT-BIH beats grouped by recording for the holdout and outer cross-validation splits. The separate [12-lead ResNet](backend/models/ecg/model1_12lead_metrics.json) was retrained with corrected PTB labels. Its internal test results include low hypertrophy recall. Research use only.
 
 ---
 
@@ -210,98 +199,22 @@ cardioai-app/
 
 ## ⚡ Prerequisites & Environment Setup
 
-Ensure you have the following installed on your machine:
-- **Node.js**: `v18.17.0` or higher (Recommended: `v20+`)
-- **npm**: `v9+` (or `pnpm`/`yarn`/`bun`)
-- **Python**: `v3.10` or higher
-- **Git**: For version control
+Use Node.js 24, Python 3.11, PostgreSQL and Git. Copy .env.example to .env.local and supply your own database connection strings, separate random JWT and ML secrets and a trusted FastAPI origin. Keep secrets out of source control. See [REALTIME.md](REALTIME.md) for the database setup order, secure WebSocket configuration and email delivery.
 
-### Environment Variables (`.env`)
+## Installation & Quick Start Guide
 
-Create or update the `.env` file in the root directory:
+From the project root, run the following in a Python virtual environment.
 
-```env
-# Database connection string (PostgreSQL for Prod, SQLite for Dev)
-DATABASE_URL="file:./dev.db"
-
-# JWT Secret Key for authentication signing
-JWT_SECRET="your-super-secret-jwt-key-change-in-production"
-
-# Python FastAPI backend endpoint URL
-NEXT_PUBLIC_API_URL="http://localhost:8000/api/v1"
-```
-
----
-
-## 🚀 Installation & Quick Start Guide
-
-### Step 1: Clone the Repository
-```bash
-git clone https://github.com/your-username/cardioai-app.git
-cd cardioai-app
-```
-
-### Step 2: Setup & Install Next.js Frontend
-```bash
-# Install Node.js dependencies
-npm install
-
-# Generate Prisma Client
+```sh
+npm ci
 npx prisma generate
-
-# Run database migrations / push schema
-npx prisma db push
+python -m pip install -r backend/requirements.txt
+python -m uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-### Step 3: Setup Python Machine Learning Microservice
-```bash
-# Navigate to backend directory
-cd backend
+In another terminal run `npm run dev` and open http://localhost:3000. Set ALLOWED_ORIGINS to this exact origin. Use `npm run check` for lint, TypeScript, unit tests and the production build. Database and browser tests require the dedicated local setup in [REALTIME.md](REALTIME.md).
 
-# Create a Python virtual environment
-python -m venv venv
-
-# Activate virtual environment
-# Windows:
-venv\Scripts\activate
-# macOS/Linux:
-source venv/bin/activate
-
-# Install Python requirements
-pip install -r requirements.txt
-
-# (Optional) Train/Re-generate ML models if .pkl files are missing
-python train.py
-python train_ecg_unified.py
-
-# Return to root directory
-cd ..
-```
-
----
-
-## 🏃 Running the Application
-
-To run the complete system, start both the **FastAPI Backend** and **Next.js Frontend**.
-
-### 1. Launch FastAPI Backend Service (Port 8000)
-```bash
-# In terminal 1 (with virtual environment activated):
-cd backend
-uvicorn main:app --reload --port 8000
-```
-*API interactive documentation will be available at: `http://localhost:8000/docs`*
-
-### 2. Launch Next.js Frontend Server (Port 3000)
-```bash
-# In terminal 2:
-npm run dev
-```
-*Open your browser and navigate to: `http://localhost:3000`*
-
----
-
-## 📡 RESTful API Reference
+## RESTful API Reference
 
 ### 1. Authentication Endpoints (Next.js API)
 
@@ -311,7 +224,7 @@ Authenticates user against database, returns user details, and attaches `token` 
   ```json
   {
     "email": "doctor@cardioai.com",
-    "password": "demo1234"
+    "password": "<your password>"
   }
   ```
 - **Response `200 OK`**:
@@ -328,7 +241,7 @@ Authenticates user against database, returns user details, and attaches `token` 
   ```
 
 #### `POST /api/auth/register`
-Registers a new user in the system with optional role assignment (`patient`, `doctor`, `admin`).
+Creates a patient account. Staff provisioning requires an authorized administrator or manager.
 
 ---
 
@@ -350,6 +263,8 @@ Calculates cardiovascular disease risk using clinical parameters.
     "exercise_angina": 0,
     "oldpeak": 1.4,
     "st_slope": 2,
+    "ca": 0,
+    "thal": 2,
     "model_type": "stacking"
   }
   ```
@@ -373,16 +288,16 @@ Returns availability and benchmark metadata for all loaded ML models.
 
 ## 🛡️ Database Schema & Security
 
-The database schema ([schema.prisma](file:///c:/Users/devKalon/Desktop/Kartik_MP/Project/cardioai-app/prisma/schema.prisma)) includes:
+The database schema ([schema.prisma](prisma/schema.prisma)) includes:
 
 - **`User`**: Manages credentials, roles (`patient`, `doctor`, `admin`), and relationships.
 - **`PredictionRecord`**: Stores full clinical inputs, calculated probabilities, model used, and timestamps linked to user IDs.
 - **`Dataset`**: Tracks uploaded training files, row counts, and pre-processing statuses.
 
 ### Security Highlights
-- **Role-Based Access Control (RBAC)** enforced at the Next.js Edge Middleware layer (`src/middleware.ts`).
+- **Role-Based Access Control (RBAC)** enforced at the Next.js proxy and API layers (`src/proxy.ts` and `src/lib/rbac.ts`).
 - Protected routes redirect unauthenticated or unauthorized users automatically to `/login`.
-- Passwords are strictly hashed with **bcryptjs** (10 salt rounds).
+- Passwords are strictly hashed with **bcryptjs** with per-password salts.
 - JWTs feature explicit expiration times and cryptographic signatures via `jose`.
 
 ---
@@ -402,36 +317,14 @@ npm run build
 npm run start
 ```
 
-### Deploying Frontend to Vercel
-The Next.js frontend can be deployed directly to Vercel:
-1. Connect your GitHub repository to Vercel.
-2. Set Environment Variables: `JWT_SECRET`, `DATABASE_URL`, and `NEXT_PUBLIC_API_URL`.
-3. Deploy.
+### Deployment
 
-### Deploying Backend to Render / Railway / AWS EC2
-Deploy the `backend/` directory as a Python web service:
-- Start command: `uvicorn main:app --host 0.0.0.0 --port 8000`
+Follow [REALTIME.md](REALTIME.md). For the local Compose setup, supply `.env` and run `docker compose up --build`. Only loopback exposes the ML port. Production requires HTTPS, WSS and a trusted ingress.
 
----
+## Troubleshooting & FAQ
 
-## ❓ Troubleshooting & FAQ
+If the backend fails startup, check ML_API_KEY and the required model files. If streaming fails, verify the browser URL at build time, the FastAPI allowed origins and proxy WebSocket support. Sign-in also requires a working database connection.
 
-<details>
-<summary><b>Q: Clicking "Sign In" gives invalid credentials or demo login doesn't redirect?</b></summary>
-<p>Make sure you have seeded or registered the user in your database. If using demo credentials, register an account with that email on <code>/register</code> first, or check that your <code>.env</code> file has a valid <code>JWT_SECRET</code>.</p>
-</details>
-
-<details>
-<summary><b>Q: Prediction form returns "Clinical models not loaded"?</b></summary>
-<p>Ensure the Python FastAPI service is running on <code>http://localhost:8000</code> and that the <code>.pkl</code> model files exist in <code>backend/models/</code>. If missing, run <code>python backend/train.py</code> to train the models.</p>
-</details>
-
-<details>
-<summary><b>Q: CORS error when calling backend from frontend?</b></summary>
-<p>FastAPI has CORS middleware configured in <code>backend/main.py</code> for <code>allow_origins=["*"]</code>. Ensure your FastAPI service is running on port 8000 as expected.</p>
-</details>
-
----
 
 ## 📜 License & Acknowledgments
 
@@ -447,3 +340,11 @@ This project is released under the **MIT License**.
 <p center>
   Made with ❤️ for Cardiovascular Health & Medical AI Research.
 </p>
+
+### Google sign-in
+
+Create a Web application client in [Google Auth Platform](https://console.cloud.google.com/auth/clients). Register the exact callback `http://localhost:3000/api/auth/google/callback` for local development. For deployment register the public HTTPS origin with the same callback path.
+
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local` and restart Next.js. For Docker Compose set these in the Compose environment and recreate the web container. Set `GOOGLE_APP_ORIGIN` to the public origin when using a reverse proxy. Keep credentials out of source control. If the consent screen is in testing, add the intended test users.
+
+The button appears on both authentication pages. It activates when both credentials are present. Email-based sign-in supports verified Gmail and Google Workspace addresses. Other addresses can use email and password.

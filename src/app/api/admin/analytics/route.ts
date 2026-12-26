@@ -1,17 +1,13 @@
 import { NextResponse, NextRequest } from "next/server";
 import prisma from "@/lib/db";
-import { verifyToken } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const token = req.cookies.get("token")?.value;
-    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const payload = await verifyToken(token);
-    if (!payload || !["admin", "doctor", "management"].includes(payload.role)) {
-      return NextResponse.json({ error: "Forbidden: Clinical/Admin access required" }, { status: 403 });
-    }
+    const auth = await requireAuth(req, ["admin"]);
+    if (auth.error) return auth.error;
 
     // 1. Genuine user counts
     const [patientCount, doctorCount, adminCount, mgmtCount] = await Promise.all([
@@ -21,25 +17,18 @@ export async function GET(req: NextRequest) {
       prisma.user.count({ where: { role: "management" } }),
     ]);
 
-    // 2. Genuine predictions breakdown
-    const [totalPredictions, highRiskCount, mediumRiskCount, lowRiskCount, recentPredictions] = await Promise.all([
+    // 2. Aggregate predictions breakdown (no individual patient PII or clinical biomarkers)
+    const [totalPredictions, highRiskCount, mediumRiskCount, lowRiskCount, recentTimestamps] = await Promise.all([
       prisma.predictionRecord.count(),
-      prisma.predictionRecord.count({ where: { riskLevel: "high" } }),
+      prisma.predictionRecord.count({ where: { riskLevel: {in:["high","critical"]} } }),
       prisma.predictionRecord.count({ where: { riskLevel: "medium" } }),
       prisma.predictionRecord.count({ where: { riskLevel: "low" } }),
       prisma.predictionRecord.findMany({
         take: 30,
         orderBy: { createdAt: "desc" },
         select: {
-          id: true,
           riskLevel: true,
-          confidence: true,
           createdAt: true,
-          modelUsed: true,
-          trestbps: true,
-          chol: true,
-          thalach: true,
-          user: { select: { name: true, email: true } },
         },
       }),
     ]);
@@ -53,12 +42,12 @@ export async function GET(req: NextRequest) {
 
     // 4. Group predictions by month from real records
     const monthlyGroups: Record<string, { total: number; high: number }> = {};
-    for (const pred of recentPredictions) {
+    for (const pred of recentTimestamps) {
       const d = new Date(pred.createdAt);
-      const key = d.toLocaleDateString("en-US", { month: "short" });
+      const key = d.toLocaleDateString("en-US", { month: "short",year:"numeric" });
       if (!monthlyGroups[key]) monthlyGroups[key] = { total: 0, high: 0 };
       monthlyGroups[key].total += 1;
-      if (pred.riskLevel === "high") monthlyGroups[key].high += 1;
+      if (["high","critical"].includes(pred.riskLevel)) monthlyGroups[key].high += 1;
     }
 
     const monthlyTrends = Object.entries(monthlyGroups).map(([month, data]) => ({
@@ -82,7 +71,6 @@ export async function GET(req: NextRequest) {
           medium: mediumRiskCount,
           low: lowRiskCount,
         },
-        recent: recentPredictions,
         monthlyTrends,
       },
       appointments: {

@@ -1,15 +1,14 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import {useRequest} from "@/lib/use-request";
+import React, { useState } from 'react';
 import { ManagementLayout } from '@/components/layout/management-layout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Stethoscope, Users, Plus, X, Star, AlertCircle, Loader2, Check, Mail, Phone, Building
-} from 'lucide-react';
+import { Stethoscope, Plus, X, AlertCircle, Loader2, Check, Mail, Phone } from 'lucide-react';
 
 interface DoctorItem {
   id: string;
@@ -37,12 +36,12 @@ export default function ManagementDoctorsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalMsg, setModalMsg] = useState('');
 
-  const fetchDoctors = async () => {
+  const fetchDoctors = React.useCallback(async (signal?:AbortSignal) => {
     try {
-      const res = await fetch('/api/admin/users?role=doctor');
+      const res = await fetch('/api/management/doctors',{signal});
       const data = await res.json();
       if (Array.isArray(data.users)) {
-        const mapped: DoctorItem[] = data.users.map((u: any) => ({
+        const mapped: DoctorItem[] = data.users.map((u: {id:string;name:string;email:string;phone:string;isActive:boolean;doctorProfile?:{department:string;specialization:string;_count:{assignedPatients:number}}}) => ({
           id: u.id,
           name: u.name,
           email: u.email,
@@ -50,29 +49,29 @@ export default function ManagementDoctorsPage() {
           isActive: u.isActive,
           specialization: u.doctorProfile?.specialization || 'Cardiologist',
           department: u.doctorProfile?.department || 'Cardiology',
-          patientCount: u._count?.predictions || 0,
+          patientCount: u.doctorProfile?._count.assignedPatients || 0,
           status: u.isActive ? 'available' : 'off-duty',
         }));
         setDoctors(mapped);
       }
     } catch (err) {
+      if(signal?.aborted)return;
       console.error('Error fetching doctors:', err);
     } finally {
-      setIsLoading(false);
+      if(!signal?.aborted)setIsLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchDoctors();
   }, []);
 
-  const handleAddDoctor = async (e: React.FormEvent) => {
+  useRequest(fetchDoctors);
+
+  const handleAddDoctor = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const password = new FormData(e.currentTarget).get("password");
     setIsSubmitting(true);
     setModalMsg('');
 
     try {
-      const res = await fetch('/api/admin/users', {
+      const res = await fetch('/api/management/doctors', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -82,7 +81,7 @@ export default function ManagementDoctorsPage() {
           role: 'doctor',
           department,
           specialization,
-          password: 'demo1234',
+          password,
         }),
       });
 
@@ -258,6 +257,12 @@ export default function ManagementDoctorsPage() {
               )}
 
               <form onSubmit={handleAddDoctor} className="space-y-3.5">
+                  <label className="block text-xs font-semibold">
+                    Initial password
+                    <input className="mt-1 w-full rounded-lg border bg-background p-2" type="password"
+                      name="password" required minLength={12} maxLength={72} autoComplete="new-password"
+                      placeholder="At least 12 characters" />
+                  </label>
                 <div className="space-y-1">
                   <Label className="text-xs">Full Name</Label>
                   <Input

@@ -1,11 +1,12 @@
+import { forbidden } from "@/lib/audit";
+import {checkRateLimit,getClientIp} from "@/lib/rate-limit";
 import { NextResponse, NextRequest } from "next/server";
 import { z } from "zod";
-import path from "path";
-import fs from "fs/promises";
+import { clinicalMetrics as metrics } from "@/lib/clinical-metrics";
 import prisma from "@/lib/db";
-import { verifyToken } from "@/lib/auth";
-import { resolveClinicalEntities, CARDIO_ONTOLOGY } from "@/lib/okf/ontology";
-import { routeClinicalQuery, QueryCategory } from "@/lib/okf/router";
+import { optionalAuth, canDoctorAccessPatient, hasAdminClinicalPermission } from "@/lib/rbac";
+import { resolveClinicalEntities } from "@/lib/okf/ontology";
+import { routeClinicalQuery } from "@/lib/okf/router";
 import { retrieveAuthoritativeEvidence, AuthoritativeSource } from "@/lib/okf/realtime";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 const querySchema = z.object({
   query: z.string().min(2).max(1000),
   role: z.enum(["patient", "doctor", "management", "admin"]).optional().default("patient"),
+  targetPatientUserId: z.string().optional(),
   conversationHistory: z.array(z.object({
     role: z.enum(["user", "assistant"]),
     content: z.string(),
@@ -30,16 +32,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { query, role: requestedRole, conversationHistory } = parsed.data;
+    const { query, targetPatientUserId } = parsed.data;
 
-    // 1. Session verification & role determination
-    const token = req.cookies.get("token")?.value;
-    const session = token ? await verifyToken(token) : null;
-    const actualRole = session?.role || requestedRole;
+    // 1. Session verification & role determination (rejects expired/inactive tokens)
+    const auth = await optionalAuth(req);
+    if (auth.error) return auth.error;
+    const session = auth.user;
+    const subject = session?.id || getClientIp(req);
+    const limited = await checkRateLimit("assistant:"+(subject || "guest"), subject ? 30 : 300, 60000);
+    if(limited) return limited;
+    const actualRole = session ? session.role : "patient";
     const userId = session?.id;
 
     // 2. Intelligent Query Routing
-    const route = routeClinicalQuery(query, actualRole);
+    const route = routeClinicalQuery(query);
 
     // 3. Clinical Entity & Concept Resolution
     const resolvedEntities = resolveClinicalEntities(query);
@@ -51,7 +57,7 @@ export async function POST(req: NextRequest) {
         category: route.category,
         categoryLabel: route.categoryLabel,
         entities: resolvedEntities.map(e => ({ id: e.id, name: e.name, category: e.category })),
-        response: `EMERGENCY CLINICAL WARNING: The symptoms described ("${query}") may indicate acute myocardial infarction, unstable angina, or life-threatening cardiovascular decompensation.\n\nACTION REQUIRED IMMEDIATELY:\n1. Call emergency services (911 or local emergency dispatcher) immediately.\n2. Do NOT drive yourself to the hospital.\n3. Rest in a comfortable position and chew non-enteric coated aspirin (325 mg) if not contraindicated and approved by emergency dispatch.\n4. If automated external defibrillator (AED) and trained personnel are nearby, ensure they are on standby.\n\nCardioAI is a clinical decision-support and educational tool, NOT an emergency response dispatcher. Seek emergency care immediately.`,
+        response: `URGENT: Your symptoms ("${query}") could be a sign of a serious heart emergency, such as a heart attack.\n\nWhat to do right now:\n1. Call emergency services (911 or your local emergency number) right away.\n2. Do NOT drive yourself to the hospital.\n3. Sit or rest calmly while waiting for help. Only take aspirin if a dispatcher or doctor advises it and you are not allergic.\n4. If someone is with you, let them know what is happening so they can stay with you or locate an AED if available.\n\nCardioAI cannot provide emergency care. Please seek immediate medical help.`,
         sources: [
           {
             title: "ACC/AHA 2023 Acute Coronary Syndrome Emergency Protocol",
@@ -104,7 +110,7 @@ export async function POST(req: NextRequest) {
             }
             citations.push({
               title: `Patient Electronic Health Record #${profile.id.slice(0, 8)}`,
-              publisher: "CardioAI Clinical Database (Prisma Supabase)",
+              publisher: "CardioAI Clinical Record",
               publicationDate: profile.updatedAt.toISOString().split('T')[0],
               retrievedAt: new Date().toISOString(),
               evidenceSnippet: ehrContext,
@@ -113,23 +119,55 @@ export async function POST(req: NextRequest) {
           } else {
             ehrContext = "Patient profile has not yet been completed in the institutional registry.";
           }
-        } else if (session.role === "doctor" || session.role === "admin") {
-          // Doctor querying patient cohort or assigned patient
-          const recentPred = await prisma.predictionRecord.findFirst({
-            orderBy: { createdAt: "desc" },
-            include: { user: { select: { name: true, email: true } } },
-          });
+        } else if (session.role === "doctor") {
+          // Doctor: strictly assigned active patients within their organization
+          if (targetPatientUserId) {
+            const access = await canDoctorAccessPatient(session, targetPatientUserId);
+            if (!access.allowed) {
+              return forbidden(session?.id,"Forbidden: Patient is not assigned to you.");
+            }
+          }
+          const recentPred = session.administrationId
+            ? await prisma.predictionRecord.findFirst({
+                where: {
+                  ...(targetPatientUserId ? { userId: targetPatientUserId } : {}),
+                  patientProfile: {
+                    administrationId: session.administrationId,
+                    assignedDoctor: { userId: session.id },
+                  },
+                  user: { role: "patient", isActive: true },
+                },
+                orderBy: { createdAt: "desc" },
+                include: { user: { select: { name: true, email: true } } },
+              })
+            : null;
 
           if (recentPred) {
-            ehrContext = `Most Recent Cohort Assessment: Patient ${recentPred.user.name}, Risk Level: ${recentPred.riskLevel.toUpperCase()} (${(recentPred.confidence * 100).toFixed(1)}%), Model: ${recentPred.modelUsed}, Biomarkers: BP ${recentPred.trestbps} mmHg, Chol ${recentPred.chol} mg/dL, Oldpeak ${recentPred.oldpeak} mm, Vessels (ca): ${recentPred.ca}.`;
+            ehrContext = `Assigned Patient Assessment: Patient ${recentPred.user.name}, Risk Level: ${recentPred.riskLevel.toUpperCase()} (${(recentPred.confidence * 100).toFixed(1)}%), Model: ${recentPred.modelUsed}, Biomarkers: BP ${recentPred.trestbps} mmHg, Chol ${recentPred.chol} mg/dL, Oldpeak ${recentPred.oldpeak} mm, Vessels (ca): ${recentPred.ca}.`;
             citations.push({
-              title: `Cohort Record: ${recentPred.user.name}`,
+              title: `Patient Record: ${recentPred.user.name}`,
               publisher: "CardioAI Attending Registry",
               publicationDate: recentPred.createdAt.toISOString().split('T')[0],
               retrievedAt: new Date().toISOString(),
               evidenceSnippet: ehrContext,
-              tier: "Institutional Patient Record",
+              tier: "Authorized Patient Record",
             });
+          }
+        } else if (session.role === "admin") {
+          // Admin requires explicit patient permission for individual clinical records
+          if (targetPatientUserId) {
+            const hasPermission = await hasAdminClinicalPermission(session.id, targetPatientUserId);
+            if (!hasPermission) {
+              return forbidden(session?.id,"Explicit patient permission is required to access clinical records.");
+            }
+            const recentPred = await prisma.predictionRecord.findFirst({
+              where: { userId: targetPatientUserId },
+              orderBy: { createdAt: "desc" },
+              include: { user: { select: { name: true } } },
+            });
+            if (recentPred) {
+              ehrContext = `Permitted Patient Assessment: Patient ${recentPred.user.name}, Risk Level: ${recentPred.riskLevel.toUpperCase()} (${(recentPred.confidence * 100).toFixed(1)}%).`;
+            }
           }
         }
       } else {
@@ -139,24 +177,15 @@ export async function POST(req: NextRequest) {
 
     // 5B. Model-Specific Telemetry & Metrics
     if (route.requiresModelMetrics || route.category === "combined") {
-      try {
-        const metricsPath = path.join(process.cwd(), "backend", "models", "metrics.json");
-        const rawMetrics = await fs.readFile(metricsPath, "utf-8");
-        const metrics = JSON.parse(rawMetrics);
-
-        modelMetricsContext = `CardioAI Multi-Center Ensemble Architecture: Overall Cross-Validated Accuracy: ${metrics.accuracy}, AUC-ROC: ${metrics.auc}, Precision: ${metrics.precision}, Recall: ${metrics.recall}, F1-Score: ${metrics.f1}. Primary Model: Calibrated Stacking Classifier combining XGBoost (AUC ${metrics.models?.xgboost?.auc ? (metrics.models.xgboost.auc * 100).toFixed(2) + '%' : '96.85%'}), LightGBM, and Random Forest benchmarked across 5 multi-center cohorts: UCI Cleveland, Hungarian, SATLOG, Switzerland, and Long Beach V.A.`;
-
-        citations.push({
-          title: "CardioAI Ensemble Model Validation & Cross-Cohort Telemetry",
-          publisher: "CardioAI Machine Learning Pipeline (backend/models/metrics.json)",
-          publicationDate: metrics.timestamp ? metrics.timestamp.split('T')[0] : "2026-09-03",
-          retrievedAt: new Date().toISOString(),
-          evidenceSnippet: modelMetricsContext,
-          tier: "Verified ML Benchmark Artifact",
-        });
-      } catch (err) {
-        console.warn("[OKF] Unable to read metrics.json:", err);
-      }
+      modelMetricsContext = `Stacking ensemble held-out accuracy ${metrics.accuracy}, ROC-AUC ${metrics.auc}, precision ${metrics.precision}, recall ${metrics.recall}, F1 ${metrics.f1}. Five-fold cross-validation accuracy ${metrics.cv_accuracy}.`;
+      citations.push({
+        title: "CardioAI clinical model evaluation",
+        publisher: "CardioAI",
+        publicationDate: metrics.timestamp.split('T')[0],
+        retrievedAt: new Date().toISOString(),
+        evidenceSnippet: modelMetricsContext,
+        tier: "Verified ML Benchmark Artifact",
+      });
     }
 
     // 5C. Real-Time Authoritative Retrieval
@@ -224,7 +253,7 @@ export async function POST(req: NextRequest) {
         `Methodology Details:\n` +
         `• Stacking Ensemble: Integrates XGBoost, LightGBM, and Random Forest using Logistic Regression meta-classifier.\n` +
         `• Clinical Provenance: Trained and cross-validated on validated multi-center cohorts (UCI Cleveland Clinic, SATLOG, Hungarian, Long Beach VA).\n` +
-        `• Feature Attribution: SHAP (SHapley Additive exPlanations) computes exact patient-level biomarker contributions without black-box opacity.\n` +
+        `• Feature Attribution: Shapley values compare each input with the training-mean reference and explain the score, not causation.\n` +
         `• Limitation: CardioAI is engineered as an auxiliary clinical decision-support tool and must not be used as an autonomous diagnostic authority.`;
     } else if (route.category === "combined") {
       responseText = `Multi-Source Clinical Synthesis:\n\n` +
@@ -276,7 +305,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("[api/assistant] OKF Error:", err);
     return NextResponse.json(
-      { error: "OKF Knowledge Engine encountered an internal error. Please try again." },
+      { error: "The clinical assistant could not process your request right now. Please try again." },
       { status: 500 }
     );
   }

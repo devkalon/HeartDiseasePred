@@ -12,17 +12,18 @@ import { LogoutButton } from '@/components/layout/logout-button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth-context';
+import { RoleGuard } from '@/components/auth/role-guard';
 
 const LINKS = [
-  { icon: Activity, label: 'Executive Overview', href: '/management/dashboard' },
-  { icon: Stethoscope, label: 'Medical Staff', href: '/management/doctors' },
-  { icon: Users, label: 'Patient Census', href: '/management/patients' },
-  { icon: Building2, label: 'Clinical Wards', href: '/management/departments' },
-  { icon: Calendar, label: 'Department Triage', href: '/management/appointments' },
-  { icon: FileText, label: 'Audit Records', href: '/management/reports' },
-  { icon: CreditCard, label: 'Insurance & Claims', href: '/management/billing' },
-  { icon: TrendingUp, label: 'Capacity Analytics', href: '/management/analytics' },
-  { icon: Settings, label: 'Hospital Settings', href: '/management/settings' },
+  { icon: Activity, label: 'Overview', href: '/management/dashboard' },
+  { icon: Stethoscope, label: 'Doctors', href: '/management/doctors' },
+  { icon: Users, label: 'Patients', href: '/management/patients' },
+  { icon: Building2, label: 'Departments', href: '/management/departments' },
+  { icon: Calendar, label: 'Appointments', href: '/management/appointments' },
+  { icon: FileText, label: 'Reports', href: '/management/reports' },
+  { icon: CreditCard, label: 'Billing', href: '/management/billing' },
+  { icon: TrendingUp, label: 'Analytics', href: '/management/analytics' },
+  { icon: Settings, label: 'Settings', href: '/management/settings' },
 ];
 
 export function ManagementLayout({ children }: { children: React.ReactNode }) {
@@ -40,7 +41,8 @@ export function ManagementLayout({ children }: { children: React.ReactNode }) {
     .toUpperCase() || 'HD';
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground">
+    <RoleGuard allowedRole="management">
+      <div className="min-h-screen flex bg-background text-foreground">
       {/* Management Minimal Sidebar */}
       <aside
         className={cn(
@@ -59,7 +61,7 @@ export function ManagementLayout({ children }: { children: React.ReactNode }) {
                   Cardio<span className="text-primary font-bold">AI</span>
                 </span>
                 <span className="text-[11px] text-muted-foreground -mt-0.5">
-                  Hospital Directorate
+                  Hospital Management
                 </span>
               </div>
             )}
@@ -84,7 +86,7 @@ export function ManagementLayout({ children }: { children: React.ReactNode }) {
                 <div className="font-medium text-xs text-foreground truncate">{displayName}</div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  <span>Executive Directorate</span>
+                  <span>Management</span>
                 </div>
               </div>
             )}
@@ -132,14 +134,14 @@ export function ManagementLayout({ children }: { children: React.ReactNode }) {
         <header className="h-16 border-b border-black/[0.05] dark:border-white/[0.08] bg-background/80 backdrop-blur-xl flex items-center justify-between px-6 sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <span className="text-xs font-medium text-muted-foreground">
-              Directorate Operations &amp; Resource Allocation
+              Hospital Operations &amp; Resource Overview
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span>Census Live</span>
+              <span>Live</span>
             </div>
 
             <ThemeToggle />
@@ -150,7 +152,7 @@ export function ManagementLayout({ children }: { children: React.ReactNode }) {
             </button>
 
             <div className="h-8 w-8 rounded-full bg-primary/10 text-primary font-medium text-xs flex items-center justify-center">
-              HD
+              {initials}
             </div>
           </div>
         </header>
@@ -160,5 +162,6 @@ export function ManagementLayout({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </div>
+    </RoleGuard>
   );
 }

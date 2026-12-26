@@ -64,7 +64,7 @@ export function ECGChart({
       {/* Status badge */}
       <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
         <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span className="text-xs font-mono font-medium text-muted-foreground">SIMULATED ECG (DEMO)</span>
+        <span className="text-xs font-mono font-medium text-muted-foreground">Sample Rhythm Preview</span>
       </div>
       
       <div className="absolute top-4 right-4 z-10 flex items-center gap-1.5 px-2 py-1 rounded bg-black/20 backdrop-blur-sm border border-white/10 text-white font-mono text-sm">

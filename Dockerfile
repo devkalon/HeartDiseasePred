@@ -1,4 +1,4 @@
-FROM node:20-alpine AS base
+FROM node:24-alpine AS base
 RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
 
@@ -9,8 +9,8 @@ COPY package.json package-lock.json* ./
 COPY prisma ./prisma/
 COPY prisma.config.ts ./
 
-RUN npm ci --ignore-scripts || npm install --legacy-peer-deps
-RUN npx prisma generate
+RUN npm ci --ignore-scripts
+RUN DATABASE_URL=postgresql://localhost/build_only npx prisma generate
 
 FROM base AS builder
 WORKDIR /app
@@ -22,6 +22,8 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV DOCKER_BUILD=1
 
+ARG NEXT_PUBLIC_ECG_WS_URL
+ENV NEXT_PUBLIC_ECG_WS_URL=$NEXT_PUBLIC_ECG_WS_URL
 RUN npm run build
 
 FROM base AS runner
@@ -36,6 +38,7 @@ RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/public ./public
+COPY --from=builder /app/supabase/prod-ca-2021.crt ./supabase/prod-ca-2021.crt
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 

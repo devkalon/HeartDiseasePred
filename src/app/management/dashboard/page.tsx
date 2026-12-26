@@ -1,30 +1,29 @@
 'use client';
 
+import type { Summary, Metrics } from "@/lib/dashboard-types";
+import {useLive} from "@/components/shared/live";
+import { clinicalMetrics } from '@/lib/clinical-metrics';
 import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import {
-  Building2, Users, Stethoscope, Calendar, Activity,
-  Brain, ShieldCheck, ArrowRight, Loader2, AlertTriangle, Layers
-} from 'lucide-react';
-import {
-  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell
-} from 'recharts';
+import { Users, Stethoscope, Activity, Brain, Loader2 } from 'lucide-react';
+import { ResponsiveContainer, Tooltip, PieChart, Pie, Cell } from 'recharts';
 import { ManagementLayout } from '@/components/layout/management-layout';
 
 export default function ManagementDashboard() {
+  const {revision,indicator}=useLive();
   const [loading, setLoading] = React.useState(true);
-  const [analytics, setAnalytics] = React.useState<any>(null);
-  const [modelsData, setModelsData] = React.useState<any>(null);
+  const [analytics, setAnalytics] = React.useState<Summary | null>(null);
+  const [modelsData, setModelsData] = React.useState<Metrics | null>(null);
 
   React.useEffect(() => {
     async function loadData() {
       try {
-        setLoading(true);
+
         const [anaRes, modRes] = await Promise.all([
-          fetch('/api/admin/analytics'),
+          fetch('/api/management/overview'),
           fetch('/api/models'),
         ]);
 
@@ -43,7 +42,7 @@ export default function ManagementDashboard() {
       }
     }
     loadData();
-  }, []);
+  }, [revision]);
 
   const riskData = React.useMemo(() => {
     if (!analytics) return [];
@@ -59,8 +58,7 @@ export default function ManagementDashboard() {
     return [
       { role: 'Registered Patients', count: analytics.patientCount ?? 0, color: '#DC2626' },
       { role: 'Attending Cardiologists', count: analytics.doctorCount ?? 0, color: '#0284C7' },
-      { role: 'Management & Directors', count: analytics.mgmtCount ?? 0, color: '#7C3AED' },
-      { role: 'System Administrators', count: analytics.adminCount ?? 0, color: '#16A34A' },
+      { role: 'Management & Directors', count: analytics.managementCount ?? 0, color: '#7C3AED' },
     ];
   }, [analytics]);
 
@@ -69,7 +67,7 @@ export default function ManagementDashboard() {
       <ManagementLayout>
         <div className="flex flex-col items-center justify-center min-h-[400px] gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-xs font-mono text-muted-foreground">Synthesizing institutional platform utilization metrics...</p>
+          <p className="text-xs font-mono text-muted-foreground">Loading hospital operations overview...</p>
         </div>
       </ManagementLayout>
     );
@@ -77,13 +75,14 @@ export default function ManagementDashboard() {
 
   return (
     <ManagementLayout>
+      {indicator}
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Directorate Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
-                Hospital Directorate &bull; Clinical AI Governance
+                Hospital Management &bull; Operations Overview
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground font-sans">
@@ -95,9 +94,9 @@ export default function ManagementDashboard() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <Link href="/admin/models">
+            <Link href="/management/analytics">
               <Button variant="outline" size="sm" className="h-8 text-xs font-medium">
-                Inspect AI Models
+                Hospital Analytics
               </Button>
             </Link>
           </div>
@@ -157,7 +156,7 @@ export default function ManagementDashboard() {
                 <Activity className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 font-mono tabular-metrics">
-                {modelsData?.accuracy || '93.70%'}
+                {modelsData?.accuracy || clinicalMetrics.accuracy}
               </div>
               <div className="text-[11px] text-muted-foreground mt-1">
                 Verified test benchmark
@@ -173,10 +172,10 @@ export default function ManagementDashboard() {
             <CardHeader className="border-b border-border/70 pb-3 flex flex-row items-center justify-between">
               <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center gap-2">
                 <Users className="h-4 w-4 text-primary" />
-                Institutional User Directory
+                Hospital User Directory
               </CardTitle>
               <Badge variant="outline" className="text-[10px] font-mono">
-                PRISMA DATABASE
+                LIVE REGISTRY
               </Badge>
             </CardHeader>
             <CardContent className="p-4 pt-5">

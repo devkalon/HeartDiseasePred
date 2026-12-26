@@ -1,48 +1,125 @@
 {
-  "timestamp": "2026-09-03T18:01:34.492417+00:00",
-  "accuracy": "93.70%",
-  "precision": "94.40%",
-  "recall": "93.65%",
-  "f1": "94.02%",
-  "auc": "96.69%",
-  "cv_accuracy": "89.18% (+/- 2.00%)",
-  "dataset": "Clinical (UCI + SATLOG + Hungarian + Switzerland + Long Beach)",
+  "model_version": "3.0.0-uci13",
+  "dataset": "UCI Cleveland (Deduplicated 13-Feature Cohort)",
+  "dataset_rows_raw": 1025,
+  "dataset_rows_dedup": 302,
+  "feature_count": 13,
+  "feature_names": [
+    "age",
+    "sex",
+    "cp",
+    "trestbps",
+    "chol",
+    "fbs",
+    "restecg",
+    "thalach",
+    "exang",
+    "oldpeak",
+    "slope",
+    "ca",
+    "thal"
+  ],
+  "production_model": "Stacking Ensemble",
+  "accuracy": "80.33%",
+  "auc": "0.8929",
+  "precision": "76.67%",
+  "recall": "82.14%",
+  "sensitivity": "82.14%",
+  "specificity": "78.79%",
+  "f1": "79.31%",
+  "brier_score": "0.1278",
+  "cv_accuracy": "82.54% (+/- 4.74%)",
   "models": {
-    "random_forest": {
-      "train_accuracy": 0.9243697478991597,
-      "test_accuracy": 0.8907563025210085,
-      "precision": 0.890625,
-      "recall": 0.9047619047619048,
-      "f1": 0.8976377952755905,
-      "auc": 0.9540107709750567,
+    "logistic_regression": {
+      "train_accuracy": 0.8796680497925311,
+      "test_accuracy": 0.8360655737704918,
+      "precision": 0.8461538461538461,
+      "recall": 0.7857142857142857,
+      "sensitivity": 0.7857142857142857,
+      "specificity": 0.8787878787878788,
+      "f1": 0.8148148148148148,
+      "auc": 0.895021645021645,
+      "brier_score": 0.1278972194007872,
+      "confusion_matrix": {
+        "tn": 29,
+        "fp": 4,
+        "fn": 6,
+        "tp": 22
+      },
       "status": "Balanced"
     },
+    "random_forest": {
+      "train_accuracy": 0.9294605809128631,
+      "test_accuracy": 0.819672131147541,
+      "precision": 0.7931034482758621,
+      "recall": 0.8214285714285714,
+      "sensitivity": 0.8214285714285714,
+      "specificity": 0.8181818181818182,
+      "f1": 0.8070175438596491,
+      "auc": 0.8896103896103896,
+      "brier_score": 0.13560601064120056,
+      "confusion_matrix": {
+        "tn": 27,
+        "fp": 6,
+        "fn": 5,
+        "tp": 23
+      },
+      "status": "Overfit Risk"
+    },
     "xgboost": {
-      "train_accuracy": 0.9842436974789915,
-      "test_accuracy": 0.9411764705882353,
-      "precision": 0.9444444444444444,
-      "recall": 0.9444444444444444,
-      "f1": 0.9444444444444444,
-      "auc": 0.9685374149659863,
-      "status": "Slight Overfit"
+      "train_accuracy": 0.979253112033195,
+      "test_accuracy": 0.819672131147541,
+      "precision": 0.7931034482758621,
+      "recall": 0.8214285714285714,
+      "sensitivity": 0.8214285714285714,
+      "specificity": 0.8181818181818182,
+      "f1": 0.8070175438596491,
+      "auc": 0.8820346320346321,
+      "brier_score": 0.14445531910153972,
+      "confusion_matrix": {
+        "tn": 27,
+        "fp": 6,
+        "fn": 5,
+        "tp": 23
+      },
+      "status": "Overfit Risk"
     },
     "lightgbm": {
-      "train_accuracy": 0.9894957983193278,
-      "test_accuracy": 0.9033613445378151,
-      "precision": 0.912,
-      "recall": 0.9047619047619048,
-      "f1": 0.9083665338645418,
-      "auc": 0.9630102040816326,
-      "status": "Slight Overfit"
+      "train_accuracy": 0.9875518672199171,
+      "test_accuracy": 0.819672131147541,
+      "precision": 0.7931034482758621,
+      "recall": 0.8214285714285714,
+      "sensitivity": 0.8214285714285714,
+      "specificity": 0.8181818181818182,
+      "f1": 0.8070175438596491,
+      "auc": 0.893939393939394,
+      "brier_score": 0.13101822070790073,
+      "confusion_matrix": {
+        "tn": 27,
+        "fp": 6,
+        "fn": 5,
+        "tp": 23
+      },
+      "status": "Overfit Risk"
     },
     "stacking": {
-      "train_accuracy": 0.9821428571428571,
-      "test_accuracy": 0.9369747899159664,
-      "precision": 0.944,
-      "recall": 0.9365079365079365,
-      "f1": 0.9402390438247012,
-      "auc": 0.9669075963718821,
-      "status": "Slight Overfit"
+      "train_accuracy": 0.946058091286307,
+      "test_accuracy": 0.8032786885245902,
+      "precision": 0.7666666666666667,
+      "recall": 0.8214285714285714,
+      "sensitivity": 0.8214285714285714,
+      "specificity": 0.7878787878787878,
+      "f1": 0.7931034482758621,
+      "auc": 0.8928571428571428,
+      "brier_score": 0.12779638492871476,
+      "confusion_matrix": {
+        "tn": 26,
+        "fp": 7,
+        "fn": 5,
+        "tp": 23
+      },
+      "status": "Overfit Risk"
     }
-  }
+  },
+  "timestamp": "2026-12-25T23:03:01.275697+00:00"
 }

@@ -1,13 +1,12 @@
 'use client';
 
+import type { Profile, Assessment, Booking } from "@/lib/dashboard-types";
+import {useLive} from "@/components/shared/live";
 import * as React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import {
-  Activity, Calendar, TrendingUp, AlertTriangle, ChevronRight,
-  Brain, HeartPulse, Stethoscope, Clock, CheckCircle2, ShieldCheck, Loader2
-} from 'lucide-react';
+import { Activity, Calendar, TrendingUp, AlertTriangle, ChevronRight, Brain, HeartPulse, Stethoscope, Clock, ShieldCheck, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { ROUTES } from '@/lib/constants';
 import {
@@ -17,15 +16,16 @@ import {
 import { PatientLayout } from '@/components/layout/patient-layout';
 
 export default function PatientDashboard() {
+  const {revision,indicator}=useLive();
   const [loading, setLoading] = React.useState(true);
-  const [profileData, setProfileData] = React.useState<any>(null);
-  const [historyRecords, setHistoryRecords] = React.useState<any[]>([]);
-  const [appointments, setAppointments] = React.useState<any[]>([]);
+  const [profileData, setProfileData] = React.useState<Profile | null>(null);
+  const [historyRecords, setHistoryRecords] = React.useState<Assessment[]>([]);
+  const [appointments, setAppointments] = React.useState<Booking[]>([]);
 
   React.useEffect(() => {
     async function loadData() {
       try {
-        setLoading(true);
+
         const [profRes, histRes, aptRes] = await Promise.all([
           fetch('/api/patient/profile'),
           fetch('/api/patient/history'),
@@ -51,7 +51,7 @@ export default function PatientDashboard() {
       }
     }
     loadData();
-  }, []);
+  }, [revision]);
 
   const latestPred = historyRecords[0] || profileData?.latestPrediction;
   const user = profileData?.user;
@@ -63,7 +63,7 @@ export default function PatientDashboard() {
     // Sort chronological ascending
     return [...historyRecords]
       .reverse()
-      .map((r: any) => {
+      .map((r) => {
         const d = new Date(r.createdAt);
         return {
           date: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
@@ -78,8 +78,8 @@ export default function PatientDashboard() {
     if (!historyRecords || historyRecords.length === 0) return [];
     return [...historyRecords]
       .reverse()
-      .filter((r: any) => r.trestbps || r.thalach)
-      .map((r: any) => {
+      .filter((r) => r.trestbps || r.thalach)
+      .map((r) => {
         const d = new Date(r.createdAt);
         return {
           date: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
@@ -94,7 +94,7 @@ export default function PatientDashboard() {
       <PatientLayout>
         <div className="flex flex-col items-center justify-center min-h-[400px] gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-xs font-mono text-muted-foreground">Retrieving verified clinical telemetry...</p>
+          <p className="text-xs font-mono text-muted-foreground">Loading your health summary...</p>
         </div>
       </PatientLayout>
     );
@@ -108,13 +108,14 @@ export default function PatientDashboard() {
 
   return (
     <PatientLayout>
+      {indicator}
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Patient Clinical Title Banner */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
-                Patient Medical Record &bull; ID: {user?.id?.slice(0, 8) || 'SESSION-TEMP'}
+                Patient ID: {user?.id?.slice(0, 8) || 'Guest'}
               </span>
               {patientProfile?.status && (
                 <Badge variant="outline" className="text-[10px] font-mono capitalize">
@@ -123,12 +124,12 @@ export default function PatientDashboard() {
               )}
             </div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground font-sans">
-              Clinical Health Overview — {user?.name || 'Authorized Patient'}
+              Health Overview — {user?.name || 'Patient'}
             </h1>
             <p className="text-xs text-muted-foreground mt-0.5">
               {patientProfile?.assignedDoctor?.user?.name
                 ? `Attending Cardiologist: ${patientProfile.assignedDoctor.user.name}`
-                : 'Attending Physician: Awaiting departmental assignment'}
+                : 'Care Team: No cardiologist assigned yet'}
             </p>
           </div>
 
@@ -149,16 +150,16 @@ export default function PatientDashboard() {
               <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
               <div>
                 <div className="text-xs font-bold text-red-600 dark:text-red-400 font-sans uppercase tracking-wide">
-                  Elevated Ischemia Triage Flag — Clinical Consultation Recommended
+                  Elevated Heart Risk — Doctor Follow-Up Recommended
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                  Latest validated assessment calculated a <strong className="text-foreground font-mono">{latestRiskPct}% ischemic probability</strong>. Please review findings with your attending cardiologist.
+                  Your latest assessment calculated a <strong className="text-foreground font-mono">{latestRiskPct}% cardiovascular risk</strong>. Please review these results with your cardiologist.
                 </p>
               </div>
             </div>
             <Link href={ROUTES.PREDICTION} className="shrink-0">
               <Button variant="outline" size="sm" className="h-8 text-xs font-medium border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-500/10">
-                Inspect Diagnostic Dossier
+                View Full Results
               </Button>
             </Link>
           </div>
@@ -172,7 +173,7 @@ export default function PatientDashboard() {
             </div>
             <Link href={ROUTES.PREDICTION} className="shrink-0">
               <Button variant="ghost" size="sm" className="h-7 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                Review Dossier &rarr;
+                View Details &rarr;
               </Button>
             </Link>
           </div>
@@ -181,7 +182,7 @@ export default function PatientDashboard() {
             <div className="flex items-center gap-2.5">
               <Brain className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
               <span>
-                No cardiovascular evaluation recorded for this patient account yet. Run an initial 11-biomarker evaluation to populate your clinical risk profile.
+                No heart health assessment recorded yet. Run your first assessment to see your cardiovascular risk profile.
               </span>
             </div>
             <Link href={ROUTES.PREDICTION} className="shrink-0">
@@ -281,7 +282,7 @@ export default function PatientDashboard() {
             <CardHeader className="border-b border-border/70 pb-3 flex flex-row items-center justify-between">
               <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-primary" />
-                Longitudinal CAD Risk Trajectory
+                Heart Risk Over Time
               </CardTitle>
               <Badge variant="outline" className="text-[10px] font-mono">
                 {riskTrendData.length} RECORD{riskTrendData.length === 1 ? '' : 'S'}
@@ -312,15 +313,15 @@ export default function PatientDashboard() {
                   <Activity className="h-6 w-6 text-muted-foreground mb-2" />
                   <p className="text-xs font-semibold text-foreground">Single Baseline Assessment on Record</p>
                   <p className="text-[11px] text-muted-foreground mt-1 max-w-sm">
-                    Current probability is <strong>{riskTrendData[0].risk}%</strong> on {riskTrendData[0].date}. Longitudinal trajectories require at least two sequential assessments.
+                    Current risk score is <strong>{riskTrendData[0].risk}%</strong> on {riskTrendData[0].date}. Complete at least two assessments to see your trend over time.
                   </p>
                 </div>
               ) : (
                 <div className="h-[210px] flex flex-col items-center justify-center text-center p-4 border border-dashed border-border rounded-md">
                   <Brain className="h-6 w-6 text-muted-foreground mb-2" />
-                  <p className="text-xs font-semibold text-foreground">No Historical Risk Assessments</p>
+                  <p className="text-xs font-semibold text-foreground">No Past Risk Assessments</p>
                   <p className="text-[11px] text-muted-foreground mt-1 max-w-xs">
-                    Perform a risk evaluation to begin tracking longitudinal cardiovascular trends.
+                    Run an assessment to start tracking your heart health trends over time.
                   </p>
                   <Link href={ROUTES.PREDICTION} className="mt-3">
                     <Button size="sm" variant="outline" className="h-7 text-xs">
@@ -337,7 +338,7 @@ export default function PatientDashboard() {
             <CardHeader className="border-b border-border/70 pb-3 flex flex-row items-center justify-between">
               <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center gap-2">
                 <Activity className="h-4 w-4 text-primary" />
-                Historical Vitals (Resting BP &amp; Stress HR)
+                Past Vitals (Blood Pressure &amp; Max Heart Rate)
               </CardTitle>
               <Badge variant="outline" className="text-[10px] font-mono">
                 {vitalsTrendData.length} POINT{vitalsTrendData.length === 1 ? '' : 'S'}
@@ -385,7 +386,7 @@ export default function PatientDashboard() {
             <CardHeader className="border-b border-border/70 pb-3 flex flex-row items-center justify-between">
               <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-primary" />
-                Scheduled Consultations
+                Upcoming Appointments
               </CardTitle>
               <Link href="/patient/appointments" className="text-xs text-primary hover:underline font-medium">
                 Manage
@@ -393,7 +394,7 @@ export default function PatientDashboard() {
             </CardHeader>
             <CardContent className="p-4 space-y-3">
               {appointments && appointments.length > 0 ? (
-                appointments.map((apt: any, i: number) => (
+                appointments.map((apt, i: number) => (
                   <div key={apt.id || i} className="p-3 rounded-lg border border-border bg-muted/20 flex items-center justify-between gap-3 text-xs">
                     <div className="space-y-0.5">
                       <div className="font-semibold text-foreground">{apt.doctor?.name || 'Attending Physician'}</div>
@@ -413,7 +414,7 @@ export default function PatientDashboard() {
               ) : (
                 <div className="p-6 rounded-lg border border-dashed border-border text-center space-y-2">
                   <Calendar className="h-6 w-6 text-muted-foreground mx-auto" />
-                  <p className="text-xs font-semibold text-foreground">No Consultations Scheduled</p>
+                  <p className="text-xs font-semibold text-foreground">No Appointments Scheduled</p>
                   <p className="text-[11px] text-muted-foreground">
                     You have no upcoming appointments with an attending cardiologist.
                   </p>
@@ -422,7 +423,7 @@ export default function PatientDashboard() {
               <div className="pt-2">
                 <Link href="/patient/appointments" className="block">
                   <Button variant="outline" size="sm" className="w-full h-8 text-xs font-medium justify-between">
-                    <span>Schedule Consultation</span>
+                    <span>Book Appointment</span>
                     <ChevronRight className="h-3.5 w-3.5" />
                   </Button>
                 </Link>
@@ -430,12 +431,12 @@ export default function PatientDashboard() {
             </CardContent>
           </Card>
 
-          {/* Clinical Protocol / Recommendations based on real patient findings */}
+          {/* Care Plan based on real patient findings */}
           <Card className="border-border bg-card shadow-xs flex flex-col justify-between">
             <CardHeader className="border-b border-border/70 pb-3 flex flex-row items-center justify-between">
               <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center gap-2">
                 <Stethoscope className="h-4 w-4 text-primary" />
-                Active Clinical Protocol
+                Your Care Plan
               </CardTitle>
               <Link href={ROUTES.PREDICTION} className="text-xs text-primary hover:underline font-medium">
                 View Full Assessment
@@ -448,7 +449,7 @@ export default function PatientDashboard() {
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-semibold text-foreground flex items-center gap-1.5">
                         <Stethoscope className="h-3.5 w-3.5 text-primary" />
-                        Clinical Physician Consultation
+                        Doctor Follow-Up
                       </span>
                       <Badge variant={latestRiskLevel === 'high' || latestRiskLevel === 'critical' ? 'destructive' : 'outline'} className="text-[9px] font-mono">
                         {latestRiskLevel === 'high' || latestRiskLevel === 'critical' ? 'PRIORITY' : 'ROUTINE'}
@@ -477,9 +478,9 @@ export default function PatientDashboard() {
               ) : (
                 <div className="p-6 rounded-lg border border-dashed border-border text-center space-y-2">
                   <ShieldCheck className="h-6 w-6 text-muted-foreground mx-auto" />
-                  <p className="text-xs font-semibold text-foreground">Protocol Pending Assessment</p>
+                  <p className="text-xs font-semibold text-foreground">Care Plan Pending Assessment</p>
                   <p className="text-[11px] text-muted-foreground">
-                    Personalized lifestyle and clinical protocols will be synthesized once your baseline clinical biomarkers are evaluated.
+                    Personalized lifestyle and care recommendations will appear here once your first heart assessment is complete.
                   </p>
                 </div>
               )}
@@ -487,7 +488,7 @@ export default function PatientDashboard() {
               <div className="pt-2">
                 <Link href={ROUTES.PREDICTION} className="block">
                   <Button variant="outline" size="sm" className="w-full h-8 text-xs font-medium justify-between">
-                    <span>Inspect Assessment Dossier</span>
+                    <span>View Full Assessment</span>
                     <ChevronRight className="h-3.5 w-3.5" />
                   </Button>
                 </Link>

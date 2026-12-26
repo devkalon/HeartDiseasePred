@@ -1,14 +1,11 @@
 'use client';
 
+import { clinicalMetrics } from '@/lib/clinical-metrics';
 import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Activity, Target, Eye, Users, BookOpen, ChevronRight,
-  ShieldCheck, Brain, Server, Layers, CheckCircle2, AlertTriangle,
-  Building2, ArrowRight, Stethoscope
-} from 'lucide-react';
+import { Target, Eye, Stethoscope } from 'lucide-react';
 import Link from 'next/link';
 import { ROUTES } from '@/lib/constants';
 
@@ -43,15 +40,11 @@ const INVESTIGATORS = [
   },
 ];
 
-const SPRINT_TIMELINE = [
-  { sprint: 'Sprint 0', title: 'Clinical Scope & System Vision', desc: 'Define project scope, multi-cohort requirements, technical stack, clinical risk boundaries, and timeline.' },
-  { sprint: 'Sprint 1-2', title: 'Cohort Selection & Data Preparation', desc: 'Acquire and harmonize Cleveland, Hungarian, Switzerland, and Long Beach VA datasets. Conduct exploratory analysis.' },
-  { sprint: 'Sprint 3-4', title: 'Architecture Design & Data Models', desc: 'Architect modular system, database schemas, REST APIs, and clinical workstation interfaces.' },
-  { sprint: 'Sprint 5', title: 'Ensemble Engineering & XAI', desc: 'Train XGBoost, LightGBM, Random Forest, and logistic meta-classifier. Integrate SHAP explanations.' },
-  { sprint: 'Sprint 6', title: 'Backend & Reverse Proxy', desc: 'Develop authenticated API routes, session cookies, input validation, and PDF report generators.' },
-  { sprint: 'Sprint 7', title: 'Clinical Frontend Interfaces', desc: 'Construct responsive workstation interfaces for Patient, Cardiologist, Hospital Directorate, and Admin.' },
-  { sprint: 'Sprint 8', title: 'System-Wide Integration', desc: 'Unify frontend, FastAPI inference engine, database adapters, and automated PDF export pipelines.' },
-  { sprint: 'Sprint 9-10', title: 'Clinical Validation & Verification', desc: 'Conduct cross-validation testing, edge-case audit, HIPAA conformance audit, and institutional sign-off.' },
+const DEVELOPMENT_MILESTONES = [
+  { phase: 'Phase 1', title: 'Clinical Scope & Data Harmonization', desc: 'Combined and cleaned Cleveland, Hungarian, Switzerland, and Long Beach VA patient cohorts with standardized clinical features.' },
+  { phase: 'Phase 2', title: 'Risk Modeling & Explainability', desc: 'Trained calibrated XGBoost, LightGBM, and Random Forest models with SHAP explanations to show key risk drivers.' },
+  { phase: 'Phase 3', title: 'Care Portals & Security', desc: 'Built role-specific dashboards for patients, cardiologists, hospital managers, and administrators with encrypted sessions.' },
+  { phase: 'Phase 4', title: 'Clinical Validation & Reporting', desc: 'Completed 5-fold cross-validation, edge-case testing, and automated PDF clinical summary generation.' },
 ];
 
 const DISEASE_ROADMAP = [
@@ -81,10 +74,10 @@ export default function AboutPage() {
             </span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground font-sans leading-[1.12]">
-            Evidence-Based AI for Early Cardiovascular Risk Triage.
+            Evidence-Based Support for Early Heart Risk Detection.
           </h1>
           <p className="text-sm sm:text-base text-muted-foreground mt-4 leading-relaxed">
-            Cardiovascular diseases account for 17.9 million annual deaths globally, over 80% of which are preventable with prompt risk identification. CardioAI is developed as a rigorous clinical decision support platform to make multi-modal risk stratification transparent, accessible, and clinically defensible.
+            Cardiovascular diseases account for 17.9 million annual deaths globally, over 80% of which are preventable with timely risk identification. CardioAI is a clinical decision support platform designed to make heart risk assessment transparent, accessible, and grounded in medical evidence.
           </p>
         </div>
 
@@ -101,9 +94,9 @@ export default function AboutPage() {
             <div className="text-[10px] text-muted-foreground mt-0.5">With early clinical triage</div>
           </div>
           <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
-            <div className="text-2xl sm:text-3xl font-bold font-mono text-foreground tabular-metrics">94.54%</div>
+            <div className="text-2xl sm:text-3xl font-bold font-mono text-foreground tabular-metrics">{clinicalMetrics.accuracy}</div>
             <div className="text-xs font-semibold text-foreground mt-0.5">Stacking Accuracy</div>
-            <div className="text-[10px] text-muted-foreground mt-0.5">5-Fold Cross Validation</div>
+            <div className="text-[10px] text-muted-foreground mt-0.5">Held-out test set</div>
           </div>
           <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
             <div className="text-2xl sm:text-3xl font-bold font-mono text-foreground tabular-metrics">N = 1,190</div>
@@ -190,24 +183,24 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* Development Sprints & Milestones */}
+        {/* Development Milestones */}
         <div className="mb-16">
           <div className="max-w-2xl mb-8">
             <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
-              Engineering Architecture
+              Platform Evolution
             </span>
             <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
-              Methodology &amp; Sprint Progression
+              Development Milestones
             </h2>
             <p className="text-xs text-muted-foreground mt-1">
-              Structured agile development spanning 10 research and engineering sprints.
+              Key stages from multi-center clinical data preparation to validated care portals.
             </p>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {SPRINT_TIMELINE.map((item, i) => (
+            {DEVELOPMENT_MILESTONES.map((item, i) => (
               <div key={i} className="p-4 rounded-lg border border-border bg-card text-xs space-y-1.5 shadow-xs">
-                <Badge variant="outline" className="text-[10px] font-mono">{item.sprint}</Badge>
+                <Badge variant="outline" className="text-[10px] font-mono">{item.phase}</Badge>
                 <div className="font-semibold text-foreground font-sans text-xs">{item.title}</div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">{item.desc}</p>
               </div>
@@ -300,7 +293,7 @@ export default function AboutPage() {
           <Link href={ROUTES.PREDICTION}>
             <Button size="sm" className="h-8 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md shadow-xs gap-1.5">
               <Stethoscope className="h-3.5 w-3.5" />
-              <span>Launch Diagnostic Assessment</span>
+              <span>Start Risk Assessment</span>
             </Button>
           </Link>
         </div>

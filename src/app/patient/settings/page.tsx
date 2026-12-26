@@ -1,10 +1,11 @@
 'use client';
 
+import { useCloudSettings } from '@/lib/use-cloud-settings';
 import React, { useState, useEffect } from 'react';
 import { PatientLayout } from '@/components/layout/patient-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Settings, Bell, Shield, Eye, Globe, Save, Trash2, UserX, Check, AlertCircle, Loader2 } from 'lucide-react';
+import { Settings, Bell, Shield, Save, Trash2, UserX, Check, AlertCircle, Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 
 export default function PatientSettingsPage() {
@@ -38,19 +39,14 @@ export default function PatientSettingsPage() {
   });
 
   // Load existing count and saved preferences
-  useEffect(() => {
-    const saved = localStorage.getItem('cardioai_patient_prefs');
-    if (saved) {
-      try {
-        setPrefs(JSON.parse(saved));
-      } catch {}
-    }
+  const cloud = useCloudSettings('patient', 'cardioai_patient_prefs', setPrefs);
 
+  useEffect(() => {
     fetch('/api/patient/history')
       .then((r) => r.json())
       .then((data) => {
         if (Array.isArray(data.records)) {
-          setAssessmentCount(data.records.length);
+          setAssessmentCount(data.count ?? data.records.length);
         }
       })
       .catch(() => {});
@@ -65,8 +61,7 @@ export default function PatientSettingsPage() {
     setSaveSuccess(false);
 
     try {
-      localStorage.setItem('cardioai_patient_prefs', JSON.stringify(prefs));
-      await new Promise((r) => setTimeout(r, 400));
+      if (!await cloud.save(prefs)) return;
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     } finally {
@@ -117,14 +112,21 @@ export default function PatientSettingsPage() {
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
               <Settings className="h-6 w-6 text-muted-foreground" />
-              Settings &amp; Preferences
+              Settings
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Manage clinical notification thresholds, data sharing permissions, and account options.
+              Manage your notifications, privacy preferences, and account settings.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
+            {cloud.error && <p role="alert" className="text-xs text-red-500">{cloud.error}</p>}
+            {cloud.ready && cloud.legacy && (
+              <div className="max-w-xs text-xs">
+                {cloud.reviewing ? 'Review these older settings, then save to your account.' :
+                  <button className="underline" onClick={cloud.review}>Review older browser settings only if they are yours</button>}
+              </div>
+            )}
             {saveSuccess && (
               <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium">
                 <Check className="h-3.5 w-3.5" />
@@ -133,7 +135,7 @@ export default function PatientSettingsPage() {
             )}
             <Button
               onClick={handleSaveAll}
-              disabled={isSaving}
+              disabled={isSaving || !cloud.ready}
               className="rounded-full shadow-xs px-4 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               {isSaving ? (
@@ -272,7 +274,7 @@ export default function PatientSettingsPage() {
                 <h3 className="font-semibold text-base text-foreground">Confirm Permanent Deletion</h3>
               </div>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Are you sure you want to delete all your recorded cardiovascular assessments? All SHAP attributions, biomarker logs, and risk reports will be permanently purged from the database.
+                Are you sure you want to delete all your recorded cardiovascular assessments? All risk scores, health measurements, and reports will be permanently deleted.
               </p>
 
               {deleteMsg && (

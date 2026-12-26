@@ -92,10 +92,10 @@ export default function DoctorProfilePage() {
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
               <User className="h-6 w-6 text-primary" />
-              Physician Profile
+              My Profile
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Institutional credentials, clinical appointment availability, and contact telemetry.
+              Manage your credentials, clinic availability, and contact details.
             </p>
           </div>
 
@@ -186,7 +186,7 @@ export default function DoctorProfilePage() {
             <CardHeader className="pb-3 border-b border-border/50">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <Building className="h-4 w-4 text-primary" />
-                Department &amp; Contact Telemetry
+                Department &amp; Contact Details
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 space-y-3.5 text-xs">

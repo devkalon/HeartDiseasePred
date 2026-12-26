@@ -1,22 +1,29 @@
+import { z } from "zod";
+import { serial, failure } from "@/lib/atomic";
+
 import { NextResponse, NextRequest } from "next/server";
 import prisma from "@/lib/db";
-import { verifyToken } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const token = req.cookies.get("token")?.value;
-    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const payload = await verifyToken(token);
-    if (!payload) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req, ["doctor"]);
+    if (auth.error) return auth.error;
+    const payload = auth.user;
 
     const user = await prisma.user.findUnique({
       where: { id: payload.id },
       include: {
         doctorProfile: {
           include: {
-            assignedPatients: true,
+            assignedPatients: {
+              select: { id: true }, where: {
+                administrationId: payload.administrationId || "", administration: { status: "active" },
+                user: { isActive: true, role: "patient", administrationId: payload.administrationId || "" }
+              }
+            },
           },
         },
       },
@@ -29,7 +36,7 @@ export async function GET(req: NextRequest) {
         id: user.id,
         name: user.name,
         email: user.email,
-        phone: user.phone || "+91 98765 00001",
+        phone: user.phone || "",
         doctorProfile: user.doctorProfile,
         patientCount: user.doctorProfile?.assignedPatients?.length || 0,
       },
@@ -42,47 +49,52 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const token = req.cookies.get("token")?.value;
-    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const payload = await verifyToken(token);
-    if (!payload) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req, ["doctor"]);
+    if (auth.error) return auth.error;
+    const payload = auth.user;
 
-    const body = await req.json();
+    const body = z.object({
+      name: z.string().trim().min(2).max(100), phone: z.string().max(30),
+      department: z.string().max(100), specialization: z.string().max(100), availability: z.enum(["available", "busy", "offline"])
+    }).partial().parse(await req.json());
     const { name, phone, specialization, department, availability } = body;
 
     // Update User
-    const updatedUser = await prisma.user.update({
-      where: { id: payload.id },
-      data: {
-        ...(name ? { name } : {}),
-        ...(phone ? { phone } : {}),
-      },
-    });
-
-    // Update DoctorProfile if exists
-    if (payload.role === "doctor") {
-      await prisma.doctorProfile.upsert({
-        where: { userId: payload.id },
-        create: {
-          userId: payload.id,
-          specialization: specialization || "Cardiologist",
-          department: department || "Cardiology",
-          availability: availability || "available",
-        },
-        update: {
-          ...(specialization ? { specialization } : {}),
-          ...(department ? { department } : {}),
-          ...(availability ? { availability } : {}),
+    const { updatedUser } = await serial(async tx => {
+      const updatedUser = await tx.user.update({
+        where: { id: payload.id, tokenVersion: payload.tokenVersion },
+        select: { id: true, name: true, email: true, phone: true },
+        data: {
+          ...(name ? { name } : {}),
+          ...(phone ? { phone } : {}),
         },
       });
-    }
 
+      // Update DoctorProfile if exists
+      if (payload.role === "doctor") {
+        await tx.doctorProfile.upsert({
+          where: { userId: payload.id },
+          create: {
+            userId: payload.id, administrationId: payload.administrationId,
+            specialization: specialization || "Cardiologist",
+            department: department || "Cardiology",
+            availability: availability || "available",
+          },
+          update: {
+            ...(specialization ? { specialization } : {}),
+            ...(department ? { department } : {}),
+            ...(availability ? { availability } : {}),
+          },
+        });
+      }
+
+      return { updatedUser };
+    });
     return NextResponse.json({
       message: "Doctor profile updated successfully",
       user: updatedUser,
     });
   } catch (err) {
-    console.error("[api/doctor/profile] PATCH error:", err);
-    return NextResponse.json({ error: "Failed to update profile" }, { status: 500 });
+    return failure(err);
   }
 }

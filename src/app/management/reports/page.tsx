@@ -7,11 +7,11 @@ import { Button } from '@/components/ui/button';
 import { FileText, Download, Eye, Clock, Activity, Building2 } from 'lucide-react';
 
 const REPORTS = [
-  { id: 'rep-01', title: 'Monthly Department Performance', date: 'Jul 01, 2025', dept: 'All', type: 'financial', size: '1.2 MB' },
-  { id: 'rep-02', title: 'Cardiology AI Risk Summary', date: 'Jul 24, 2025', dept: 'Cardiology', type: 'clinical', size: '3.4 MB' },
-  { id: 'rep-03', title: 'ICU Capacity and Resource Utilization', date: 'Jul 22, 2025', dept: 'ICU', type: 'operational', size: '850 KB' },
-  { id: 'rep-04', title: 'Annual Healthcare Outcomes', date: 'Jan 01, 2025', dept: 'All', type: 'clinical', size: '5.6 MB' },
-  { id: 'rep-05', title: 'Weekly Staffing & Shift Report', date: 'Jul 20, 2025', dept: 'Administration', type: 'operational', size: '420 KB' },
+  { id: 'rep-01', title: 'Monthly Department Performance', date: 'Dec 01, 2026', dept: 'All', type: 'financial', size: '1.2 MB' },
+  { id: 'rep-02', title: 'Cardiology AI Risk Summary', date: 'Dec 24, 2026', dept: 'Cardiology', type: 'clinical', size: '3.4 MB' },
+  { id: 'rep-03', title: 'ICU Capacity and Resource Utilization', date: 'Dec 22, 2026', dept: 'ICU', type: 'operational', size: '850 KB' },
+  { id: 'rep-04', title: 'Annual Healthcare Outcomes', date: 'Jan 01, 2026', dept: 'All', type: 'clinical', size: '5.6 MB' },
+  { id: 'rep-05', title: 'Weekly Staffing & Shift Report', date: 'Dec 20, 2026', dept: 'Administration', type: 'operational', size: '420 KB' },
 ];
 
 const typeBg = (t: string) => t === 'financial' ? 'bg-green-500/10 text-green-500 border-green-500/20' : t === 'clinical' ? 'bg-purple-500/10 text-purple-500 border-purple-500/20' : 'bg-blue-500/10 text-blue-500 border-blue-500/20';

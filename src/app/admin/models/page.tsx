@@ -1,16 +1,17 @@
 'use client';
 
+import type { Metrics } from "@/lib/dashboard-types";
+import { clinicalMetrics } from '@/lib/clinical-metrics';
 import { AdminLayout } from '@/components/layout/admin-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Brain, TrendingUp, RefreshCw, Activity, CheckCircle2, ShieldCheck, Loader2 } from 'lucide-react';
+import { Brain, TrendingUp, Loader2 } from 'lucide-react';
 import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import React from 'react';
 
 export default function AdminModelsPage() {
   const [loading, setLoading] = React.useState(true);
-  const [metricsData, setMetricsData] = React.useState<any>(null);
+  const [metricsData, setMetricsData] = React.useState<Metrics | null>(null);
 
   React.useEffect(() => {
     async function loadModels() {
@@ -35,22 +36,22 @@ export default function AdminModelsPage() {
       <AdminLayout>
         <div className="flex flex-col items-center justify-center min-h-[400px] gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-xs font-mono text-muted-foreground">Reading verified model evaluation metrics from metrics.json...</p>
+          <p className="text-xs font-mono text-muted-foreground">Loading verified model evaluation metrics...</p>
         </div>
       </AdminLayout>
     );
   }
 
-  const models = metricsData?.models || {};
+  const models = metricsData?.models || clinicalMetrics.models;
   const modelList = [
     {
       name: 'Stacking Meta-Learner (Logistic Regression)',
       key: 'stacking',
-      testAcc: models.stacking ? `${(models.stacking.test_accuracy * 100).toFixed(2)}%` : '93.70%',
-      precision: models.stacking ? `${(models.stacking.precision * 100).toFixed(2)}%` : '94.40%',
-      recall: models.stacking ? `${(models.stacking.recall * 100).toFixed(2)}%` : '93.65%',
-      f1: models.stacking ? `${(models.stacking.f1 * 100).toFixed(2)}%` : '94.02%',
-      auc: models.stacking ? `${(models.stacking.auc * 100).toFixed(2)}%` : '96.69%',
+      testAcc: models.stacking ? `${(models.stacking.test_accuracy * 100).toFixed(2)}%` : 'Unavailable',
+      precision: models.stacking ? `${(models.stacking.precision * 100).toFixed(2)}%` : 'Unavailable',
+      recall: models.stacking ? `${(models.stacking.recall * 100).toFixed(2)}%` : 'Unavailable',
+      f1: models.stacking ? `${(models.stacking.f1 * 100).toFixed(2)}%` : 'Unavailable',
+      auc: models.stacking ? `${(models.stacking.auc * 100).toFixed(2)}%` : 'Unavailable',
       role: 'Production Primary Engine',
       type: 'primary',
       status: 'active',
@@ -59,11 +60,11 @@ export default function AdminModelsPage() {
     {
       name: 'Extreme Gradient Boosting (XGBoost)',
       key: 'xgboost',
-      testAcc: models.xgboost ? `${(models.xgboost.test_accuracy * 100).toFixed(2)}%` : '94.12%',
-      precision: models.xgboost ? `${(models.xgboost.precision * 100).toFixed(2)}%` : '94.44%',
-      recall: models.xgboost ? `${(models.xgboost.recall * 100).toFixed(2)}%` : '94.44%',
-      f1: models.xgboost ? `${(models.xgboost.f1 * 100).toFixed(2)}%` : '94.44%',
-      auc: models.xgboost ? `${(models.xgboost.auc * 100).toFixed(2)}%` : '96.85%',
+      testAcc: models.xgboost ? `${(models.xgboost.test_accuracy * 100).toFixed(2)}%` : 'Unavailable',
+      precision: models.xgboost ? `${(models.xgboost.precision * 100).toFixed(2)}%` : 'Unavailable',
+      recall: models.xgboost ? `${(models.xgboost.recall * 100).toFixed(2)}%` : 'Unavailable',
+      f1: models.xgboost ? `${(models.xgboost.f1 * 100).toFixed(2)}%` : 'Unavailable',
+      auc: models.xgboost ? `${(models.xgboost.auc * 100).toFixed(2)}%` : 'Unavailable',
       role: 'Ensemble Base Learner #1',
       type: 'secondary',
       status: 'active',
@@ -72,11 +73,11 @@ export default function AdminModelsPage() {
     {
       name: 'Light Gradient Boosting Machine (LightGBM)',
       key: 'lightgbm',
-      testAcc: models.lightgbm ? `${(models.lightgbm.test_accuracy * 100).toFixed(2)}%` : '90.34%',
-      precision: models.lightgbm ? `${(models.lightgbm.precision * 100).toFixed(2)}%` : '91.20%',
-      recall: models.lightgbm ? `${(models.lightgbm.recall * 100).toFixed(2)}%` : '90.48%',
-      f1: models.lightgbm ? `${(models.lightgbm.f1 * 100).toFixed(2)}%` : '90.84%',
-      auc: models.lightgbm ? `${(models.lightgbm.auc * 100).toFixed(2)}%` : '96.30%',
+      testAcc: models.lightgbm ? `${(models.lightgbm.test_accuracy * 100).toFixed(2)}%` : 'Unavailable',
+      precision: models.lightgbm ? `${(models.lightgbm.precision * 100).toFixed(2)}%` : 'Unavailable',
+      recall: models.lightgbm ? `${(models.lightgbm.recall * 100).toFixed(2)}%` : 'Unavailable',
+      f1: models.lightgbm ? `${(models.lightgbm.f1 * 100).toFixed(2)}%` : 'Unavailable',
+      auc: models.lightgbm ? `${(models.lightgbm.auc * 100).toFixed(2)}%` : 'Unavailable',
       role: 'Ensemble Base Learner #2',
       type: 'secondary',
       status: 'active',
@@ -85,11 +86,11 @@ export default function AdminModelsPage() {
     {
       name: 'Random Forest (Balanced)',
       key: 'random_forest',
-      testAcc: models.random_forest ? `${(models.random_forest.test_accuracy * 100).toFixed(2)}%` : '89.08%',
-      precision: models.random_forest ? `${(models.random_forest.precision * 100).toFixed(2)}%` : '89.06%',
-      recall: models.random_forest ? `${(models.random_forest.recall * 100).toFixed(2)}%` : '90.48%',
-      f1: models.random_forest ? `${(models.random_forest.f1 * 100).toFixed(2)}%` : '89.76%',
-      auc: models.random_forest ? `${(models.random_forest.auc * 100).toFixed(2)}%` : '95.40%',
+      testAcc: models.random_forest ? `${(models.random_forest.test_accuracy * 100).toFixed(2)}%` : 'Unavailable',
+      precision: models.random_forest ? `${(models.random_forest.precision * 100).toFixed(2)}%` : 'Unavailable',
+      recall: models.random_forest ? `${(models.random_forest.recall * 100).toFixed(2)}%` : 'Unavailable',
+      f1: models.random_forest ? `${(models.random_forest.f1 * 100).toFixed(2)}%` : 'Unavailable',
+      auc: models.random_forest ? `${(models.random_forest.auc * 100).toFixed(2)}%` : 'Unavailable',
       role: 'Ensemble Base Learner #3',
       type: 'secondary',
       status: 'active',
@@ -113,8 +114,7 @@ export default function AdminModelsPage() {
               Verified AI Machine Learning Models
             </h1>
             <p className="text-muted-foreground text-sm">
-              Authentic test split metrics, discrimination performance, and ensemble weights evaluated from{' '}
-              <span className="font-mono text-foreground font-semibold">backend/models/metrics.json</span>
+              Verified test split metrics, discrimination performance, and ensemble weights from the latest model evaluation
             </p>
           </div>
           <Badge variant="outline" className="text-xs font-mono uppercase">
@@ -130,7 +130,7 @@ export default function AdminModelsPage() {
               Verified Test Accuracy &amp; Discrimination (AUC) Comparison
             </CardTitle>
             <Badge variant="outline" className="text-[10px] font-mono">
-              CV ACCURACY: {metricsData?.cv_accuracy || '89.18% (+/- 2.00%)'}
+              CV ACCURACY: {metricsData?.cv_accuracy || clinicalMetrics.cv_accuracy}
             </Badge>
           </CardHeader>
           <CardContent className="p-4 pt-5">

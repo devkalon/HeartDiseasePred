@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Activity, Radio } from 'lucide-react';
+import { Radio } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
@@ -63,12 +63,12 @@ export function ECGBeatViewer({
           </div>
           <div>
             <h5 className="text-xs font-semibold text-foreground flex items-center gap-2">
-              Ambulatory Holter Single-Beat Morphogram
+              Single-Beat Heartbeat Waveform
               <Badge variant="outline" className="text-[10px] font-mono border-border">
                 {source}
               </Badge>
             </h5>
-            <span className="text-[10px] text-muted-foreground">Centered at R-Peak &bull; 128 Normalized Sample Window</span>
+            <span className="text-[10px] text-muted-foreground">Centered at R-Peak &bull; 128-Sample Window</span>
           </div>
         </div>
 

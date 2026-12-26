@@ -99,7 +99,7 @@ const MODEL_TRIGGERS = [
   'how accurate'
 ];
 
-export function routeClinicalQuery(query: string, userRole: string = 'patient'): RouteDecision {
+export function routeClinicalQuery(query: string): RouteDecision {
   const q = query.toLowerCase();
 
   // 1. Emergency safety check

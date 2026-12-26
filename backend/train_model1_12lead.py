@@ -4,6 +4,7 @@ Combines PTB-XL (PhysioNet) + Chapman ECG + PTB Diagnostic into a single 12-lead
 Output Classes (7): NORM, MI, STTC, CD, HYP, AFIB, ARRH
 """
 import os
+from ptb_labels import training_records
 import sys
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
@@ -161,11 +162,9 @@ def load_chapman(max_records: int = 1200):
 def load_ptb_diagnostic(max_records: int = 400):
     print("  -> [3/3] Loading PTB Diagnostic ECG...", flush=True)
     ptb_dir = os.path.join(DATASET_ROOT, "PTB Diagnostic ECG")
-    csv_files = glob.glob(os.path.join(ptb_dir, "*.csv"))
-
     X, y, folds = [], [], []
     count = 0
-    for f in csv_files:
+    for f, diagnosis, fold in training_records(ptb_dir):
         if count >= max_records: break
         try:
             df = pd.read_csv(f, nrows=10000) # 10s at 1000Hz
@@ -177,16 +176,8 @@ def load_ptb_diagnostic(max_records: int = 400):
             sig = butter_bandpass_filter(sig, 0.5, 40.0, 100.0)
             sig = zscore_normalize(sig)
 
-            num = int(''.join(filter(str.isdigit, os.path.basename(f))))
-            is_healthy = (num >= 420)
-
             vec = np.zeros(len(CLASSES), dtype=np.float32)
-            if is_healthy:
-                vec[CLASS_MAP['NORM']] = 1.0
-            else:
-                vec[CLASS_MAP['MI']] = 1.0
-
-            fold = 10 if (count % 10 == 0) else (9 if count % 10 == 1 else 1)
+            vec[CLASS_MAP[diagnosis]] = 1.0
             X.append(sig)
             y.append(vec)
             folds.append(fold)
@@ -201,9 +192,12 @@ def train_model1():
     print("CARDIOAI — MODEL 1: MULTI-DATASET 12-LEAD RESNET (PTB-XL + CHAPMAN + PTB)")
     print("=" * 75, flush=True)
 
+    torch.manual_seed(42)
     X1, y1, f1 = load_ptbxl(1500)
     X2, y2, f2 = load_chapman(1000)
-    X3, y3, f3 = load_ptb_diagnostic(350)
+    X3, y3, f3 = load_ptb_diagnostic(549)
+    if not all((X1, X2, X3)):
+        raise ValueError("Missing ECG cohort, refusing to generate incomplete weights")
 
     X_all = X1 + X2 + X3
     y_all = y1 + y2 + y3
@@ -336,6 +330,9 @@ def train_model1():
         json.dump({
             "model": "12-Lead Multi-Dataset ResNet",
             "datasets": "PTB-XL + Chapman ECG + PTB Diagnostic",
+            "ptb_labels": "PhysioNet ptbdb/1.0.0 Reason for admission, patient-grouped",
+            "cohort_sizes": [len(X1), len(X2), len(X3)],
+            "split_sizes": {"train": len(X_train), "validation": len(X_val), "test": len(X_test)},
             "macro_auc": round(macro_auc, 4),
             "classes": CLASSES,
             "class_metrics": class_metrics

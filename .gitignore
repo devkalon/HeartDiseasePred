@@ -1,4 +1,3 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
 /node_modules
@@ -33,6 +32,7 @@ yarn-error.log*
 # env files
 .env*
 !.env.example
+.env.local
 
 # databases (D4)
 *.db
@@ -62,3 +62,19 @@ Dataset/
 Docs/
 Documentation/
 diagrams/
+
+# Playwright
+test-results/
+playwright-report/
+
+# Local secrets, exports and logs
+*.key
+*.pfx
+*.p12
+*.log
+*.dump
+*.backup
+*.zip
+uploads/
+exports/
+*.har

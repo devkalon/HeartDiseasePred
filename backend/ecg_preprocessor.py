@@ -88,12 +88,18 @@ def parse_ecg_bytes(content: bytes, filename: str) -> np.ndarray:
     Parse an ECG file from raw bytes into an array of shape (leads, time_steps).
     Supports CSV, MAT, and plain text formats.
     """
+    if not content or len(content) == 0:
+        raise ValueError("Uploaded ECG file is empty.")
+
     ext = os.path.splitext(filename)[1].lower()
 
     if ext == ".mat":
         # Matlab file (e.g. Chapman ECG)
-        buffer = io.BytesIO(content)
-        mat = loadmat(buffer)
+        try:
+            buffer = io.BytesIO(content)
+            mat = loadmat(buffer)
+        except Exception as exc:
+            raise ValueError("Corrupted or invalid .mat ECG file.") from exc
         val_key = next((k for k in ['val', 'data', 'ECG', 'signal'] if k in mat), None)
         if val_key is None:
             # Take first non-dunder key
@@ -138,7 +144,11 @@ def parse_ecg_bytes(content: bytes, filename: str) -> np.ndarray:
 
         # Otherwise assume raw matrix without headers or numeric columns
         num_df = df.apply(pd.to_numeric, errors='coerce').dropna(how='all')
-        raw = num_df.values.astype(np.float32)
+        if num_df.empty:
+            raise ValueError("ECG file contains no valid numeric waveform data.")
+        raw = num_df.fillna(0).values.astype(np.float32)
+        if raw.size == 0 or not np.isfinite(raw).all():
+            raise ValueError("ECG signal contains invalid or non-finite values.")
         if raw.shape[0] > raw.shape[1]:
             raw = raw.T  # (leads, time)
         return raw

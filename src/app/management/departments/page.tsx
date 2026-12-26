@@ -15,7 +15,7 @@ interface DepartmentItem {
   name: string;
   head: string;
   doctors: number;
-  patients: number;
+  patients: number | null;
   beds: number;
   occupied: number;
   revenue: string;
@@ -23,14 +23,20 @@ interface DepartmentItem {
   status: 'critical' | 'warning' | 'normal';
 }
 
-const DEFAULT_DEPARTMENTS: DepartmentItem[] = [
-  { id: 'd1', name: 'Cardiology', head: 'Dr. Sarah Wilson', doctors: 8, patients: 142, beds: 40, occupied: 37, revenue: '₹8.5L', occupancy: 92, status: 'critical' },
-  { id: 'd2', name: 'General Medicine', head: 'Dr. Rajesh Kumar', doctors: 12, patients: 380, beds: 80, occupied: 62, revenue: '₹6.2L', occupancy: 78, status: 'normal' },
-  { id: 'd3', name: 'Radiology', head: 'Dr. Arjun Patel', doctors: 6, patients: 215, beds: 10, occupied: 6, revenue: '₹4.3L', occupancy: 65, status: 'normal' },
-  { id: 'd4', name: 'ICU', head: 'Dr. Nandita Rao', doctors: 7, patients: 28, beds: 20, occupied: 18, revenue: '₹9.5L', occupancy: 88, status: 'warning' },
-  { id: 'd5', name: 'Oncology', head: 'Dr. Vikram Shah', doctors: 5, patients: 94, beds: 35, occupied: 26, revenue: '₹7.1L', occupancy: 74, status: 'normal' },
-  { id: 'd6', name: 'Dietetics', head: 'Dr. Meena Iyer', doctors: 3, patients: 95, beds: 0, occupied: 0, revenue: '₹1.2L', occupancy: 0, status: 'normal' },
-];
+type DepartmentInput = Pick<DepartmentItem, 'id' | 'name' | 'head' | 'beds' | 'occupied' | 'doctors'>;
+
+async function departmentRequest(items?: DepartmentInput[]) {
+  const res = await fetch('/api/departments', items ? {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(items),
+  } : { cache: 'no-store' });
+  if (!res.ok) throw new Error();
+  const { departments } = await res.json();
+  return departments.map((d: DepartmentInput): DepartmentItem => {
+    const occupancy = d.beds ? Math.round(100 * d.occupied / d.beds) : 0;
+    return { ...d, occupancy, patients: null, revenue: 'N/A',
+      status: occupancy > 90 ? 'critical' : occupancy > 80 ? 'warning' : 'normal' };
+  });
+}
 
 const statusStyle = (s: string) =>
   s === 'critical'
@@ -40,7 +46,10 @@ const statusStyle = (s: string) =>
     : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
 
 export default function ManagementDepartmentsPage() {
-  const [departments, setDepartments] = useState<DepartmentItem[]>(DEFAULT_DEPARTMENTS);
+  const [departments, setDepartments] = useState<DepartmentItem[]>([]);
+  const [legacy, setLegacy] = useState<DepartmentInput[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   // Add Department Modal
   const [showAddModal, setShowAddModal] = useState(false);
@@ -51,43 +60,37 @@ export default function ManagementDepartmentsPage() {
   const [deptOccupied, setDeptOccupied] = useState('12');
 
   useEffect(() => {
-    const saved = localStorage.getItem('cardioai_departments');
-    if (saved) {
+    departmentRequest().then(rows => {
+      setDepartments(rows);
       try {
-        setDepartments(JSON.parse(saved));
+        const local = JSON.parse(localStorage.getItem('cardioai_departments') || '[]');
+        setLegacy(local.filter((d: DepartmentInput) => /^dept-[0-9]+$/.test(d.id)
+          && !rows.some((row: DepartmentItem) => row.id === d.id)));
       } catch {}
-    }
+    }).catch(() => setError('Unable to load departments for your organization.'));
   }, []);
+
+  async function save(items: DepartmentInput[], importing = false) {
+    if (saving) return;
+    setSaving(true);
+    setError('');
+    try {
+      setDepartments(await departmentRequest(items));
+      if (importing) setLegacy([]);
+      else {
+        setShowAddModal(false);
+        setDeptName('');
+        setDeptHead('');
+      }
+    } catch {
+      setError('Save not confirmed. Check the counts and your organization access.');
+    } finally { setSaving(false); }
+  }
 
   const handleAddDepartment = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!deptName || !deptHead) return;
-
-    const bedsNum = parseInt(deptBeds, 10) || 0;
-    const occNum = parseInt(deptOccupied, 10) || 0;
-    const rate = bedsNum > 0 ? Math.round((occNum / bedsNum) * 100) : 0;
-    const status: 'critical' | 'warning' | 'normal' = rate > 90 ? 'critical' : rate > 80 ? 'warning' : 'normal';
-
-    const newDept: DepartmentItem = {
-      id: `dept-${Date.now()}`,
-      name: deptName,
-      head: deptHead,
-      doctors: parseInt(deptDoctors, 10) || 1,
-      patients: occNum * 3,
-      beds: bedsNum,
-      occupied: occNum,
-      revenue: `₹${(bedsNum * 0.2).toFixed(1)}L`,
-      occupancy: rate,
-      status,
-    };
-
-    const updated = [newDept, ...departments];
-    setDepartments(updated);
-    localStorage.setItem('cardioai_departments', JSON.stringify(updated));
-
-    setShowAddModal(false);
-    setDeptName('');
-    setDeptHead('');
+    void save([{ id: 'dept-' + crypto.randomUUID(), name: deptName, head: deptHead,
+      doctors: Number(deptDoctors), beds: Number(deptBeds), occupied: Number(deptOccupied) }]);
   };
 
   const occData = departments
@@ -97,6 +100,13 @@ export default function ManagementDepartmentsPage() {
   return (
     <ManagementLayout>
       <div className="max-w-6xl mx-auto space-y-6">
+        {error && <p role="alert">{error}</p>}
+        {legacy.length > 0 && (
+          <div className="space-y-2 text-sm">
+            <p>This browser has {legacy.length} older departments without an organization ID. Import only if they belong to your organization.</p>
+            <Button disabled={saving} onClick={() => save(legacy, true)}>Import older departments</Button>
+          </div>
+        )}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
@@ -170,7 +180,7 @@ export default function ManagementDepartmentsPage() {
                 ))}
               <div className="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs">
                 <Check className="h-4 w-4 shrink-0" />
-                <span>All other wards operating within nominal capacity limits</span>
+                <span>All other departments are within normal capacity</span>
               </div>
             </CardContent>
           </Card>
@@ -200,7 +210,7 @@ export default function ManagementDepartmentsPage() {
                       <div className="text-[10px] text-muted-foreground">Physicians</div>
                     </div>
                     <div>
-                      <div className="font-bold text-foreground">{dept.patients}</div>
+                      <div className="font-bold text-foreground">{dept.patients ?? 'N/A'}</div>
                       <div className="text-[10px] text-muted-foreground">Patients</div>
                     </div>
                     <div>
@@ -259,6 +269,7 @@ export default function ManagementDepartmentsPage() {
               </div>
 
               <form onSubmit={handleAddDepartment} className="space-y-3.5">
+                {error && <p role="alert">{error}</p>}
                 <div className="space-y-1">
                   <Label className="text-xs">Ward / Department Name</Label>
                   <Input
@@ -322,7 +333,7 @@ export default function ManagementDepartmentsPage() {
                     Cancel
                   </Button>
                   <Button
-                    type="submit"
+                    type="submit" disabled={saving}
                     size="sm"
                     className="rounded-xl text-xs bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5"
                   >

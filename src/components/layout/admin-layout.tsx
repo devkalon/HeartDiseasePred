@@ -12,16 +12,17 @@ import { LogoutButton } from '@/components/layout/logout-button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth-context';
+import { RoleGuard } from '@/components/auth/role-guard';
 
 const LINKS = [
-  { icon: Activity, label: 'Cluster Telemetry', href: '/admin/dashboard' },
-  { icon: Users, label: 'User Directory', href: '/admin/users' },
-  { icon: Brain, label: 'Stacking AI Models', href: '/admin/models' },
-  { icon: Database, label: 'Clinical Datasets', href: '/admin/datasets' },
+  { icon: Activity, label: 'Overview', href: '/admin/dashboard' },
+  { icon: Users, label: 'Users', href: '/admin/users' },
+  { icon: Brain, label: 'AI Models', href: '/admin/models' },
+  { icon: Database, label: 'Datasets', href: '/admin/datasets' },
   { icon: ScrollText, label: 'Audit Logs', href: '/admin/logs' },
   { icon: Activity, label: 'Analytics', href: '/admin/analytics' },
-  { icon: Server, label: 'Infrastructure', href: '/admin/server' },
-  { icon: Settings, label: 'Parameters', href: '/admin/settings' },
+  { icon: Server, label: 'Server Health', href: '/admin/server' },
+  { icon: Settings, label: 'Settings', href: '/admin/settings' },
 ];
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -39,7 +40,8 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     .toUpperCase() || 'AD';
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground">
+    <RoleGuard allowedRole="admin">
+      <div className="min-h-screen flex bg-background text-foreground">
       {/* Admin Minimal Sidebar */}
       <aside
         className={cn(
@@ -58,7 +60,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                   Cardio<span className="text-primary font-bold">AI</span>
                 </span>
                 <span className="text-[11px] text-muted-foreground -mt-0.5">
-                  Systems Administration
+                  System Admin
                 </span>
               </div>
             )}
@@ -83,7 +85,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                 <div className="font-medium text-xs text-foreground truncate">{displayName}</div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  <span>Operations Lead</span>
+                  <span>Administrator</span>
                 </div>
               </div>
             )}
@@ -131,14 +133,14 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
         <header className="h-16 border-b border-black/[0.05] dark:border-white/[0.08] bg-background/80 backdrop-blur-xl flex items-center justify-between px-6 sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <span className="text-xs font-medium text-muted-foreground">
-              Cluster Infrastructure &amp; Security Console
+              System Administration &amp; Security
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span>Nodes Healthy</span>
+              <span>System Healthy</span>
             </div>
 
             <ThemeToggle />
@@ -149,7 +151,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             </button>
 
             <div className="h-8 w-8 rounded-full bg-primary/10 text-primary font-medium text-xs flex items-center justify-center">
-              AD
+              {initials}
             </div>
           </div>
         </header>
@@ -159,5 +161,6 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </div>
+    </RoleGuard>
   );
 }

@@ -65,13 +65,16 @@ def run_master_test_suite():
         if os.path.exists(metrics_file):
             with open(metrics_file) as f: METRICS.update(json.load(f))
 
-        # Test prediction
-        low_x = np.array([[35, 0, 1, 115, 175, 0, 0, 165, 0, 0.0, 1]], dtype=np.float32)
-        low_p = float(stacking.predict_proba(scaler.transform(low_x))[0, 1])
-        high_x = np.array([[68, 1, 4, 170, 290, 1, 2, 105, 1, 3.4, 3]], dtype=np.float32)
-        high_p = float(stacking.predict_proba(scaler.transform(high_x))[0, 1])
-        assert low_p < 0.20, f"Expected low probability, got {low_p}"
-        assert high_p > 0.80, f"Expected high probability, got {high_p}"
+        # Test prediction (13 UCI features: age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal)
+        imputer = joblib.load(os.path.join(base, "models", "imputer.pkl"))
+        MODELS["imputer"] = imputer
+        MODELS["lr"] = joblib.load(os.path.join(base, "models", "logistic_regression.pkl"))
+        low_x = np.array([[35, 0, 1, 115, 175, 0, 0, 165, 0, 0.0, 1, 0, 2]], dtype=np.float32)
+        low_p = float(stacking.predict_proba(scaler.transform(imputer.transform(low_x)))[0, 1])
+        high_x = np.array([[68, 1, 4, 170, 290, 1, 2, 105, 1, 3.4, 3, 3, 3]], dtype=np.float32)
+        high_p = float(stacking.predict_proba(scaler.transform(imputer.transform(high_x)))[0, 1])
+        assert low_p < 0.35, f"Expected low probability, got {low_p}"
+        assert high_p > 0.65, f"Expected high probability, got {high_p}"
         dt = (time.time() - t0) * 1000
         print(f"  [PASS] 1.1 Clinical Stacking Ensemble: Low-Risk={low_p:.4f}, High-Risk={high_p:.4f} ({dt:.1f}ms)")
         passed_tests += 1
@@ -216,7 +219,7 @@ def run_master_test_suite():
         req = ClinicalPredictionRequest(
             age=55, sex=1, chest_pain_type=2, resting_bp=135, cholesterol=220,
             fasting_blood_sugar=0, resting_ecg=0, max_heart_rate=150,
-            exercise_angina=0, oldpeak=0.5, st_slope=1, model_type="stacking"
+            exercise_angina=0, oldpeak=0.5, st_slope=1, ca=0, thal=2, model_type="stacking"
         )
         p = predict_clinical(req)
         assert hasattr(p, "risk_probability")

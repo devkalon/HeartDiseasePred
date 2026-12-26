@@ -1,12 +1,13 @@
 'use client';
 
+import type { PatientRow } from "@/lib/dashboard-types";
 import React from 'react';
 import { DoctorLayout } from '@/components/layout/doctor-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Users, Search, ChevronRight, AlertTriangle, CheckCircle2, Minus, Loader2, Stethoscope, ArrowRight } from 'lucide-react';
+import { Users, Search, AlertTriangle, CheckCircle2, Minus, Loader2, Stethoscope, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 const riskBg = (l: string) =>
@@ -29,14 +30,14 @@ export default function DoctorPatientsPage() {
   const [search, setSearch] = React.useState('');
   const [filter, setFilter] = React.useState('all');
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
-  const [patients, setPatients] = React.useState<any[]>([]);
+  const [patients, setPatients] = React.useState<PatientRow[]>([]);
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
     async function loadPatients() {
       try {
         setLoading(true);
-        const res = await fetch('/api/admin/patients');
+        const res = await fetch('/api/doctor/patients');
         if (res.ok) {
           const data = await res.json();
           setPatients(data.patients || []);
@@ -54,7 +55,7 @@ export default function DoctorPatientsPage() {
   }, []);
 
   const filtered = patients.filter((p) => {
-    const name = p.user?.name || '';
+    const name = p.name || '';
     const diag = p.currentDiagnosis || '';
     const hist = p.medicalHistory || '';
     const matchSearch =
@@ -74,10 +75,10 @@ export default function DoctorPatientsPage() {
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <Users className="h-6 w-6 text-primary" />
-              Patient Clinical Roster
+              Patients
             </h1>
             <p className="text-muted-foreground text-sm">
-              Verified clinical patients registered in database — {patients.length} total on record
+              Registered patients in your care — {patients.length} total
             </p>
           </div>
           <Link href="/prediction">
@@ -120,7 +121,7 @@ export default function DoctorPatientsPage() {
         {loading ? (
           <div className="flex flex-col items-center justify-center min-h-[300px] gap-2">
             <Loader2 className="h-7 w-7 animate-spin text-primary" />
-            <p className="text-xs font-mono text-muted-foreground">Retrieving authorized patient records...</p>
+            <p className="text-xs font-mono text-muted-foreground">Loading patient records...</p>
           </div>
         ) : (
           <div className="grid lg:grid-cols-3 gap-6">
@@ -128,7 +129,7 @@ export default function DoctorPatientsPage() {
             <div className="lg:col-span-2 space-y-3">
               {filtered.length > 0 ? (
                 filtered.map((p) => {
-                  const latestPred = p.user?.predictions?.[0];
+                  const latestPred = p.latestPrediction;
                   const riskPct = latestPred ? Math.round((latestPred.confidence ?? 0) * 100) : null;
                   const isSelected = p.id === selectedId;
 
@@ -145,9 +146,9 @@ export default function DoctorPatientsPage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-semibold text-sm text-foreground">{p.user?.name || 'Patient'}</span>
+                            <span className="font-semibold text-sm text-foreground">{p.name || 'Patient'}</span>
                             <span className="text-[10px] font-mono text-muted-foreground">
-                              MRN: {p.user?.id ? p.user.id.slice(0, 8) : p.id.slice(0, 8)}
+                              MRN: {p.userId ? p.userId.slice(0, 8) : p.id.slice(0, 8)}
                             </span>
                             <Badge className={`text-[9px] font-mono border uppercase ${riskBg(p.riskLevel)}`}>
                               <RiskIcon level={p.riskLevel} />
@@ -177,13 +178,13 @@ export default function DoctorPatientsPage() {
               )}
             </div>
 
-            {/* Selected Patient Dossier (1 col) */}
+            {/* Selected Patient Summary (1 col) */}
             <div>
               {selectedPatient ? (
                 <Card className="border-border bg-card shadow-xs sticky top-20 text-xs">
                   <CardHeader className="pb-3 border-b border-border/70">
                     <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
-                      <span>Clinical Dossier</span>
+                      <span>Patient Summary</span>
                       <Badge variant="outline" className="text-[9px] font-mono uppercase">
                         {selectedPatient.status || 'stable'}
                       </Badge>
@@ -191,8 +192,8 @@ export default function DoctorPatientsPage() {
                   </CardHeader>
                   <CardContent className="p-4 space-y-4">
                     <div>
-                      <h3 className="font-bold text-base text-foreground">{selectedPatient.user?.name}</h3>
-                      <p className="text-[11px] text-muted-foreground">{selectedPatient.user?.email}</p>
+                      <h3 className="font-bold text-base text-foreground">{selectedPatient.name}</h3>
+                      <p className="text-[11px] text-muted-foreground">{selectedPatient.email}</p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 p-3 rounded-md bg-muted/20 border border-border text-[11px]">
@@ -235,7 +236,7 @@ export default function DoctorPatientsPage() {
                     </div>
 
                     <div className="pt-2 border-t border-border">
-                      <Link href={`/prediction?patientUserId=${selectedPatient.user?.id || selectedPatient.userId}`}>
+                      <Link href={`/prediction?patientUserId=${selectedPatient.userId}`}>
                         <Button className="w-full h-8 text-xs font-semibold justify-between">
                           <span>Launch Assessment for this Patient</span>
                           <ArrowRight className="h-3.5 w-3.5" />

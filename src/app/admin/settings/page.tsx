@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useCloudSettings } from '@/lib/use-cloud-settings';
+import React, { useState } from 'react';
 import { AdminLayout } from '@/components/layout/admin-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,14 +20,7 @@ export default function AdminSettingsPage() {
     nightlyBackup: true,
   });
 
-  useEffect(() => {
-    const saved = localStorage.getItem('cardioai_admin_config');
-    if (saved) {
-      try {
-        setConfig(JSON.parse(saved));
-      } catch {}
-    }
-  }, []);
+  const cloud = useCloudSettings('admin', 'cardioai_admin_config', setConfig);
 
   const handleToggle = (key: keyof typeof config) => {
     setConfig((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -37,8 +31,7 @@ export default function AdminSettingsPage() {
     setSaveSuccess(false);
 
     try {
-      localStorage.setItem('cardioai_admin_config', JSON.stringify(config));
-      await new Promise((r) => setTimeout(r, 400));
+      if (!await cloud.save(config)) return;
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     } finally {
@@ -61,6 +54,13 @@ export default function AdminSettingsPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            {cloud.error && <p role="alert" className="text-xs text-red-500">{cloud.error}</p>}
+            {cloud.ready && cloud.legacy && (
+              <div className="max-w-xs text-xs">
+                {cloud.reviewing ? 'Review these older settings, then save to your account.' :
+                  <button className="underline" onClick={cloud.review}>Review older browser settings only if they are yours</button>}
+              </div>
+            )}
             {saveSuccess && (
               <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium">
                 <Check className="h-3.5 w-3.5" />
@@ -69,7 +69,7 @@ export default function AdminSettingsPage() {
             )}
             <Button
               onClick={handleSaveConfig}
-              disabled={isSaving}
+              disabled={isSaving || !cloud.ready}
               className="rounded-full shadow-xs px-4 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               {isSaving ? (
@@ -101,7 +101,7 @@ export default function AdminSettingsPage() {
             {[
               { key: 'global2FA', label: 'Mandate Two-Factor Authentication Globally', desc: 'Enforce secondary cryptographic verification across all user classes' },
               { key: 'rateLimiting', label: 'Strict Edge Rate Limiting (100 req/min/IP)', desc: 'Throttle abnormal burst traffic to protect inference cluster availability' },
-              { key: 'autoBanSuspicious', label: 'Automated Intrusion Detection & IP Ban', desc: 'Temporarily lock IPs exceeding 5 consecutive failed authentication handshakes' },
+              { key: 'autoBanSuspicious', label: 'Automated Intrusion Detection & IP Ban', desc: 'Temporarily lock IPs after 5 consecutive failed sign-in attempts' },
             ].map((item) => (
               <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
                 <div className="flex-1 min-w-0">
@@ -133,7 +133,7 @@ export default function AdminSettingsPage() {
             {[
               { key: 'maintenanceMode', label: 'Workstation Maintenance Mode', desc: 'Restrict non-administrative access and display scheduled maintenance notice' },
               { key: 'autoScaling', label: 'Automatic Inference Worker Auto-Scaling', desc: 'Dynamically scale FastAPI ML prediction containers under peak clinical load' },
-              { key: 'nightlyBackup', label: 'Nightly Automated PostgreSQL Snapshot', desc: 'Execute daily encrypted pg_dump database snapshots at 02:00 UTC' },
+              { key: 'nightlyBackup', label: 'Nightly Automated Database Backup', desc: 'Run daily encrypted database backups at 02:00 UTC' },
             ].map((item) => (
               <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
                 <div className="flex-1 min-w-0">

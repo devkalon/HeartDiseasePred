@@ -1,5 +1,6 @@
 'use client';
 
+import {useRequest} from "./use-request";
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -10,6 +11,7 @@ export interface AuthUser {
   role: 'patient' | 'doctor' | 'management' | 'admin';
   patientProfile?: {
     id: string;
+    dateOfBirth?: string | null;
     age?: number | null;
     gender?: string | null;
     bloodGroup?: string | null;
@@ -29,7 +31,7 @@ interface AuthContextType {
   user: AuthUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, pass: string) => Promise<{ success: boolean; user?: AuthUser; error?: string }>;
+  announceLogin: () => void;
   logout: (reason?: 'manual' | 'inactivity_timeout' | 'cross_tab') => Promise<void>;
   refreshUser: () => Promise<void>;
   lastActivity: number;
@@ -67,9 +69,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return Date.now();
   });
 
-  const lastRecordedRef = useRef<number>(Date.now());
+  const lastRecordedRef = useRef<number>(lastActivity);
   const logoutInProgressRef = useRef<boolean>(false);
   const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
+  const previousUserIdRef = useRef<string | null>(null);
+
+  const clearSensitiveClientCaches = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      sessionStorage.clear();
+      // Remove any app-specific cached keys while preserving theme preference
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith('cardioai_') && key !== LAST_ACTIVITY_KEY) {
+          localStorage.removeItem(key);
+        }
+      });
+    } catch {}
+  }, []);
 
   // Fetch current user from /api/auth/me
   const refreshUser = useCallback(async () => {
@@ -77,18 +93,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch('/api/auth/me', {
         method: 'GET',
         cache: 'no-store',
+        signal: AbortSignal.timeout(12000),
       });
       if (res.ok) {
         const data = await res.json();
         if (data.authenticated && data.user) {
+          if (previousUserIdRef.current && previousUserIdRef.current !== data.user.id) {
+            clearSensitiveClientCaches();
+          }
+          previousUserIdRef.current = data.user.id;
           setUser(data.user);
           const now = Date.now();
           setLastActivity(now);
           localStorage.setItem(LAST_ACTIVITY_KEY, now.toString());
         } else {
+          if (previousUserIdRef.current) {
+            clearSensitiveClientCaches();
+            previousUserIdRef.current = null;
+          }
           setUser(null);
         }
       } else {
+        if (previousUserIdRef.current) {
+          clearSensitiveClientCaches();
+          previousUserIdRef.current = null;
+        }
         setUser(null);
       }
     } catch {
@@ -96,12 +125,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [clearSensitiveClientCaches]);
 
   // Hydrate user on mount
-  useEffect(() => {
-    refreshUser();
-  }, [refreshUser]);
+  useRequest(refreshUser);
 
   // Logout handler
   const logout = useCallback(async (reason: 'manual' | 'inactivity_timeout' | 'cross_tab' = 'manual') => {
@@ -137,35 +164,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [router]);
 
-  // Login handler
-  const login = useCallback(async (email: string, pass: string) => {
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password: pass }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        return { success: false, error: data.error || 'Authentication failed' };
-      }
-
-      const authenticatedUser = data.user;
-      setUser(authenticatedUser);
-      const now = Date.now();
-      setLastActivity(now);
-      localStorage.setItem(LAST_ACTIVITY_KEY, now.toString());
-
-      if (broadcastChannelRef.current) {
-        broadcastChannelRef.current.postMessage({ type: 'LOGIN', user: authenticatedUser });
-      }
-
-      return { success: true, user: authenticatedUser };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Network error';
-      return { success: false, error: msg };
-    }
-  }, []);
+  const announceLogin = useCallback(() => {
+    clearSensitiveClientCaches();
+    broadcastChannelRef.current?.postMessage({ type: 'LOGIN' });
+  }, [clearSensitiveClientCaches]);
 
   // Cross-tab broadcast channel sync
   useEffect(() => {
@@ -184,11 +186,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           localStorage.removeItem(LAST_ACTIVITY_KEY);
           sessionStorage.clear();
           router.push('/login');
-        } else if (msg.type === 'LOGIN' && msg.user) {
-          setUser(msg.user);
-          const now = Date.now();
-          setLastActivity(now);
-          localStorage.setItem(LAST_ACTIVITY_KEY, now.toString());
+        } else if (msg.type === 'LOGIN') {
+          // Clear old account data before displaying the new session.
+          sessionStorage.clear();
+          window.location.reload();
         } else if (msg.type === 'ACTIVITY') {
           const ts = msg.timestamp || Date.now();
           setLastActivity(ts);
@@ -256,7 +257,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         isLoading,
         isAuthenticated: !!user,
-        login,
+        announceLogin,
         logout,
         refreshUser,
         lastActivity,

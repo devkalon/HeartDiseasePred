@@ -1,7 +1,18 @@
 {
   "model": "12-Lead Multi-Dataset ResNet",
   "datasets": "PTB-XL + Chapman ECG + PTB Diagnostic",
-  "macro_auc": 0.916,
+  "ptb_labels": "PhysioNet ptbdb/1.0.0 Reason for admission, patient-grouped",
+  "cohort_sizes": [
+    1500,
+    1000,
+    448
+  ],
+  "split_sizes": {
+    "train": 2342,
+    "validation": 302,
+    "test": 304
+  },
+  "macro_auc": 0.9225,
   "classes": [
     "NORM",
     "MI",
@@ -13,46 +24,46 @@
   ],
   "class_metrics": {
     "NORM": {
-      "auc": 0.9266,
-      "f1": 0.7958,
-      "recall": 0.8636,
-      "precision": 0.7379
+      "auc": 0.9355,
+      "f1": 0.82,
+      "recall": 0.8632,
+      "precision": 0.781
     },
     "MI": {
-      "auc": 0.8996,
-      "f1": 0.7081,
-      "recall": 0.7403,
-      "precision": 0.6786
+      "auc": 0.9257,
+      "f1": 0.7283,
+      "recall": 0.7791,
+      "precision": 0.6837
     },
     "STTC": {
-      "auc": 0.8791,
-      "f1": 0.5243,
-      "recall": 0.7941,
-      "precision": 0.3913
+      "auc": 0.8824,
+      "f1": 0.5882,
+      "recall": 0.7353,
+      "precision": 0.4902
     },
     "CD": {
-      "auc": 0.9121,
-      "f1": 0.6596,
-      "recall": 0.775,
-      "precision": 0.5741
+      "auc": 0.908,
+      "f1": 0.6522,
+      "recall": 0.75,
+      "precision": 0.5769
     },
     "HYP": {
-      "auc": 0.8371,
-      "f1": 0.2545,
-      "recall": 0.4375,
-      "precision": 0.1795
+      "auc": 0.8431,
+      "f1": 0.1739,
+      "recall": 0.25,
+      "precision": 0.1333
     },
     "AFIB": {
-      "auc": 0.9807,
-      "f1": 0.7727,
-      "recall": 0.8095,
-      "precision": 0.7391
+      "auc": 0.9867,
+      "f1": 0.75,
+      "recall": 0.8571,
+      "precision": 0.6667
     },
     "ARRH": {
-      "auc": 0.977,
-      "f1": 0.8966,
-      "recall": 0.9455,
-      "precision": 0.8525
+      "auc": 0.9759,
+      "f1": 0.8092,
+      "recall": 0.9636,
+      "precision": 0.6974
     }
   }
 }

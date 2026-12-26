@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useCloudSettings } from '@/lib/use-cloud-settings';
+import React, { useState } from 'react';
 import { ManagementLayout } from '@/components/layout/management-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,14 +22,7 @@ export default function ManagementSettingsPage() {
     publicDoctorProfiles: true,
   });
 
-  useEffect(() => {
-    const saved = localStorage.getItem('cardioai_management_policies');
-    if (saved) {
-      try {
-        setPolicies(JSON.parse(saved));
-      } catch {}
-    }
-  }, []);
+  const cloud = useCloudSettings('management', 'cardioai_management_policies', setPolicies);
 
   const handleToggle = (key: keyof typeof policies) => {
     setPolicies((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -39,8 +33,7 @@ export default function ManagementSettingsPage() {
     setSaveSuccess(false);
 
     try {
-      localStorage.setItem('cardioai_management_policies', JSON.stringify(policies));
-      await new Promise((r) => setTimeout(r, 400));
+      if (!await cloud.save(policies)) return;
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     } finally {
@@ -63,6 +56,13 @@ export default function ManagementSettingsPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            {cloud.error && <p role="alert" className="text-xs text-red-500">{cloud.error}</p>}
+            {cloud.ready && cloud.legacy && (
+              <div className="max-w-xs text-xs">
+                {cloud.reviewing ? 'Review these older settings, then save to your account.' :
+                  <button className="underline" onClick={cloud.review}>Review older browser settings only if they are yours</button>}
+              </div>
+            )}
             {saveSuccess && (
               <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium">
                 <Check className="h-3.5 w-3.5" />
@@ -71,7 +71,7 @@ export default function ManagementSettingsPage() {
             )}
             <Button
               onClick={handleSavePolicies}
-              disabled={isSaving}
+              disabled={isSaving || !cloud.ready}
               className="rounded-full shadow-xs px-4 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               {isSaving ? (

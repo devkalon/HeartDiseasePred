@@ -6,23 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  Users,
-  Search,
-  Plus,
-  AlertTriangle,
-  CheckCircle2,
-  Minus,
-  Activity,
-  Heart,
-  Building,
-  UserCheck,
-  RefreshCw,
-  Trash2,
-  Eye,
-  X,
-  Stethoscope,
-} from 'lucide-react';
+import { Users, Search, Plus, AlertTriangle, CheckCircle2, Activity, Heart, Building, RefreshCw, Trash2, Eye, X, Stethoscope } from 'lucide-react';
 
 interface PatientItem {
   id: string;
@@ -67,7 +51,7 @@ export default function AdminPatientsPage() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [selectedPatient, setSelectedPatient] = useState<PatientItem | null>(null);
   const [administrations, setAdministrations] = useState<{ id: string; name: string; code: string }[]>([]);
-  const [doctors, setDoctors] = useState<{ id: string; name: string; specialization: string }[]>([]);
+  const [doctors, setDoctors] = useState<{ id: string; name: string; specialization: string; administrationId:string }[]>([]);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -88,7 +72,7 @@ export default function AdminPatientsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const fetchPatients = async () => {
+  const fetchPatients = React.useCallback(async () => {
     try {
       setLoading(true);
       const res = await fetch(`/api/admin/patients?risk=${riskFilter}&status=${statusFilter}&search=${encodeURIComponent(search)}`);
@@ -101,26 +85,29 @@ export default function AdminPatientsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, riskFilter, statusFilter]);
 
-  const fetchMetadata = async () => {
+  useEffect(() => {
+    const controller=new AbortController();
+    async function loadOptions() {
     try {
-      const res = await fetch('/api/admin/administrations');
+      const res = await fetch('/api/admin/administrations',{signal:controller.signal});
       if (res.ok) {
         const data = await res.json();
         setAdministrations(data.administrations || []);
         setDoctors(data.doctors || []);
-        if (data.administrations?.length > 0 && !formData.administrationId) {
-          setFormData((prev) => ({ ...prev, administrationId: data.administrations[0].id }));
+        if (data.administrations?.length > 0) {
+          setFormData((prev) => ({ ...prev, administrationId: prev.administrationId || data.administrations[0].id }));
         }
       }
     } catch (err) {
+      if(controller.signal.aborted)return;
       console.error('Failed to load administrations/doctors:', err);
     }
   };
 
-  useEffect(() => {
-    fetchMetadata();
+    void loadOptions();
+    return ()=>controller.abort();
   }, []);
 
   useEffect(() => {
@@ -128,10 +115,11 @@ export default function AdminPatientsPage() {
       fetchPatients();
     }, 300);
     return () => clearTimeout(timer);
-  }, [search, riskFilter, statusFilter]);
+  }, [fetchPatients]);
 
-  const handleCreatePatient = async (e: React.FormEvent) => {
+  const handleCreatePatient = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const password = new FormData(e.currentTarget).get('password');
     setSubmitting(true);
     setFeedbackMsg(null);
     try {
@@ -139,7 +127,7 @@ export default function AdminPatientsPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...formData,
+          ...formData,password,
           age: Number(formData.age),
         }),
       });
@@ -167,8 +155,8 @@ export default function AdminPatientsPage() {
         assignedDoctorId: '',
       });
       fetchPatients();
-    } catch (err: any) {
-      setFeedbackMsg({ type: 'error', text: err.message || 'Error occurred' });
+    } catch (err) {
+      setFeedbackMsg({ type: 'error', text: err instanceof Error ? err.message : 'Unable to save patient record. Please try again.' });
     } finally {
       setSubmitting(false);
     }
@@ -237,7 +225,7 @@ export default function AdminPatientsPage() {
               <Users className="h-6 w-6 text-primary" /> Patient Administration
             </h1>
             <p className="text-muted-foreground text-sm">
-              Live patient management registry powered by Supabase PostgreSQL
+              Live patient management registry
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -380,14 +368,14 @@ export default function AdminPatientsPage() {
               <Heart className="h-4 w-4 text-red-500" /> Active Patients Roster ({patients.length})
             </CardTitle>
             <Badge variant="outline" className="text-xs">
-              Supabase Connected
+              Database Connected
             </Badge>
           </CardHeader>
           <CardContent className="p-0 overflow-x-auto">
             {loading ? (
               <div className="py-16 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
                 <RefreshCw className="h-6 w-6 animate-spin text-primary" />
-                <p className="text-sm">Fetching patient records from Supabase database...</p>
+                <p className="text-sm">Loading patient records...</p>
               </div>
             ) : patients.length === 0 ? (
               <div className="py-16 text-center text-muted-foreground flex flex-col items-center justify-center">
@@ -507,6 +495,12 @@ export default function AdminPatientsPage() {
               </CardHeader>
               <CardContent className="p-6">
                 <form onSubmit={handleCreatePatient} className="space-y-4">
+                  <label className="block text-xs font-semibold">
+                    Initial password
+                    <input className="mt-1 w-full rounded-lg border bg-background p-2" type="password"
+                      name="password" required minLength={12} maxLength={72} autoComplete="new-password"
+                      placeholder="At least 12 characters" />
+                  </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="text-xs font-semibold mb-1 block">Full Name *</label>
@@ -573,7 +567,7 @@ export default function AdminPatientsPage() {
                       <select
                         className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none"
                         value={formData.administrationId}
-                        onChange={(e) => setFormData({ ...formData, administrationId: e.target.value })}
+                        onChange={(e) => setFormData({ ...formData, administrationId: e.target.value, assignedDoctorId:'' })}
                       >
                         <option value="">Select Administration...</option>
                         {administrations.map((adm) => (
@@ -591,7 +585,7 @@ export default function AdminPatientsPage() {
                         onChange={(e) => setFormData({ ...formData, assignedDoctorId: e.target.value })}
                       >
                         <option value="">Select Doctor...</option>
-                        {doctors.map((doc) => (
+                        {doctors.filter(doc=>doc.administrationId===formData.administrationId).map((doc) => (
                           <option key={doc.id} value={doc.id}>
                             {doc.name} — {doc.specialization}
                           </option>

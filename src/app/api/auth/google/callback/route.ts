@@ -1,38 +1,42 @@
-import { NextResponse } from "next/server";
-import prisma from "@/lib/db";
+import { serial } from "@/lib/atomic";
+import { writeAuditLog } from "@/lib/audit";
+import { googleCallbackUrl, googleConfig } from "@/lib/google-oauth";
+import { destination } from "@/lib/auth-flow";
+import { NextRequest, NextResponse } from "next/server";
+
 import bcrypt from "bcryptjs";
 import { signToken } from "@/lib/auth";
 import crypto from "crypto";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request) {
+export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const code = url.searchParams.get("code");
   const error = url.searchParams.get("error");
-  const origin = url.origin;
-  const redirectUri = `${origin}/api/auth/google/callback`;
+  const { origin, href: redirectUri } = googleCallbackUrl(req.url);
 
-  if (error) {
-    console.error("[Google OAuth Callback] Error from Google:", error);
-    return NextResponse.redirect(`${origin}/login?error=${encodeURIComponent("Google authorization was cancelled or failed.")}`);
+  function redirect(path: string) {
+    const result = NextResponse.redirect(new URL(path, origin));
+    result.cookies.set("google_flow", "", { maxAge: 0, path: "/api/auth/google/callback" });
+    return result;
   }
-
-  if (!code) {
-    return NextResponse.redirect(`${origin}/login?error=${encodeURIComponent("Missing authorization code from Google.")}`);
+  const failure = "/login?error=google";
+  async function denied() {
+    await writeAuditLog({ action: "GOOGLE_FAILURE", category: "auth" });
+    return redirect(failure);
   }
-
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-
-  if (!clientId || !clientSecret) {
-    return NextResponse.redirect(`${origin}/login?error=${encodeURIComponent("Google OAuth is not configured on the server.")}`);
-  }
+  const config = googleConfig();
+  if (error || !code || !config) return denied();
+  const { clientId, clientSecret } = config;
 
   try {
+    const flow = JSON.parse(req.cookies.get("google_flow")?.value || "{}");
+    if (!flow.state || flow.state !== url.searchParams.get("state")) return denied();
     // 1. Exchange authorization code for tokens with Google's OAuth2 token endpoint
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
+      signal: AbortSignal.timeout(10000),
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         code,
@@ -46,97 +50,67 @@ export async function GET(req: Request) {
     const tokenData = await tokenResponse.json();
 
     if (!tokenResponse.ok || !tokenData.access_token) {
-      console.error("[Google OAuth Callback] Token exchange failed:", tokenData);
-      return NextResponse.redirect(
-        `${origin}/login?error=${encodeURIComponent(tokenData.error_description || "Failed to exchange Google token.")}`
-      );
+      return denied();
     }
 
     // 2. Fetch authenticated user profile using access token
     const userInfoResponse = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+      signal: AbortSignal.timeout(10000),
       headers: { Authorization: `Bearer ${tokenData.access_token}` },
     });
 
     const userInfo = await userInfoResponse.json();
 
-    if (!userInfoResponse.ok || !userInfo.email) {
-      console.error("[Google OAuth Callback] Failed to fetch userinfo:", userInfo);
-      return NextResponse.redirect(
-        `${origin}/login?error=${encodeURIComponent("Failed to retrieve Google user profile.")}`
-      );
+    if (!userInfoResponse.ok || !userInfo.email || userInfo.email_verified !== true) {
+      return denied();
     }
 
     const email = userInfo.email.trim().toLowerCase();
+    // Email-based matching is only safe where Google controls the address.
+    if (!email.endsWith("@gmail.com") && !userInfo.hd) return denied();
     const name = userInfo.name || userInfo.given_name || email.split("@")[0];
     const avatar = userInfo.picture || null;
 
     // 3. Find or create user in Postgres
-    let user = await prisma.user.findUnique({
-      where: { email },
-      include: { patientProfile: true },
-    });
-
-    let needsOnboarding = false;
-
-    if (!user) {
-      const randomSecret = crypto.randomUUID() + crypto.randomBytes(16).toString("hex");
-      const hashedPassword = await bcrypt.hash(randomSecret, 10);
-
-      user = await prisma.user.create({
-        data: {
-          name,
-          email,
-          password: hashedPassword,
-          role: "patient",
-          avatar,
-        },
+    const user = await serial(async tx => {
+      let user = await tx.user.findFirst({
+        where: { email: { equals: email, mode: "insensitive" } },
         include: { patientProfile: true },
       });
 
-      await prisma.patientProfile.create({
-        data: {
-          userId: user.id,
-          healthScore: 85,
-          riskLevel: "low",
-          status: "stable",
-        },
-      });
 
-      needsOnboarding = true;
-    } else {
-      if (!user.patientProfile) {
-        await prisma.patientProfile.create({
+      if (!user) {
+        const randomSecret = crypto.randomUUID() + crypto.randomBytes(16).toString("hex");
+        const hashedPassword = await bcrypt.hash(randomSecret, 10);
+
+        user = await tx.user.create({
           data: {
-            userId: user.id,
-            healthScore: 85,
-            riskLevel: "low",
-            status: "stable",
+            name,
+            email,
+            password: hashedPassword,
+            role: "patient",
+            avatar,
+            patientProfile: { create: {} },
           },
+          include: { patientProfile: true },
         });
-        needsOnboarding = true;
-      } else if (!user.patientProfile.dateOfBirth && !user.patientProfile.age) {
-        needsOnboarding = true;
+
       }
-    }
+      await writeAuditLog({ userId: user.id, category: "auth", action: user.isActive ? "GOOGLE_LOGIN" : "GOOGLE_FAILURE" }, tx);
+      return user;
+    });
+    if (!user.isActive) return redirect(failure);
+    const needsOnboarding = !user.patientProfile?.dateOfBirth && !user.patientProfile?.age;
 
     // 4. Sign JWT session token
     const token = await signToken({
+      tokenVersion: user.tokenVersion,
       id: user.id,
       email: user.email,
       role: user.role as "patient" | "doctor" | "management" | "admin",
     });
 
-    // 5. Target URL
-    const destination = needsOnboarding
-      ? `${origin}/patient/onboarding`
-      : user.role === "doctor"
-      ? `${origin}/doctor/dashboard`
-      : user.role === "admin"
-      ? `${origin}/admin/dashboard`
-      : `${origin}/patient/dashboard`;
-
-    const response = NextResponse.redirect(destination);
-
+    const response = redirect(destination(user.role, needsOnboarding, flow.next));
     response.cookies.set("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -146,10 +120,7 @@ export async function GET(req: Request) {
     });
 
     return response;
-  } catch (err) {
-    console.error("[Google OAuth Callback] Exception:", err);
-    return NextResponse.redirect(
-      `${origin}/login?error=${encodeURIComponent("Internal server error during Google sign in.")}`
-    );
+  } catch {
+    return denied();
   }
 }

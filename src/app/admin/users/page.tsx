@@ -69,7 +69,7 @@ export default function AdminUsersPage() {
   });
   const [submitting, setSubmitting] = useState(false);
 
-  const fetchUsers = async () => {
+  const fetchUsers = React.useCallback(async () => {
     try {
       setLoading(true);
       const res = await fetch(`/api/admin/users?role=${roleFilter}&search=${encodeURIComponent(search)}`);
@@ -82,40 +82,44 @@ export default function AdminUsersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, roleFilter]);
 
-  const fetchAdmins = async () => {
+  useEffect(() => {
+    const controller=new AbortController();
+    async function loadOptions() {
     try {
-      const res = await fetch('/api/admin/administrations');
+      const res = await fetch('/api/admin/administrations',{signal:controller.signal});
       if (res.ok) {
         const data = await res.json();
         setAdministrations(data.administrations || []);
-        if (data.administrations?.length > 0 && !formData.administrationId) {
-          setFormData((p) => ({ ...p, administrationId: data.administrations[0].id }));
+        if (data.administrations?.length > 0) {
+          setFormData((p) => ({ ...p, administrationId: p.administrationId || data.administrations[0].id }));
         }
       }
     } catch (err) {
+      if(controller.signal.aborted)return;
       console.error('Failed to load administrations:', err);
     }
   };
 
-  useEffect(() => {
-    fetchAdmins();
+    void loadOptions();
+    return ()=>controller.abort();
   }, []);
 
   useEffect(() => {
     const t = setTimeout(fetchUsers, 300);
     return () => clearTimeout(t);
-  }, [search, roleFilter]);
+  }, [fetchUsers]);
 
-  const handleCreateUser = async (e: React.FormEvent) => {
+  const handleCreateUser = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const password = new FormData(e.currentTarget).get('password');
     setSubmitting(true);
     try {
       const res = await fetch('/api/admin/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({...formData,password}),
       });
       if (res.ok) {
         setIsInviteOpen(false);
@@ -132,8 +136,8 @@ export default function AdminUsersPage() {
         const data = await res.json();
         alert(data.error || 'Failed to create user');
       }
-    } catch (err: any) {
-      alert(err.message || 'Error occurred');
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Unable to create user. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -218,7 +222,7 @@ export default function AdminUsersPage() {
             {loading ? (
               <div className="py-16 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
                 <RefreshCw className="h-6 w-6 animate-spin text-primary" />
-                <p className="text-sm">Connecting to Supabase user database...</p>
+                <p className="text-sm">Loading user directory...</p>
               </div>
             ) : users.length === 0 ? (
               <div className="py-16 text-center text-muted-foreground">No accounts found.</div>
@@ -298,6 +302,12 @@ export default function AdminUsersPage() {
               </CardHeader>
               <CardContent className="p-6">
                 <form onSubmit={handleCreateUser} className="space-y-4">
+                  <label className="block text-xs font-semibold">
+                    Initial password
+                    <input className="mt-1 w-full rounded-lg border bg-background p-2" type="password"
+                      name="password" required minLength={12} maxLength={72} autoComplete="new-password"
+                      placeholder="At least 12 characters" />
+                  </label>
                   <div>
                     <label className="text-xs font-semibold mb-1 block">Full Name *</label>
                     <Input
@@ -323,7 +333,7 @@ export default function AdminUsersPage() {
                       <select
                         className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none"
                         value={formData.role}
-                        onChange={(e) => setFormData({ ...formData, role: e.target.value as any })}
+                        onChange={(e) => setFormData({ ...formData, role: e.target.value as SystemUser['role'] })}
                       >
                         <option value="doctor">Doctor / Physician</option>
                         <option value="patient">Patient</option>

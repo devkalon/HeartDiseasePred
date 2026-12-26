@@ -39,6 +39,7 @@ export function Navbar() {
   }
 
   const isDashboard =
+    ['/login', '/register', '/forgot-password'].includes(pathname) ||
     pathname.includes('/dashboard') ||
     pathname.includes('/patient') ||
     pathname.includes('/doctor') ||
@@ -138,7 +139,7 @@ export function Navbar() {
                   className="h-8 px-4 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground rounded-full shadow-xs gap-1.5 active:scale-[0.98] transition-all"
                 >
                   <Stethoscope className="h-3.5 w-3.5" />
-                  <span>Diagnostic Triage</span>
+                  <span>Risk Assessment</span>
                 </Button>
               </Link>
             </div>
@@ -219,7 +220,7 @@ export function Navbar() {
                     </Link>
                     <Link href={ROUTES.PREDICTION}>
                       <Button className="w-full text-xs h-9 justify-center bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl">
-                        Diagnostic Triage
+                        Risk Assessment
                       </Button>
                     </Link>
                   </>

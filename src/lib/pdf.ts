@@ -37,14 +37,20 @@ export async function generatePDF(elementId: string, filename: string = 'documen
           if (!el || !el.style) return;
           try {
             const computed = window.getComputedStyle(el);
-            if (computed.color && (computed.color.includes('oklab') || computed.color.includes('oklch'))) {
+            const hasUnsupportedColor = (val?: string) =>
+              !!val && (val.includes('oklab') || val.includes('oklch') || val.includes('lab('));
+
+            if (hasUnsupportedColor(computed.color)) {
               el.style.color = '#1e293b';
             }
-            if (computed.backgroundColor && (computed.backgroundColor.includes('oklab') || computed.backgroundColor.includes('oklch'))) {
+            if (hasUnsupportedColor(computed.backgroundColor)) {
               el.style.backgroundColor = '#ffffff';
             }
-            if (computed.borderColor && (computed.borderColor.includes('oklab') || computed.borderColor.includes('oklch'))) {
+            if (hasUnsupportedColor(computed.borderColor)) {
               el.style.borderColor = '#e2e8f0';
+            }
+            if (hasUnsupportedColor(computed.outlineColor)) {
+              el.style.outlineColor = '#e2e8f0';
             }
           } catch {
             // Ignore style read errors

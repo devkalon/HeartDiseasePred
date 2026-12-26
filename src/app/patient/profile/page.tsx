@@ -164,7 +164,7 @@ export default function PatientProfilePage() {
                 </div>
               </div>
               {editing && (
-                <Button className="rounded-full shadow-md" onClick={handleSave} disabled={isSaving}>
+                <Button className="rounded-full shadow-md" onClick={handleSave} disabled={isSaving || isLoading}>
                   {isSaving ? (
                     <span className="flex items-center gap-2">
                       <Loader2 className="h-4 w-4 animate-spin" /> Saving...

@@ -1,46 +1,22 @@
-import { NextResponse, NextRequest } from "next/server";
-import prisma from "@/lib/db";
-import { verifyToken } from "@/lib/auth";
+import { scoped, serial, Problem } from "@/lib/atomic";
+import { writeAuditLog } from "@/lib/audit";
+import { preprocessInput, preprocess } from "@/lib/preprocess";
+import type { NextRequest } from "next/server";
 
-export async function POST(req: NextRequest) {
-  try {
-    const token = req.cookies.get("token")?.value;
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const payload = await verifyToken(token);
-    if (!payload || payload.role !== "admin") {
-      return NextResponse.json({ error: "Forbidden: Admins only" }, { status: 403 });
-    }
-
-    const { datasetId, steps } = await req.json();
-
-    const dataset = await prisma.dataset.findUnique({
-      where: { id: datasetId },
+export function POST(req: NextRequest) {
+  return scoped(req,["admin"],async user=>{
+    const input=preprocessInput.parse(await req.json());
+    const rows=preprocess(input);
+    if(!rows.length)throw new Problem(422,"No complete rows remain");
+    const dataset=await serial(async tx=>{
+      const updated=await tx.dataset.update({
+        where:{id:input.datasetId,rowCount:input.rows.length,isProcessed:false},
+        data:{isProcessed:true,rowCount:rows.length},
+      });
+      await writeAuditLog({userId:user.id,entityId:updated.id,category:"admin",
+        action:"DATASET_PREPROCESS",details:input.steps.join(",")},tx);
+      return updated;
     });
-
-    if (!dataset) {
-      return NextResponse.json({ error: "Dataset not found" }, { status: 404 });
-    }
-
-    // Mock preprocessing steps
-    // In a real app, this would trigger a Python background worker via message queue or FastAPI
-    const processedDataset = await prisma.dataset.update({
-      where: { id: datasetId },
-      data: {
-        isProcessed: true,
-        // Mock updated description based on steps like SMOTE, Imputation
-        description: dataset.description + `\nProcessed with steps: ${steps.join(", ")}`,
-      },
-    });
-
-    return NextResponse.json({
-      message: "Dataset preprocessed successfully",
-      dataset: processedDataset,
-    });
-  } catch (err) {
-    console.error("[datasets/preprocess] Error:", err instanceof Error ? err.message : err);
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
-  }
+    return {dataset,rows};
+  });
 }

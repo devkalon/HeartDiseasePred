@@ -1,14 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import {useRequest} from "@/lib/use-request";
+import {useLive} from "@/components/shared/live";
+import React, { useState } from 'react';
 import { DoctorLayout } from '@/components/layout/doctor-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Calendar, Clock, Plus, CheckCircle2, User, Play, Check,
-  X, AlertCircle, Loader2, Stethoscope, FileText
-} from 'lucide-react';
+import { Calendar, Clock, Plus, CheckCircle2, Play, Check, X, AlertCircle, Loader2 } from 'lucide-react';
 
 interface AppointmentRecord {
   id: string;
@@ -44,6 +43,7 @@ const statusBadge = (s: string) => {
 };
 
 export default function DoctorAppointmentsPage() {
+  const {indicator,revision}=useLive();
   const [appointments, setAppointments] = useState<AppointmentRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedApt, setSelectedApt] = useState<AppointmentRecord | null>(null);
@@ -51,29 +51,31 @@ export default function DoctorAppointmentsPage() {
   // New Appointment Modal
   const [showNewModal, setShowNewModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [patientId, setPatientId] = useState('');
+  const [patients, setPatients] = useState<{ id: string; user: { name: string } }[]>([]);
   const [newDate, setNewDate] = useState('');
   const [newTime, setNewTime] = useState('10:00');
   const [newType, setNewType] = useState('Follow-up Review');
   const [newNotes, setNewNotes] = useState('');
   const [modalMsg, setModalMsg] = useState('');
 
-  const fetchAppointments = async () => {
+  const fetchAppointments = React.useCallback(async (signal?:AbortSignal) => {
     try {
-      const res = await fetch('/api/appointments');
+      const res = await fetch('/api/appointments',{signal});
       const data = await res.json();
       if (Array.isArray(data.appointments)) {
         setAppointments(data.appointments);
+        setPatients(data.assignedPatients || []);
       }
     } catch (err) {
+      if(signal?.aborted)return;
       console.error('Error fetching appointments:', err);
     } finally {
-      setIsLoading(false);
+      if(!signal?.aborted)setIsLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchAppointments();
   }, []);
+
+  useRequest(fetchAppointments, revision);
 
   const handleUpdateStatus = async (appointmentId: string, status: string) => {
     try {
@@ -105,6 +107,7 @@ export default function DoctorAppointmentsPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          patientId,
           doctorId: 'me', // auto-resolved on backend if doctor
           date: newDate,
           time: newTime,
@@ -136,15 +139,16 @@ export default function DoctorAppointmentsPage() {
 
   return (
     <DoctorLayout>
+      {indicator}
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
               <Calendar className="h-6 w-6 text-primary" />
-              Cardiology Consultations
+              Appointments
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Real-time patient schedule, clinical triage sessions, and consultation records.
+              Manage your patient schedule, upcoming visits, and consultation notes.
             </p>
           </div>
 
@@ -153,11 +157,11 @@ export default function DoctorAppointmentsPage() {
             className="rounded-full shadow-xs px-4 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>New Consultation</span>
+            <span>New Appointment</span>
           </Button>
         </div>
 
-        {/* Telemetry Metrics */}
+        {/* Summary Metrics */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Card className="glass-card border-border/60">
             <CardContent className="p-4 flex items-center justify-between">
@@ -187,7 +191,7 @@ export default function DoctorAppointmentsPage() {
             <CardContent className="p-4 flex items-center justify-between">
               <div>
                 <div className="text-2xl font-bold text-emerald-500">{completedCount}</div>
-                <div className="text-xs text-muted-foreground mt-0.5">Completed Consultations</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Completed Visits</div>
               </div>
               <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
                 <CheckCircle2 className="h-5 w-5" />
@@ -211,7 +215,7 @@ export default function DoctorAppointmentsPage() {
             ) : appointments.length === 0 ? (
               <div className="py-12 text-center text-xs text-muted-foreground space-y-2">
                 <Calendar className="h-8 w-8 mx-auto opacity-40" />
-                <p>No consultations scheduled yet. Click &quot;New Consultation&quot; to book a session.</p>
+                <p>No appointments scheduled yet. Click &quot;New Appointment&quot; to book a visit.</p>
               </div>
             ) : (
               appointments.map((apt) => {
@@ -397,7 +401,7 @@ export default function DoctorAppointmentsPage() {
                   </div>
                   <div>
                     <h3 className="font-semibold text-sm text-foreground">Schedule Consultation</h3>
-                    <span className="text-[11px] text-muted-foreground">Add to clinical workstation calendar</span>
+                    <span className="text-[11px] text-muted-foreground">Add to your clinic schedule</span>
                   </div>
                 </div>
                 <button
@@ -416,6 +420,12 @@ export default function DoctorAppointmentsPage() {
               )}
 
               <form onSubmit={handleCreateAppointment} className="space-y-3.5">
+                <label className="block text-xs">Assigned patient
+                  <select required value={patientId} onChange={e => setPatientId(e.target.value)} className="mt-1 w-full rounded border bg-card p-2">
+                    <option value="">{patients.length ? 'Select patient' : 'No assigned patients'}</option>
+                    {patients.map(p => <option key={p.id} value={p.id}>{p.user.name} ({p.id.slice(0, 8)})</option>)}
+                  </select>
+                </label>
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-foreground">Date</label>
                   <input

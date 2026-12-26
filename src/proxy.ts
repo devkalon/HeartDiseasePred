@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { verifyToken } from "./lib/auth";
+import { requireAuth } from "./lib/rbac";
 
 const ACCESS: Record<string, readonly string[]> = {
-  "/patient":    ["patient", "doctor", "admin"],
-  "/doctor":     ["doctor", "admin"],
-  "/management": ["management", "admin"],
+  "/patient":    ["patient"],
+  "/doctor":     ["doctor"],
+  "/management": ["management"],
   "/admin":      ["admin"],
 };
 
@@ -22,7 +22,7 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    const payload = await verifyToken(token);
+    const {user:payload}=await requireAuth(request);
 
     if (!payload) {
       const url = new URL("/login", request.url);

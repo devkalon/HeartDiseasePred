@@ -1,61 +1,77 @@
-import { NextResponse } from "next/server";
+import { serial } from "@/lib/atomic";
+import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import bcrypt from "bcryptjs";
 import { signToken } from "@/lib/auth";
-import { z } from "zod";
+import { registration } from "@/lib/auth-flow";
+import { limitIdentity, getClientIp } from "@/lib/rate-limit";
+import { writeAuditLog } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
 
-// role is NOT accepted from the client — always "patient" (S1)
-const registerSchema = z.object({
-  name: z.string().min(2).max(100),
-  email: z.string().email(),
-  password: z.string().min(8).max(200),
-});
+function duplicate() {
+  return NextResponse.json({ error: "Unable to create this account. Try signing in or contact support." }, { status: 409 });
+}
 
-export async function POST(req: Request) {
+export async function POST(req: Request | NextRequest) {
   try {
-    const body = await req.json();
-    const parsed = registerSchema.safeParse(body);
+    const ip = getClientIp(req);
+
+    const body = await req.json().catch(() => null);
+    const parsed = registration.safeParse(body);
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        { error: parsed.error.issues[0].message },
         { status: 400 }
       );
     }
 
     const { name, email, password } = parsed.data;
+    const limit = await limitIdentity(req, "register", email, 10);
+    if (limit) return limit;
 
-    const existingUser = await prisma.user.findUnique({ where: { email } });
+    const existingUser = await prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } }, select: { id: true } });
     if (existingUser) {
-      return NextResponse.json({ error: "User already exists" }, { status: 400 });
+      return duplicate();
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(password, 12);
 
     // Hardcode role to "patient" — never trust the client for privilege level (S1)
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email,
-        password: hashedPassword,
-        role: "patient",
-        patientProfile: {
-          create: {
-            healthScore: 85,
-            riskLevel: "low",
-            status: "stable",
+    const { user, token } = await serial(async tx => {
+      const user = await tx.user.create({
+        data: {
+          name,
+          email,
+          password: hashedPassword,
+          role: "patient",
+          patientProfile: {
+            create: {
+              healthScore: 85,
+              riskLevel: "low",
+              status: "stable",
+            },
           },
         },
-      },
-      include: { patientProfile: true },
-    });
+        include: { patientProfile: true },
+      });
 
-    const token = await signToken({
-      id: user.id,
-      email: user.email,
-      role: "patient",
+      const token = await signToken({
+        tokenVersion: user.tokenVersion,
+        id: user.id,
+        email: user.email,
+        role: "patient",
+      });
+
+      await writeAuditLog({
+        userId: user.id,
+        action: "USER_REGISTERED",
+        category: "auth",
+        details: "Patient account created",
+        ipAddress: ip,
+      }, tx);
+      return { user, token };
     });
 
     const response = NextResponse.json({
@@ -74,14 +90,12 @@ export async function POST(req: Request) {
 
     return response;
   } catch (err) {
+    if (err && typeof err === "object" && "code" in err && err.code === "P2002") return duplicate();
     const msg = err instanceof Error ? err.message : String(err);
     console.error("[register] Error:", msg);
     return NextResponse.json(
       {
-        error:
-          process.env.NODE_ENV === "development"
-            ? `Database Error: ${msg}. Check DATABASE_URL in .env.local or restore your Supabase project.`
-            : "Server error. Please try again.",
+        error: "Unable to complete registration right now. Please try again.",
       },
       { status: 500 }
     );

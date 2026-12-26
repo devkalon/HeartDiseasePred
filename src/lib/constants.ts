@@ -1,8 +1,8 @@
 import type { UserRole } from '@/types';
 
 export const APP_NAME = 'CardioAI';
-export const APP_TAGLINE = 'Predict Heart Disease Before It Predicts You.';
-export const APP_DESCRIPTION = 'AI-powered cardiovascular risk prediction using Deep Learning, Explainable AI, and personalized healthcare recommendations.';
+export const APP_TAGLINE = 'Early Cardiovascular Risk Assessment & Clinical Decision Support.';
+export const APP_DESCRIPTION = 'Clinical cardiovascular risk assessment combining patient health metrics, ECG analysis, and clear, evidence-based care guidance.';
 
 // API
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
@@ -83,7 +83,7 @@ export const DASHBOARD_ROUTES: Record<UserRole, string> = {
 // Navigation
 export const NAV_LINKS = [
   { label: 'Home', href: ROUTES.HOME },
-  { label: 'Features', href: '/#features' },
+  { label: 'Risk Simulator', href: '/#simulator' },
   { label: 'Prediction', href: ROUTES.PREDICTION },
   { label: 'Dashboard', href: '#', isDashboard: true },
   { label: 'About', href: ROUTES.ABOUT },

@@ -1,11 +1,9 @@
 'use client';
 
+import {LiveMonitor} from "./live-monitor";
+import ecgMetrics from '../../../backend/models/ecg/model1_12lead_metrics.json';
 import React, { useState, useEffect } from 'react';
-import {
-  Activity, Upload, FileCode, CheckCircle2, AlertTriangle, AlertCircle,
-  Sparkles, RefreshCw, Layers, ShieldCheck, HeartPulse, Stethoscope,
-  Info, ArrowRight, Download, Printer, Radio, Hospital
-} from 'lucide-react';
+import { Upload, FileCode, CheckCircle2, AlertCircle, Sparkles, RefreshCw, HeartPulse, Stethoscope, Download, Printer, Radio, Hospital } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +11,7 @@ import { ECGLeadViewer } from '@/components/shared/ecg-lead-viewer';
 import { ECGBeatViewer } from '@/components/shared/ecg-beat-viewer';
 import { cn } from '@/lib/utils';
 
-interface ECGResult {
+export interface ECGResult {
   modality?: '12lead' | 'holter';
   source: string;
   primary_diagnosis: string;
@@ -29,6 +27,16 @@ interface ECGResult {
   model_used: string;
   id?: string;
   savedToDatabase?: boolean;
+  saveFailed?: boolean;
+}
+
+interface ECGRecognitionPanelProps {
+  result?: ECGResult | null;
+  targetPatientUserId?: string;
+  onResultChange?: (result: ECGResult | null) => void;
+  onPrintReport?: () => void;
+  onDownloadPDF?: () => void;
+  isDownloading?: boolean;
 }
 
 const CLASS_BADGE_COLORS: Record<string, string> = {
@@ -54,15 +62,27 @@ const RISK_BADGE_COLORS: Record<string, string> = {
   critical: "bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30 animate-pulse",
 };
 
-export function ECGRecognitionPanel() {
+export function ECGRecognitionPanel({
+  targetPatientUserId,
+  result: controlledResult,
+  onResultChange,
+  onPrintReport,
+  onDownloadPDF,
+  isDownloading = false,
+}: ECGRecognitionPanelProps = {}) {
   const [modality, setModality] = useState<'12lead' | 'holter'>('12lead');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [result, setResult] = useState<ECGResult | null>(null);
+  const [internalResult, setInternalResult] = useState<ECGResult | null>(null);
+  const result = controlledResult !== undefined ? controlledResult : internalResult;
+  const setResult = (next: ECGResult | null) => {
+    setInternalResult(next);
+    onResultChange?.(next);
+  };
   const [error, setError] = useState<string | null>(null);
 
-  const [samples12Lead, setSamples12Lead] = useState<Record<string, any>>({});
-  const [samplesHolter, setSamplesHolter] = useState<Record<string, any>>({});
+  const [samples12Lead, setSamples12Lead] = useState<Record<string, {signal:number[][]}>>({});
+  const [samplesHolter, setSamplesHolter] = useState<Record<string, {beat_waveform:number[];record_id:string}>>({});
   const [activeBenchmarkKey, setActiveBenchmarkKey] = useState<string | null>(null);
 
   useEffect(() => {
@@ -100,6 +120,7 @@ export function ECGRecognitionPanel() {
     try {
       const formData = new FormData();
       formData.append('file', selectedFile);
+      if (targetPatientUserId) formData.append('targetPatientUserId', targetPatientUserId);
       formData.append('modality', modality);
 
       const res = await fetch('/api/predictions/ecg', {
@@ -109,13 +130,13 @@ export function ECGRecognitionPanel() {
 
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson.error || `Analysis failed with HTTP status ${res.status}`);
+        throw new Error(errJson.error || 'Unable to complete ECG analysis. Please try again.');
       }
 
       const data: ECGResult = await res.json();
       setResult(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to analyze uploaded ECG file.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to analyze uploaded ECG file.');
     } finally {
       setIsAnalyzing(false);
     }
@@ -143,8 +164,8 @@ export function ECGRecognitionPanel() {
       if (!res.ok) throw new Error('Benchmark analysis failed');
       const data: ECGResult = await res.json();
       setResult(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to analyze benchmark case.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to analyze benchmark case.');
     } finally {
       setIsAnalyzing(false);
     }
@@ -172,8 +193,8 @@ export function ECGRecognitionPanel() {
       if (!res.ok) throw new Error('Holter beat analysis failed');
       const data: ECGResult = await res.json();
       setResult(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to analyze Holter beat.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to analyze Holter beat.');
     } finally {
       setIsAnalyzing(false);
     }
@@ -201,10 +222,7 @@ export function ECGRecognitionPanel() {
           )}
         >
           <Hospital className="h-4 w-4 text-emerald-500" />
-          <span>Model 1: 12-Lead Hospital ECG</span>
-          <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[10px] font-mono hidden sm:inline-flex">
-            PTB-XL + Chapman
-          </Badge>
+          <span>12-Lead Hospital ECG</span>
         </button>
 
         <button
@@ -223,12 +241,16 @@ export function ECGRecognitionPanel() {
           )}
         >
           <Radio className="h-4 w-4 text-primary" />
-          <span>Model 2: Wearable &amp; Holter Arrhythmia</span>
-          <Badge className="bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30 text-[10px] font-mono hidden sm:inline-flex">
-            MIT-BIH Database
-          </Badge>
+          <span>Wearable &amp; Holter Monitor</span>
         </button>
       </div>
+
+      {modality==='holter'&&<LiveMonitor samples={samplesHolter}/>}
+      {modality === '12lead' && (
+        <p role="note" className="rounded-lg border p-3 text-sm">
+          Research use only. The 12-lead model detected {(ecgMetrics.class_metrics.HYP.recall * 100).toFixed(0)}% of hypertrophy cases in the internal test set.
+        </p>
+      )}
 
       {/* ============================================================
           SECTION 1: CLINICAL BENCHMARK PRESETS (1-CLICK EVALUATION)
@@ -325,6 +347,7 @@ export function ECGRecognitionPanel() {
       {/* ============================================================
           SECTION 2: FILE UPLOAD ZONE (12-LEAD & HOLTER AMBULATORY MODES)
       ============================================================ */}
+      <p className="text-xs text-muted-foreground">Signed-in uploads save the original ECG file and result to the patient record. Maximum file size is 10 MB. Guest assessments and benchmark cases are temporary.</p>
       <Card className="border-border bg-card shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
@@ -393,7 +416,7 @@ export function ECGRecognitionPanel() {
                 {isAnalyzing ? (
                   <>
                     <RefreshCw className="h-4 w-4 animate-spin" />
-                    {modality === '12lead' ? "1D-ResNet Running Inference..." : "Beat CNN Running Inference..."}
+                    {modality === '12lead' ? "Analyzing 12-Lead ECG..." : "Analyzing Heartbeat..."}
                   </>
                 ) : (
                   <>
@@ -419,6 +442,46 @@ export function ECGRecognitionPanel() {
       ============================================================ */}
       {result && (
         <div className="space-y-6">
+          {/* Action Bar: Download & Print */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-muted/40 border border-border">
+            <div className="flex items-center gap-2 text-xs font-semibold text-foreground flex-wrap">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <span>ECG Analysis Complete</span>
+              {result.savedToDatabase ? (
+                <Badge variant="outline" className="text-[10px] font-mono border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5">
+                  Saved to Patient Record
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="text-[10px] font-mono border-amber-500/30 text-amber-600 dark:text-amber-400 bg-amber-500/5">
+                  {result.saveFailed ? 'Cloud save failed. Retry the upload.' : 'Temporary Session (Not Saved)'}
+                </Badge>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onPrintReport}
+                className="h-8 text-xs font-medium gap-1.5"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>Print Clinical Report</span>
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={onDownloadPDF}
+                disabled={isDownloading}
+                className="h-8 text-xs font-medium gap-1.5 bg-primary text-primary-foreground"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>{isDownloading ? 'Compiling PDF...' : 'Download PDF Document'}</span>
+              </Button>
+            </div>
+          </div>
+
           <Card className="border-border bg-card shadow-sm overflow-hidden">
             <div className={cn(
               "p-5 border-b flex flex-wrap items-center justify-between gap-4",
@@ -433,14 +496,11 @@ export function ECGRecognitionPanel() {
                     {result.risk_level} Risk Tier
                   </Badge>
                   <span className="text-xs text-muted-foreground font-mono">
-                    Provenance: {result.source}
+                    Source: {result.source}
                   </span>
                 </div>
-                <h3 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                <h3 className="text-xl font-bold tracking-tight text-foreground">
                   {result.diagnosis_title}
-                  <span className="text-sm font-normal text-muted-foreground">
-                    ({result.confidence}% Confidence)
-                  </span>
                 </h3>
               </div>
 

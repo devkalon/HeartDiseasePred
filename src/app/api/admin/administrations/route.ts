@@ -1,15 +1,16 @@
+import { z } from "zod";
+import { serial, failure } from "@/lib/atomic";
+import { writeAuditLog } from "@/lib/audit";
 import { NextResponse, NextRequest } from "next/server";
 import prisma from "@/lib/db";
-import { verifyToken } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const token = req.cookies.get("token")?.value;
-    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const payload = await verifyToken(token);
-    if (!payload) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuth(req, ["admin"]);
+    if (auth.error) return auth.error;
 
     const administrations = await prisma.administration.findMany({
       include: {
@@ -49,21 +50,21 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const token = req.cookies.get("token")?.value;
-    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const payload = await verifyToken(token);
-    if (!payload || payload.role !== "admin") {
-      return NextResponse.json({ error: "Forbidden: Superadmin access required" }, { status: 403 });
-    }
+    const auth = await requireAuth(req, ["admin"]);
+    if (auth.error) return auth.error;
 
-    const body = await req.json();
+    const label=z.string().trim().max(200);
+    const body=z.object({name:label.min(1),code:label.min(1),type:label.optional(),address:label.optional(),
+      city:label.optional(),state:label.optional(),country:label.optional(),phone:label.optional(),email:z.union([z.email(),z.literal("")]).optional()}).parse(await req.json());
     const { name, code, type, address, city, state, country, phone, email } = body;
 
     if (!name || !code) {
       return NextResponse.json({ error: "Name and Code are required" }, { status: 400 });
     }
 
-    const administration = await prisma.administration.create({
+    const administration=await serial(async tx=>{
+      await writeAuditLog({userId:auth.user.id,category:"admin",action:"CREATE_ADMINISTRATION"},tx);
+      return tx.administration.create({
       data: {
         name,
         code,
@@ -77,9 +78,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    });
     return NextResponse.json({ message: "Administration created", administration }, { status: 201 });
-  } catch (err) {
-    console.error("[api/admin/administrations] POST Error:", err);
-    return NextResponse.json({ error: "Failed to create administration" }, { status: 500 });
-  }
+  }catch(e){return failure(e)}
 }

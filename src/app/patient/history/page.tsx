@@ -1,21 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import {useRequest} from "@/lib/use-request";
+import React, { useState } from 'react';
 import { PatientLayout } from '@/components/layout/patient-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  History,
-  Brain,
-  AlertTriangle,
-  CheckCircle2,
-  TrendingUp,
-  Minus,
-  RefreshCw,
-  Activity,
-  Heart,
-} from 'lucide-react';
+import { History, Brain, AlertTriangle, CheckCircle2, TrendingUp, Minus, RefreshCw, Heart } from 'lucide-react';
 import Link from 'next/link';
 import { ROUTES } from '@/lib/constants';
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
@@ -59,26 +50,28 @@ const riskIcon = (level: string) =>
 
 export default function PredictionHistoryPage() {
   const [records, setRecords] = useState<PredictionItem[]>([]);
+  const [page,go]=useState(1);
+  const [total,setTotal]=useState(0);
   const [loading, setLoading] = useState(true);
 
-  const fetchHistory = async () => {
+  const fetchHistory = React.useCallback(async (signal?:AbortSignal) => {
     try {
-      setLoading(true);
-      const res = await fetch('/api/patient/history');
+
+      const res = await fetch('/api/patient/history?page='+page,{signal});
       if (res.ok) {
         const data = await res.json();
+        setTotal(data.count);
         setRecords(data.records || []);
       }
     } catch (err) {
+      if(signal?.aborted)return;
       console.error('Failed to load history:', err);
     } finally {
-      setLoading(false);
+      if(!signal?.aborted)setLoading(false);
     }
-  };
+  }, [page]);
 
-  useEffect(() => {
-    fetchHistory();
-  }, []);
+  useRequest(fetchHistory);
 
   const chartData = records
     .slice()
@@ -97,14 +90,16 @@ export default function PredictionHistoryPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <History className="h-6 w-6 text-orange-500" /> Patient Clinical Telemetry & History
+              <History className="h-6 w-6 text-orange-500" /> Past Results
             </h1>
             <p className="text-muted-foreground text-sm">
-              Live AI cardiovascular assessments linked to your Supabase patient record
+              Your past cardiovascular risk assessments and health trends
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm" onClick={fetchHistory} disabled={loading}>
+            <Button variant="outline" size="sm" disabled={page===1||loading} onClick={()=>go(page-1)}>Newer</Button>
+            <Button variant="outline" size="sm" disabled={page*25>=total||loading} onClick={()=>go(page+1)}>Older</Button>
+            <Button variant="outline" size="sm" onClick={()=>{setLoading(true);void fetchHistory()}} disabled={loading}>
               <RefreshCw className={`h-4 w-4 mr-1.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
             </Button>
             <Link href={ROUTES.PREDICTION}>
@@ -137,7 +132,7 @@ export default function PredictionHistoryPage() {
                   <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} unit="%" />
                   <Tooltip
                     contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px' }}
-                    formatter={(val: any) => [`${val}%`, 'Risk Probability']}
+                    formatter={(val) => [`${val}%`, 'Risk Probability']}
                   />
                   <Area
                     type="monotone"
@@ -156,7 +151,7 @@ export default function PredictionHistoryPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold flex items-center gap-2">
-              <Heart className="h-4 w-4 text-primary" /> Stored Assessment Records ({records.length})
+              <Heart className="h-4 w-4 text-primary" /> Stored Assessment Records ({total})
             </h2>
             <Badge variant="outline" className="text-xs">Database Synced</Badge>
           </div>
@@ -164,7 +159,7 @@ export default function PredictionHistoryPage() {
           {loading ? (
             <div className="py-16 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
               <RefreshCw className="h-6 w-6 animate-spin text-primary" />
-              <p className="text-sm">Fetching predictions from Supabase database...</p>
+              <p className="text-sm">Loading your past assessments...</p>
             </div>
           ) : records.length === 0 ? (
             <Card className="glass-card border-border/50 p-8 text-center">

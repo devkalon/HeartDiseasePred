@@ -24,12 +24,13 @@ export async function GET(req: NextRequest) {
         email: true,
         name: true,
         role: true,
-        isActive: true,
+        isActive: true, tokenVersion: true,
         createdAt: true,
         patientProfile: {
           select: {
             id: true,
             age: true,
+            dateOfBirth: true,
             gender: true,
             bloodGroup: true,
             healthScore: true,
@@ -48,7 +49,7 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    if (!user || !user.isActive) {
+    if (!user || !user.isActive || user.tokenVersion !== payload.tokenVersion || user.role !== payload.role) {
       // User deleted or deactivated
       const response = NextResponse.json({ authenticated: false, user: null }, { status: 200 });
       response.cookies.set("token", "", { maxAge: 0, path: "/" });

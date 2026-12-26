@@ -1,12 +1,11 @@
 'use client';
 
+import ecgMetrics from '../../backend/models/ecg/model1_12lead_metrics.json';
+import holter from '../../backend/models/ecg/model2_mitbih_metrics.json';
+import { benchmark, clinicalMetrics } from '@/lib/clinical-metrics';
 import * as React from 'react';
 import Link from 'next/link';
-import {
-  Activity, ArrowRight, ShieldCheck, Stethoscope, Users, Building2,
-  ChevronRight, Scan, Heart, FileText, CheckCircle2, Sliders, Database,
-  Cpu, Layers, Zap, Info, Play, RefreshCw
-} from 'lucide-react';
+import { Activity, ArrowRight, Stethoscope, Users, Building2, ChevronRight, Sliders, Cpu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -17,9 +16,7 @@ const BENCHMARKS = [
   {
     model: 'Stacking Ensemble (Production)',
     type: 'Meta-Learner (Logistic Meta-Classifier)',
-    accuracy: '93.70%',
-    auc: '0.967',
-    f1: '0.940',
+    ...benchmark('stacking'),
     latency: '< 85ms',
     status: 'Primary Production Engine',
     isPrimary: true,
@@ -27,19 +24,19 @@ const BENCHMARKS = [
   {
     model: '12-Lead ECG ResNet-1D (Hospital Multi-Dataset)',
     type: 'Multi-Label 1D ResNet with SE-Attention',
-    accuracy: '91.60% Macro AUC',
-    auc: '0.916',
-    f1: '0.887',
+    accuracy: '-',
+    auc: ecgMetrics.macro_auc.toFixed(4) + ' macro',
+    f1: '-',
     latency: '< 45ms',
-    status: 'Hospital Diagnostic Engine',
+    status: 'Research only',
     isPrimary: false,
   },
   {
     model: 'Ambulatory Beat CNN (Wearable / Holter)',
     type: '1D Morphological CNN (AAMI Inter-Patient)',
-    accuracy: '62.73% Inter-Pt',
-    auc: '0.842',
-    f1: '0.612',
+    accuracy: holter.accuracy + '% Inter-Pt',
+    auc: '-',
+    f1: '-',
     latency: '< 15ms',
     status: 'Wearable Arrhythmia Engine',
     isPrimary: false,
@@ -47,9 +44,7 @@ const BENCHMARKS = [
   {
     model: 'XGBoost Regularized',
     type: 'Gradient Boosted Decision Trees',
-    accuracy: '94.12%',
-    auc: '0.969',
-    f1: '0.944',
+    ...benchmark('xgboost'),
     latency: '< 40ms',
     status: 'Base Learner #1',
     isPrimary: false,
@@ -57,9 +52,7 @@ const BENCHMARKS = [
   {
     model: 'LightGBM Regularized',
     type: 'Histogram GBDT',
-    accuracy: '90.34%',
-    auc: '0.963',
-    f1: '0.908',
+    ...benchmark('lightgbm'),
     latency: '< 30ms',
     status: 'Base Learner #2',
     isPrimary: false,
@@ -67,9 +60,7 @@ const BENCHMARKS = [
   {
     model: 'Random Forest (Balanced)',
     type: 'Bagged Decision Trees',
-    accuracy: '89.08%',
-    auc: '0.954',
-    f1: '0.898',
+    ...benchmark('random_forest'),
     latency: '< 60ms',
     status: 'Base Learner #3',
     isPrimary: false,
@@ -183,12 +174,12 @@ export default function LandingPage() {
 
             {/* Main Title */}
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.12] mb-6 font-sans">
-              Cardiovascular Risk Intelligence with Multi-Modal Diagnostic Precision.
+              Clearer Cardiovascular Risk Assessment for Patients and Clinicians.
             </h1>
 
             {/* Subtitle */}
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-3xl mb-8">
-              A unified clinical informatics platform pairing an 11-parameter Stacking Ensemble meta-classifier (94.54% accuracy), a 12-lead hospital ECG 1D-ResNet classifier (0.9160 Macro ROC-AUC across PTB-XL, Chapman, and PTB Diagnostic), and an ambulatory wearable arrhythmia classifier trained on MIT-BIH.
+              A clinical decision support platform combining an 11-parameter heart risk model ({clinicalMetrics.accuracy} test accuracy), a 12-lead hospital ECG analyzer (research use only), and an ambulatory arrhythmia detector trained on MIT-BIH.
             </p>
 
             {/* Action Group */}
@@ -196,13 +187,13 @@ export default function LandingPage() {
               <Link href={ROUTES.PREDICTION}>
                 <Button size="lg" className="h-10 px-5 rounded-md text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs gap-2">
                   <Stethoscope className="h-4 w-4" />
-                  Launch Diagnostic Triage
+                  Start Risk Assessment
                 </Button>
               </Link>
               <a href="#simulator">
                 <Button variant="outline" size="lg" className="h-10 px-4 rounded-md text-xs font-medium border-border hover:bg-muted gap-2">
                   <Sliders className="h-4 w-4 text-muted-foreground" />
-                  Open Telemetry Simulator
+                  Try Risk Simulator
                 </Button>
               </a>
               <a href="#models">
@@ -216,13 +207,13 @@ export default function LandingPage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-border/80">
               <div className="p-3 rounded-lg bg-card border border-border/80">
                 <div className="text-[11px] font-mono uppercase text-muted-foreground">Test Accuracy</div>
-                <div className="text-xl font-bold tracking-tight text-foreground mt-0.5 tabular-metrics">94.54%</div>
-                <div className="text-[10px] text-muted-foreground mt-0.5">Stacking Ensemble</div>
+                <div className="text-xl font-bold tracking-tight text-foreground mt-0.5 tabular-metrics">{clinicalMetrics.accuracy}</div>
+                <div className="text-[10px] text-muted-foreground mt-0.5">CV accuracy {clinicalMetrics.cv_accuracy}</div>
               </div>
               <div className="p-3 rounded-lg bg-card border border-border/80">
                 <div className="text-[11px] font-mono uppercase text-muted-foreground">ROC-AUC Score</div>
-                <div className="text-xl font-bold tracking-tight text-foreground mt-0.5 tabular-metrics">0.958</div>
-                <div className="text-[10px] text-muted-foreground mt-0.5">5-Fold Cross Validated</div>
+                <div className="text-xl font-bold tracking-tight text-foreground mt-0.5 tabular-metrics">{benchmark('stacking').auc}</div>
+                <div className="text-[10px] text-muted-foreground mt-0.5">Held-out test set</div>
               </div>
               <div className="p-3 rounded-lg bg-card border border-border/80">
                 <div className="text-[11px] font-mono uppercase text-muted-foreground">Multi-Center Cohort</div>
@@ -247,13 +238,13 @@ export default function LandingPage() {
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
               <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-primary font-semibold uppercase tracking-wider mb-1.5">
-                <Activity className="h-3.5 w-3.5" /> Interactive Physiological Workstation
+                <Activity className="h-3.5 w-3.5" /> Interactive Health Simulator
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-                Hemodynamic Vector &amp; ST-Segment Simulator
+                Heart Risk &amp; ECG Simulator
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                Calibrated against the harmonized 1,190 patient cohort. Adjust biomarkers to inspect composite ischemic probability.
+                Based on 1,190 patient records. Adjust key health measurements below to see how they affect estimated cardiovascular risk.
               </p>
             </div>
 
@@ -292,9 +283,6 @@ export default function LandingPage() {
                 <span>SWEEP: 25 mm/s</span>
                 <span>&bull;</span>
                 <span>VOLTAGE: 10 mm/mV</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <span>ENSEMBLE CALIBRATION: C=0.5 L2 REGULARIZED</span>
               </div>
             </div>
 
@@ -453,13 +441,9 @@ export default function LandingPage() {
                       <span>Oldpeak ST Shift (&gt;1.0mm):</span>
                       <span className="font-semibold text-foreground">{oldpeak > 1.0 ? 'Ischemic (+18%)' : 'Normal'}</span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-border/50 text-muted-foreground">
+                    <div className="flex justify-between py-1 text-muted-foreground">
                       <span>Total Cholesterol (&gt;200mg/dL):</span>
                       <span className="font-semibold text-foreground">{cholesterol > 200 ? 'Hyperlipidemic' : 'Desirable'}</span>
-                    </div>
-                    <div className="flex justify-between py-1 text-muted-foreground">
-                      <span>Stacking Meta-Weight:</span>
-                      <span className="font-semibold text-foreground">C=0.5 L2 Reg</span>
                     </div>
                   </div>
                 </div>
@@ -467,7 +451,7 @@ export default function LandingPage() {
                 <div className="pt-6">
                   <Link href={ROUTES.PREDICTION} className="block">
                     <Button className="w-full h-10 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md shadow-xs justify-between px-4">
-                      <span>Launch Full 11-Parameter Clinical Triage</span>
+                      <span>Start Full 11-Parameter Assessment</span>
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </Link>
@@ -488,10 +472,10 @@ export default function LandingPage() {
               Empirical Validation &bull; 5-Fold Cross Validation
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
-              Model Benchmark &amp; Comparative Matrix
+              Model Performance Comparison
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1.5">
-              Evaluated on held-out multi-cohort patient data using leakage-free preprocessing pipelines.
+              Evaluated on held-out multi-center patient data with strict cross-validation.
             </p>
           </div>
 
@@ -553,10 +537,10 @@ export default function LandingPage() {
                 Electrocardiographic Analysis
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
-                12-Lead Diagnostic Vector Decomposer
+                12-Lead ECG Explorer
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1.5">
-                Inspect rhythm and precordial leads across anatomical myocardial territories.
+                Explore standard ECG leads and the heart regions they monitor.
               </p>
             </div>
 
@@ -605,7 +589,7 @@ export default function LandingPage() {
                     <div className="text-foreground leading-relaxed mt-0.5">{lead.territory}</div>
                   </div>
                   <div className="p-3 rounded-md bg-muted/40 border border-border text-[11px] text-muted-foreground leading-relaxed">
-                    12-lead statistical feature extraction combined with the 11-biomarker stack achieves 82.08% balanced classification accuracy for acute conduction abnormalities.
+                    On {ecgMetrics.split_sizes.test} internal test recordings, hypertrophy recall was {(ecgMetrics.class_metrics.HYP.recall * 100).toFixed(0)}%. The 12-lead model is for research use only.
                   </div>
                 </div>
               </div>
@@ -625,10 +609,10 @@ export default function LandingPage() {
                 Deep Learning Electrocardiography &bull; 1D-ResNet &amp; Ambulatory CNN
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
-                Dual-Modality Electrocardiogram Intelligence
+                12-Lead &amp; Ambulatory ECG Analysis
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1.5">
-                Hospital 12-lead multi-label pathology classification and wearable ambulatory arrhythmia beat triage.
+                Hospital 12-lead ECG screening and wearable single-beat arrhythmia detection.
               </p>
             </div>
 
@@ -676,8 +660,8 @@ export default function LandingPage() {
                   <div className="grid grid-cols-3 gap-3 pt-2">
                     <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
                       <div className="text-[10px] font-mono text-muted-foreground uppercase">Macro ROC-AUC</div>
-                      <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-metrics">0.9160</div>
-                      <div className="text-[9px] text-muted-foreground">Held-out test set</div>
+                      <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-metrics">{ecgMetrics.macro_auc.toFixed(4)}</div>
+                      <div className="text-[9px] text-muted-foreground">Internal test set</div>
                     </div>
                     <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
                       <div className="text-[10px] font-mono text-muted-foreground uppercase">Sampling Rate</div>
@@ -752,7 +736,7 @@ export default function LandingPage() {
                     </div>
                     <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
                       <div className="text-[10px] font-mono text-muted-foreground uppercase">Inter-Pt Accuracy</div>
-                      <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-metrics">62.73%</div>
+                      <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-metrics">{holter.accuracy}%</div>
                       <div className="text-[9px] text-muted-foreground">2,195 test beats</div>
                     </div>
                     <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
@@ -861,10 +845,10 @@ export default function LandingPage() {
               Workstation Portals
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
-              Role-Specific Clinical Interfaces
+              Dedicated Portals for Every Care Role
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1.5">
-              Secure, scoped workspaces tailored to the operational requirements of each stakeholder.
+              Focused workspaces designed for patients, cardiologists, hospital managers, and administrators.
             </p>
           </div>
 
@@ -979,16 +963,16 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 md:px-6 max-w-4xl text-center">
           <div className="p-8 md:p-12 rounded-xl border border-border bg-muted/30">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mb-3 font-sans">
-              Initiate Patient Risk Stratification
+              Start Your Cardiovascular Risk Assessment
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto mb-6 leading-relaxed">
-              Enter clinical parameters into the calibrated Stacking Ensemble to compute instant cardiovascular risk estimations with feature importance metrics.
+              Enter your clinical measurements to receive an immediate cardiovascular risk estimate with clear explanations of the key contributing factors.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-3">
               <Link href={ROUTES.PREDICTION}>
                 <Button size="lg" className="h-10 px-6 rounded-md text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs gap-2">
                   <Stethoscope className="h-4 w-4" />
-                  Launch Diagnostic Triage
+                  Start Risk Assessment
                 </Button>
               </Link>
               <Link

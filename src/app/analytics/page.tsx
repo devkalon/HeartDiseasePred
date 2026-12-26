@@ -1,14 +1,10 @@
 'use client';
 
+import { benchmark, clinicalMetrics } from '@/lib/clinical-metrics';
 import * as React from 'react';
-import { motion } from 'framer-motion';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BarChart3, Database, TrendingUp, AlertTriangle, GitMerge, FileSpreadsheet, Activity, Layers, Cpu, ArrowRight } from 'lucide-react';
+import { BarChart3, Database, AlertTriangle, GitMerge } from 'lucide-react';
 
-const fadeUp = { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
-const staggerContainer = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.08 } } };
 
 const FEATURE_IMPORTANCE = [
   { feature: "Major Vessels Fluoroscopy (ca)", weight: "0.241", correlation: "+0.46", tier: "Primary Predictive Signal" },
@@ -31,14 +27,14 @@ export default function AnalyticsPage() {
           <div className="max-w-3xl">
             <div className="flex items-center gap-2 mb-3">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-border text-[11px] font-mono text-muted-foreground uppercase tracking-widest bg-background">
-                <BarChart3 className="h-3 w-3 text-primary" /> BIOSTATISTICAL BENCHMARKS // EXPLORATORY DATA ANALYSIS
+                <BarChart3 className="h-3 w-3 text-primary" /> CLINICAL DATA &amp; MODEL EVALUATION
               </span>
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground">
-              Statistical Analytics & Model Validation
+              Statistical Analytics &amp; Model Validation
             </h1>
             <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed">
-              Empirical analysis of the Cleveland cardiovascular cohort: class distributions, Pearson correlation coefficients, SMOTE synthetic balancing, and meta-learner stacking evaluation.
+              Statistical review of the Cleveland cardiovascular dataset, including patient group balance, key health factor correlations, and model validation results.
             </p>
           </div>
         </div>
@@ -220,10 +216,10 @@ export default function AnalyticsPage() {
           <TabsContent value="models" className="space-y-8">
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {[
-                { name: "Random Forest", auc: "0.871", hp: "n_estimators=150, max_depth=8, min_samples_split=4", desc: "Non-linear bagging ensemble with low variance on small clinical feature spaces." },
-                { name: "XGBoost Core", auc: "0.865", hp: "learning_rate=0.03, max_depth=4, colsample_bytree=0.8", desc: "Extreme gradient boosted decision trees regularized against over-fitting." },
-                { name: "Support Vector Machine", auc: "0.842", hp: "kernel='rbf', C=1.2, gamma='scale'", desc: "Maximizes margin hyperplane separation with radial basis transformation." },
-                { name: "Multi-Layer Perceptron", auc: "0.852", hp: "layers=[64, 32, 16], dropout=0.25, lr=0.001", desc: "Feedforward artificial neural network modeling higher-order biometric interactions." },
+                { name: "Random Forest", ...benchmark("random_forest"), desc: "Combines predictions from many decision trees." },
+                { name: "XGBoost", ...benchmark("xgboost"), desc: "Fits successive trees to improve earlier predictions." },
+                { name: "LightGBM", ...benchmark("lightgbm"), desc: "Uses histogram-based gradient boosting." },
+                { name: "Stacking ensemble", ...benchmark("stacking"), desc: "Combines the three base models with logistic regression." },
               ].map((m, i) => (
                 <div key={i} className="border border-border bg-card rounded-lg p-5 flex flex-col justify-between">
                   <div>
@@ -234,7 +230,7 @@ export default function AnalyticsPage() {
                     <p className="text-xs text-muted-foreground leading-relaxed mb-4">{m.desc}</p>
                   </div>
                   <div className="pt-3 border-t border-border/60 font-mono text-[10px] text-muted-foreground">
-                    {m.hp}
+                    Test accuracy {m.accuracy}
                   </div>
                 </div>
               ))}
@@ -249,35 +245,35 @@ export default function AnalyticsPage() {
                   <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">STACKING PROTOCOL</span>
                   <h3 className="text-lg font-semibold mt-1">Level-2 Meta-Learner Logistic Regression</h3>
                 </div>
-                <span className="text-xs font-mono text-emerald-500">ENSEMBLE AUROC: 0.892</span>
+                <span className="text-xs font-mono text-emerald-500">ENSEMBLE AUROC {benchmark('stacking').auc}</span>
               </div>
 
               <div className="grid md:grid-cols-2 gap-8 items-center">
                 <div className="space-y-4 text-xs text-muted-foreground leading-relaxed">
                   <p>
-                    Out-of-fold probabilistic predictions from the four primary baseline classifiers serve as input meta-features to an L2-regularized Logistic Regression stacking model.
+                    Out-of-fold probabilistic predictions from the three base classifiers serve as input meta-features to an L2-regularized Logistic Regression stacking model.
                   </p>
                   <p>
                     This prevents any single classifier from dominating when evaluating ambiguous borderline cases (e.g. asymptomatic patients with normal resting ECG but elevated exercise-induced ST depression).
                   </p>
                   <div className="p-3 rounded border border-border bg-muted/20 font-mono text-[11px] text-foreground">
-                    CROSS-VALIDATION: 5-Fold Stratified K-Fold with Monte-Carlo Permutations (N=1,000 iterations).
+                    Five-fold accuracy {clinicalMetrics.cv_accuracy}
                   </div>
                 </div>
 
                 <div className="border border-border rounded p-4 bg-muted/10 font-mono text-xs space-y-3">
                   <div className="text-muted-foreground text-[11px] uppercase tracking-wider">Inference Aggregation Workflow</div>
                   <div className="p-2.5 rounded border border-border bg-card flex justify-between items-center">
-                    <span>Base Predictions [RF, XGB, SVM, MLP]</span>
-                    <span className="text-primary font-bold">&rarr; [P1, P2, P3, P4]</span>
+                    <span>Base Predictions [RF, XGB, LightGBM]</span>
+                    <span className="text-primary font-bold">&rarr; [P1, P2, P3]</span>
                   </div>
                   <div className="p-2.5 rounded border border-border bg-card flex justify-between items-center">
                     <span>Level-2 Logistic Meta-Learner</span>
                     <span className="text-primary font-bold">&rarr; P_composite</span>
                   </div>
                   <div className="p-2.5 rounded border border-emerald-500/30 bg-emerald-500/5 text-emerald-500 flex justify-between items-center font-bold">
-                    <span>Final Calibrated Risk Stratification</span>
-                    <span>LOW / MODERATE / HIGH</span>
+                    <span>Risk tier</span>
+                    <span>LOW / MEDIUM / HIGH / CRITICAL</span>
                   </div>
                 </div>
               </div>

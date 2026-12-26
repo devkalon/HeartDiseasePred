@@ -13,17 +13,9 @@ interface ECGLeadViewerProps {
   className?: string;
 }
 
-const LEAD_GROUPS = [
-  { title: "Limb Leads (Frontal Plane)", leads: ["I", "II", "III"] },
-  { title: "Augmented Leads", leads: ["aVR", "aVL", "aVF"] },
-  { title: "Anterior & Septal Precordial", leads: ["V1", "V2", "V3"] },
-  { title: "Lateral Precordial", leads: ["V4", "V5", "V6"] },
-];
-
 export function ECGLeadViewer({
   leads,
   primaryDiagnosis,
-  samplingRate = 100,
   className,
 }: ECGLeadViewerProps) {
   const availableLeads = Object.keys(leads);

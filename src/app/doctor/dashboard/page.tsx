@@ -1,14 +1,13 @@
 'use client';
 
+import type { PatientRow, Summary, Booking } from "@/lib/dashboard-types";
+import {useLive} from "@/components/shared/live";
 import * as React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  Activity, Calendar, FileText, Users, BarChart3, Stethoscope,
-  Search, AlertTriangle, Clock, ChevronRight, Loader2, CheckCircle2, ShieldCheck
-} from 'lucide-react';
+import { Activity, Calendar, Users, BarChart3, Stethoscope, Search, AlertTriangle, Clock, ChevronRight, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { ROUTES } from '@/lib/constants';
 import {
@@ -18,18 +17,19 @@ import { DoctorLayout } from '@/components/layout/doctor-layout';
 
 export default function DoctorDashboard() {
   const [search, setSearch] = React.useState('');
+  const {revision,indicator}=useLive();
   const [loading, setLoading] = React.useState(true);
-  const [patients, setPatients] = React.useState<any[]>([]);
-  const [analytics, setAnalytics] = React.useState<any>(null);
-  const [appointments, setAppointments] = React.useState<any[]>([]);
+  const [patients, setPatients] = React.useState<PatientRow[]>([]);
+  const [analytics, setAnalytics] = React.useState<Summary | null>(null);
+  const [appointments, setAppointments] = React.useState<Booking[]>([]);
 
   React.useEffect(() => {
     async function loadDoctorData() {
       try {
-        setLoading(true);
+
         const [patRes, anaRes, aptRes] = await Promise.all([
-          fetch('/api/admin/patients'),
-          fetch('/api/admin/analytics'),
+          fetch('/api/doctor/patients'),
+          fetch('/api/doctor/analytics'),
           fetch('/api/appointments'),
         ]);
 
@@ -52,10 +52,10 @@ export default function DoctorDashboard() {
       }
     }
     loadDoctorData();
-  }, []);
+  }, [revision]);
 
   const filteredPatients = patients.filter((p) => {
-    const name = p.user?.name || '';
+    const name = p.name || '';
     const diag = p.currentDiagnosis || '';
     const hist = p.medicalHistory || '';
     const q = search.toLowerCase();
@@ -78,7 +78,7 @@ export default function DoctorDashboard() {
       <DoctorLayout>
         <div className="flex flex-col items-center justify-center min-h-[400px] gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-xs font-mono text-muted-foreground">Loading clinical department roster &amp; telemetry...</p>
+          <p className="text-xs font-mono text-muted-foreground">Loading patient roster and dashboard...</p>
         </div>
       </DoctorLayout>
     );
@@ -86,22 +86,23 @@ export default function DoctorDashboard() {
 
   return (
     <DoctorLayout>
+      {indicator}
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Physician Console Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
-                Cardiology Department &bull; Active Clinical Console
+                Cardiology Department &bull; Care Overview
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground font-sans">
-              Attending Cardiologist Console
+              Cardiologist Dashboard
             </h1>
             <p className="text-xs text-muted-foreground mt-0.5">
               {highRiskPatients.length > 0
                 ? `${highRiskPatients.length} patient${highRiskPatients.length === 1 ? '' : 's'} currently flagged with elevated ischemic risk in active roster.`
-                : 'All monitored patients in current roster are within stable parameters.'}
+                : 'All monitored patients are currently at low or moderate risk.'}
             </p>
           </div>
 
@@ -109,7 +110,7 @@ export default function DoctorDashboard() {
             <Link href={ROUTES.PREDICTION}>
               <Button size="sm" className="h-8 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md shadow-xs gap-1.5">
                 <Stethoscope className="h-3.5 w-3.5" />
-                <span>Launch Patient Triage</span>
+                <span>New Assessment</span>
               </Button>
             </Link>
           </div>
@@ -120,7 +121,7 @@ export default function DoctorDashboard() {
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-4">
               <div className="flex items-center justify-between text-muted-foreground mb-1">
-                <span className="text-[11px] font-mono uppercase font-semibold">Department Roster</span>
+                <span className="text-[11px] font-mono uppercase font-semibold">Active Patients</span>
                 <Users className="h-4 w-4 text-primary" />
               </div>
               <div className="text-2xl font-bold tracking-tight text-foreground font-mono tabular-metrics">
@@ -165,7 +166,7 @@ export default function DoctorDashboard() {
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-4">
               <div className="flex items-center justify-between text-muted-foreground mb-1">
-                <span className="text-[11px] font-mono uppercase font-semibold">Consultations</span>
+                <span className="text-[11px] font-mono uppercase font-semibold">Appointments</span>
                 <Calendar className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               </div>
               <div className="text-2xl font-bold tracking-tight text-foreground font-mono tabular-metrics">
@@ -203,7 +204,7 @@ export default function DoctorDashboard() {
               {filteredPatients.length > 0 ? (
                 <div className="divide-y divide-border text-xs">
                   {filteredPatients.map((p) => {
-                    const latestPred = p.user?.predictions?.[0];
+                    const latestPred = p.latestPrediction;
                     const riskPct = latestPred ? Math.round((latestPred.confidence ?? 0) * 100) : null;
                     const isHigh = p.riskLevel === 'high' || p.riskLevel === 'critical';
 
@@ -211,9 +212,9 @@ export default function DoctorDashboard() {
                       <div key={p.id} className="p-3.5 flex items-center justify-between gap-3 hover:bg-muted/20 transition-colors">
                         <div className="space-y-0.5">
                           <div className="font-semibold text-foreground flex items-center gap-2">
-                            <span>{p.user?.name || 'Registered Patient'}</span>
+                            <span>{p.name || 'Registered Patient'}</span>
                             <span className="text-[10px] font-mono text-muted-foreground">
-                              ID: {p.user?.id ? p.user.id.slice(0, 8) : p.id.slice(0, 8)}
+                              ID: {p.userId ? p.userId.slice(0, 8) : p.id.slice(0, 8)}
                             </span>
                           </div>
                           <div className="text-[11px] text-muted-foreground">
@@ -235,7 +236,7 @@ export default function DoctorDashboard() {
                               Unassessed
                             </Badge>
                           )}
-                          <Link href={`/prediction?patientUserId=${p.user?.id || p.userId}`}>
+                          <Link href={`/prediction?patientUserId=${p.userId}`}>
                             <Button size="sm" variant="ghost" className="h-7 text-xs px-2 gap-1 text-primary">
                               <span>Assess</span>
                               <ChevronRight className="h-3 w-3" />
@@ -312,7 +313,7 @@ export default function DoctorDashboard() {
           <CardHeader className="border-b border-border/70 pb-3 flex flex-row items-center justify-between">
             <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center gap-2">
               <Calendar className="h-4 w-4 text-primary" />
-              Upcoming Scheduled Patient Consultations
+              Upcoming Patient Appointments
             </CardTitle>
             <Badge variant="outline" className="text-[10px] font-mono">
               {appointments.length} SCHEDULED
@@ -321,7 +322,7 @@ export default function DoctorDashboard() {
           <CardContent className="p-4">
             {appointments.length > 0 ? (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {appointments.map((apt: any) => (
+                {appointments.map((apt) => (
                   <div key={apt.id} className="p-3 rounded-lg border border-border bg-muted/20 text-xs space-y-1">
                     <div className="flex items-center justify-between font-semibold text-foreground">
                       <span>{apt.patient?.user?.name || 'Assigned Patient'}</span>
@@ -342,7 +343,7 @@ export default function DoctorDashboard() {
             ) : (
               <div className="p-6 text-center border border-dashed border-border rounded-lg text-xs text-muted-foreground space-y-1">
                 <Calendar className="h-5 w-5 mx-auto text-muted-foreground mb-1" />
-                <p className="font-semibold text-foreground">No Upcoming Consultations Scheduled</p>
+                <p className="font-semibold text-foreground">No Upcoming Appointments Scheduled</p>
                 <p>No patients have currently booked appointments with this physician account.</p>
               </div>
             )}

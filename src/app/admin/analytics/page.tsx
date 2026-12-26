@@ -3,7 +3,7 @@
 import { AdminLayout } from '@/components/layout/admin-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Activity, Brain, Users, Server } from 'lucide-react';
-import { AreaChart, Area, LineChart, Line, BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 
 const PLATFORM_USAGE = [
   { day: 'Mon', predictions: 820, logins: 4100 }, { day: 'Tue', predictions: 850, logins: 4250 },

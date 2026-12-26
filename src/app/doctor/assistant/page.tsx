@@ -8,17 +8,17 @@ export default function DoctorAssistantPage() {
     <DoctorLayout>
       <div className="max-w-6xl mx-auto space-y-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Clinical AI Co-pilot</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Clinical Assistant</h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            Ontology-grounded clinical decision support, EHR cohort telemetry, and real-time guideline intelligence.
+            Evidence-based clinical decision support, patient record summaries, and cardiology guideline reference.
           </p>
         </div>
         
         <RagChat 
           userType="doctor"
-          initialGreeting="Clinical AI Co-pilot active. Grounded in ACC/AHA, ESC, ADA clinical practice ontologies, Prisma EHR records, and CardioAI multi-center ensemble telemetry. How may I assist your diagnostic or treatment triage today?"
+          initialGreeting="Clinical Assistant ready. Grounded in ACC/AHA, ESC, and ADA cardiology guidelines and your patient records. How can I help with a patient assessment or guideline question today?"
           suggestedPrompts={[
-            "Summarize the latest cohort patient assessment.",
+            "Summarize the latest patient assessment.",
             "What are the latest 2024 ESC guidelines for hypertension?",
             "What is CardioAI model accuracy, AUC, and stacking architecture?",
             "What are the guideline recommendations for SGLT2 inhibitors in diabetes with CVD?"

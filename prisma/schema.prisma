@@ -35,6 +35,7 @@ model User {
   role             String   @default("patient") // patient, doctor, management, admin
   phone            String?
   avatar           String?
+  tokenVersion     Int      @default(0)
   isActive         Boolean  @default(true)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
@@ -155,6 +156,8 @@ model PredictionRecord {
   confidence       Float    // risk probability (0.0 to 1.0)
   riskLevel        String   @default("low") // low, medium, high
   modelUsed        String   @default("stacking")
+  reviewedAt       DateTime?
+  reviewedBy       String?
   clinicalNotes    String?
   
   createdAt        DateTime @default(now())
@@ -166,6 +169,7 @@ model PredictionRecord {
 }
 
 model Appointment {
+  revision         Int      @default(0)
   id               String   @id @default(uuid())
   patientId        String
   patient          PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
@@ -235,6 +239,9 @@ model ECGRecord {
   riskLevel        String   @default("low") // low, medium, high, critical
   confidence       Float    // 0.0 - 100.0
   probabilities    Json?    // Detailed probability map
+  reviewedAt       DateTime?
+  reviewedBy       String?
+  aiRecommendation String?
   clinicalNotes    String?
   leadDataPreview  Json?    // Decimated 12-lead points for chart reload
 

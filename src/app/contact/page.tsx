@@ -1,15 +1,12 @@
 'use client';
 
+import { benchmark, clinicalMetrics } from '@/lib/clinical-metrics';
 import * as React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Mail, Phone, MapPin, Clock, Send, CheckCircle2, MessageSquare,
-  Activity, Building2, User, ChevronDown, ChevronUp, ShieldCheck
-} from 'lucide-react';
+import { Mail, Phone, MapPin, Clock, Send, CheckCircle2, MessageSquare, Activity, Building2, User, ChevronDown, ChevronUp } from 'lucide-react';
 
 const CONTACT_TYPES = [
   { icon: User, label: 'Patient Support', desc: 'Queries regarding self-assessment triage or personal records.' },
@@ -25,7 +22,7 @@ const FAQ = [
   },
   {
     q: 'What is the empirical accuracy of the Stacking Ensemble?',
-    a: 'The calibrated Stacking Ensemble (combining regularized XGBoost, LightGBM, and Cost-Sensitive Random Forest) achieves 94.54% classification accuracy and 0.958 ROC-AUC evaluated on held-out test data across 1,190 patients from 5 standardized cohorts.',
+    a: `The stacking ensemble recorded ${clinicalMetrics.accuracy} held-out accuracy and ${benchmark('stacking').auc} ROC-AUC. Cross-validation accuracy was ${clinicalMetrics.cv_accuracy}.`,
   },
   {
     q: 'How is patient demographic and biomarker privacy maintained?',
@@ -46,9 +43,27 @@ export default function ContactPage() {
   const [selectedType, setSelectedType] = React.useState(0);
   const [openFaq, setOpenFaq] = React.useState<number | null>(0);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [sending, setSending] = React.useState(false);
+  const [submitError, setSubmitError] = React.useState('');
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (sending) return;
+    setSending(true);
+    setSubmitError('');
+    const fields = Object.fromEntries(new FormData(e.currentTarget));
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...fields, category: CONTACT_TYPES[selectedType].label }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.saved) throw new Error(result.error);
+      setSubmitted(true);
+    } catch {
+      setSubmitError('Your message was not confirmed. Check the fields and try again.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -91,7 +106,7 @@ export default function ContactPage() {
 
           <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
             <Clock className="h-4 w-4 text-primary mb-2" />
-            <div className="font-semibold text-xs text-foreground font-sans">Response Horizon</div>
+            <div className="font-semibold text-xs text-foreground font-sans">Response Time</div>
             <div className="text-[11px] text-muted-foreground mt-0.5">Within 24 business hours</div>
           </div>
         </div>
@@ -100,7 +115,7 @@ export default function ContactPage() {
           {/* Left: Message Dispatch Form */}
           <div className="lg:col-span-7">
             <h2 className="text-base font-bold text-foreground mb-4 font-sans">
-              Dispatch Written Inquiry
+              Send a Message
             </h2>
 
             {/* Type selector */}
@@ -127,12 +142,12 @@ export default function ContactPage() {
               <Card className="border-border bg-muted/30">
                 <CardContent className="p-8 text-center">
                   <CheckCircle2 className="h-10 w-10 text-emerald-600 dark:text-emerald-400 mx-auto mb-3" />
-                  <h3 className="text-base font-bold text-foreground mb-1">Inquiry Dispatched Successfully</h3>
+                  <h3 className="text-base font-bold text-foreground mb-1">Message Sent Successfully</h3>
                   <p className="text-xs text-muted-foreground max-w-sm mx-auto leading-relaxed">
-                    Your correspondence has been forwarded to the RVITM Clinical Systems Group. We will reply to your registered contact address shortly.
+                    Your inquiry has been saved for the CardioAI team.
                   </p>
                   <Button variant="outline" size="sm" className="mt-5 text-xs" onClick={() => setSubmitted(false)}>
-                    Send Additional Message
+                    Send Another Message
                   </Button>
                 </CardContent>
               </Card>
@@ -143,36 +158,37 @@ export default function ContactPage() {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5">
                         <Label className="text-xs font-medium">First Name</Label>
-                        <Input placeholder="Dr. Jennifer" required className="h-9 text-xs" />
+                        <Input name="firstName" placeholder="Dr. Jennifer" required className="h-9 text-xs" />
                       </div>
                       <div className="space-y-1.5">
                         <Label className="text-xs font-medium">Last Name</Label>
-                        <Input placeholder="Vance" required className="h-9 text-xs" />
+                        <Input name="lastName" placeholder="Vance" required className="h-9 text-xs" />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium">Institutional Email Address</Label>
-                      <Input type="email" placeholder="j.vance@medicalcenter.org" required className="h-9 text-xs" />
+                      <Input type="email" name="email" placeholder="j.vance@medicalcenter.org" required className="h-9 text-xs" />
                     </div>
 
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium">Affiliation or Department (Optional)</Label>
-                      <Input placeholder="Department of Cardiology, City Hospital" className="h-9 text-xs" />
+                      <Input name="affiliation" placeholder="Department of Cardiology, City Hospital" className="h-9 text-xs" />
                     </div>
 
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium">Detailed Inquiry or Clinical Request</Label>
-                      <textarea
+                      <textarea name="message" maxLength={5000}
                         className="w-full min-h-[120px] rounded-md border border-input bg-card px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-ring/40 resize-none text-foreground placeholder:text-muted-foreground"
                         placeholder="Please describe your research scope, patient population, or integration request..."
                         required
                       />
                     </div>
 
-                    <Button type="submit" className="w-full h-9 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md shadow-xs gap-1.5">
+                    {submitError && <p role="alert">{submitError}</p>}
+                    <Button disabled={sending} type="submit" className="w-full h-9 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md shadow-xs gap-1.5">
                       <Send className="h-3.5 w-3.5" />
-                      <span>Transmit Clinical Inquiry</span>
+                      <span>{sending ? 'Saving...' : 'Send Message'}</span>
                     </Button>
                   </form>
                 </CardContent>
@@ -222,10 +238,6 @@ export default function ContactPage() {
                 CA-17, 36th Cross Road, 8th Block, Jayanagar<br />
                 Bengaluru 560076, Karnataka, India
               </p>
-              <div className="pt-2 border-t border-border flex items-center gap-2 text-[10px] font-mono text-muted-foreground">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>INSTITUTIONAL IRB CODE: RVITM-CARDIOAI-2025</span>
-              </div>
             </div>
           </div>
         </div>

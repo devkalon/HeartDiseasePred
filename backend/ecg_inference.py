@@ -90,14 +90,16 @@ class ECGDualInferenceService:
     # MODEL 1: 12-LEAD CLINICAL & RHYTHM PREDICTION
     # -------------------------------------------------------------
     def predict_12lead(self, content_or_signal, filename: str = "ECG-File", is_raw_signal: bool = False) -> Dict[str, Any]:
-        self._load()
         if not self.model1:
-            raise RuntimeError("Model 1 (12-lead ResNet) is not ready.")
+            raise RuntimeError("Model 1 (12-lead ResNet) is not loaded.")
 
         if is_raw_signal:
             raw_arr = np.array(content_or_signal, dtype=np.float32)
         else:
             raw_arr = parse_ecg_bytes(content_or_signal, filename)
+
+        if raw_arr.size == 0 or not np.isfinite(raw_arr).all():
+            raise ValueError("ECG signal is empty or contains non-finite values.")
 
         norm_tensor, display_leads = preprocess_ecg_signal(raw_arr)
 
@@ -105,6 +107,9 @@ class ECGDualInferenceService:
         with torch.no_grad():
             logits = self.model1(inp)
             probs = torch.sigmoid(logits)[0].cpu().numpy()
+
+        if not np.isfinite(probs).all() or np.any(probs < 0.0) or np.any(probs > 1.0):
+            raise RuntimeError("ECG model produced invalid probability outputs.")
 
         prob_dict = {cls_name: round(float(probs[i]), 4) for i, cls_name in enumerate(self.model1_classes)}
 
@@ -142,6 +147,7 @@ class ECGDualInferenceService:
 
         return {
             "modality": "12lead",
+            "warning": "Research only. Low hypertrophy recall on internal evaluation.",
             "source": filename,
             "primary_diagnosis": primary,
             "diagnosis_title": self.model1_descriptions.get(primary, primary),
@@ -159,11 +165,12 @@ class ECGDualInferenceService:
     # MODEL 2: WEARABLE & HOLTER SINGLE-BEAT PREDICTION
     # -------------------------------------------------------------
     def predict_beat(self, beat_waveform: list[float], source_name: str = "Ambulatory Lead") -> Dict[str, Any]:
-        self._load()
         if not self.model2:
-            raise RuntimeError("Model 2 (Wearable Beat Classifier) is not ready.")
+            raise RuntimeError("Model 2 (Wearable Beat Classifier) is not loaded.")
 
         arr = np.array(beat_waveform, dtype=np.float32)
+        if arr.size == 0 or not np.isfinite(arr).all():
+            raise ValueError("Heartbeat waveform is empty or contains non-finite values.")
         if len(arr) != 128:
             # Resample to 128
             from scipy import signal as scipy_signal

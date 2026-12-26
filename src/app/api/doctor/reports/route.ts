@@ -1,35 +1,36 @@
+import {reportPage,pageSize} from "@/lib/report-page";
+import {ZodError} from "zod";
 import { NextResponse, NextRequest } from "next/server";
 import prisma from "@/lib/db";
-import { verifyToken } from "@/lib/auth";
+import { requireAuth } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const token = req.cookies.get("token")?.value;
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    const payload = await verifyToken(token);
-    if (!payload || !["doctor", "admin", "management"].includes(payload.role)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    const auth = await requireAuth(req, ["doctor"]);
+    if (auth.error) return auth.error;
+
+    const doctor = auth.user;
+    if (!doctor.administrationId) {
+      return NextResponse.json({ reports: [], records: [], ecgRecords: [] });
     }
 
-    const records = await prisma.predictionRecord.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 20,
-      include: {
+    const org = doctor.administrationId;
+    const query = {
+      where: {
         user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
+          isActive: true, role: "patient", administrationId: org, patientProfile: {
+            administrationId: org, administration: { status: "active" }, assignedDoctor: { userId: doctor.id, administrationId: org }
+          }
+        }
       },
-    });
+      ...reportPage(req.nextUrl), include: { user: { select: { id: true, name: true, email: true } } }
+    };
+    const records = await prisma.predictionRecord.findMany(query);
+    const ecgRecords = await prisma.eCGRecord.findMany({ ...query, omit: { leadDataPreview: true } });
 
-    const reports = records.map((rec) => ({
+    const reports = records.slice(0,pageSize).map((rec) => ({
       id: rec.id,
       patient: rec.user.name || "Anonymous Patient",
       patientEmail: rec.user.email,
@@ -56,8 +57,10 @@ export async function GET(req: NextRequest) {
       },
     }));
 
-    return NextResponse.json({ reports });
+    return NextResponse.json({ reports, records:records.slice(0,pageSize),ecgRecords:ecgRecords.slice(0,pageSize),
+      more:records.length>pageSize||ecgRecords.length>pageSize });
   } catch (err) {
+    if(err instanceof ZodError)return NextResponse.json({error:"Invalid page"},{status:400});
     console.error("[api/doctor/reports] Error:", err);
     return NextResponse.json({ error: "Failed to fetch reports" }, { status: 500 });
   }
