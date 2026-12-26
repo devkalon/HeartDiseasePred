@@ -41,12 +41,13 @@ class RegressionTests(unittest.TestCase):
     def test_contributions(self):
         for name in ("stacking_ensemble", "xgboost", "random_forest", "lightgbm"):
             model = joblib.load(Path(__file__).parent / "models" / (name + ".pkl"))
-            x = np.linspace(-1, 1, 11)[None, :]
+            x = np.linspace(-1, 1, 13)[None, :]
+            x[0, 5] = 0  # Same as the reference, so this contribution must be zero.
             pos = list(model.classes_).index(1)
             probability = model.predict_proba(x)[0, pos]
             result = explain(model, x, pos, probability)
             self.assertAlmostEqual(result["baseline"] + sum(result["contributions"].values()), probability, places=6)
-            self.assertEqual(result["contributions"]["Fasting blood sugar"], 0)
+            self.assertAlmostEqual(result["contributions"]["Fasting blood sugar"], 0, places=12)
 
 
 if __name__ == "__main__":

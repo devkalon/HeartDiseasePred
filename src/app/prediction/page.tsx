@@ -615,7 +615,7 @@ export default function PredictionPage() {
               <div className="flex items-center justify-between pb-2 border-b border-border">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-foreground font-mono flex items-center gap-2">
                   <Activity className="h-4 w-4 text-primary" />
-                  Standardized Clinical Biomarker Matrix (11 Inputs)
+                  Standardized Clinical Biomarker Matrix (13 Inputs)
                 </h2>
                 <span className="text-[11px] font-mono text-muted-foreground">All Fields Clinically Mandatory</span>
               </div>

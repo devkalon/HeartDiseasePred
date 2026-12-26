@@ -5,6 +5,7 @@ Uses FastAPI TestClient against `main.app` with real 13-feature and ECG models.
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ["ML_API_KEY"] = "test-ml-api-key-2026"
@@ -34,6 +35,15 @@ VALID_PAYLOAD = {
 
 
 def run():
+    # Loading can succeed while the first transform fails across sklearn versions.
+    with patch("sklearn.impute.SimpleImputer.transform", side_effect=AttributeError("_fill_dtype")):
+        try:
+            with TestClient(app):
+                raise AssertionError("An incompatible pipeline must never become ready")
+        except RuntimeError as exc:
+            assert "Clinical inference startup check failed" in str(exc)
+            assert isinstance(exc.__cause__, AttributeError)
+
     with TestClient(app) as client:
         # 1. Health check
         r = client.get("/health")

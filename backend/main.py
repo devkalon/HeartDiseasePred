@@ -59,7 +59,13 @@ async def lifespan(app: FastAPI):
             MODELS[key] = joblib.load(path)
         except Exception as exc:
             raise RuntimeError(f"Failed to load required model {rel}: {exc}") from exc
-    logger.info("Clinical models loaded (Stacking Ensemble = production)")
+    # Deserialization alone can succeed with an incompatible sklearn runtime.
+    try:
+        verify_clinical_pipeline()
+    except Exception as exc:
+        MODELS.clear()
+        raise RuntimeError("Clinical inference startup check failed. Check model and dependency versions.") from exc
+    logger.info("Clinical prediction startup check passed")
 
     # === Unified ECG Models (optional — missing is a warning, not fatal) ===
     try:
@@ -206,6 +212,20 @@ def health():
 @app.post("/api/v1/predict", response_model=PredictionResponse,
           dependencies=[Depends(require_api_key)])
 def predict_clinical(request: ClinicalPredictionRequest):
+    return _clinical_inference(request, include_explanation=True)
+
+
+def verify_clinical_pipeline():
+    # Synthetic input only. No patient records are read or stored.
+    sample = ClinicalPredictionRequest(
+        age=51, sex=0, chest_pain_type=2, resting_bp=125, cholesterol=199,
+        fasting_blood_sugar=0, resting_ecg=0, max_heart_rate=145,
+        exercise_angina=0, oldpeak=1.0, st_slope=2, ca=0, thal=1,
+    )
+    _clinical_inference(sample, include_explanation=False)
+
+
+def _clinical_inference(request: ClinicalPredictionRequest, *, include_explanation: bool):
     """Clinical heart disease risk estimation using all 13 UCI parameters."""
     if 'scaler' not in MODELS or 'imputer' not in MODELS:
         raise HTTPException(status_code=503, detail="Clinical models not loaded.")
@@ -254,11 +274,12 @@ def predict_clinical(request: ClinicalPredictionRequest):
         'lgbm': 'LightGBM',
         'stacking': 'Stacking Ensemble',
     }
-    try:
-        explanation = explain(model, features_scaled, pos_idx, risk_prob)
-    except Exception:
-        logger.exception("Clinical explanation unavailable")
-        explanation = None
+    explanation = None
+    if include_explanation:
+        try:
+            explanation = explain(model, features_scaled, pos_idx, risk_prob)
+        except Exception:
+            logger.exception("Clinical explanation unavailable")
     return PredictionResponse(
         explanation=explanation,
         has_disease=bool(prediction),
