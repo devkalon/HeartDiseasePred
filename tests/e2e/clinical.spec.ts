@@ -61,10 +61,8 @@ test("assigned care workflow and live alerts", async ({ browser }) => {
     expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
     await d.goto("/doctor/messages");
     await p.goto("/patient/messages");
-    await expect(p.getByRole("textbox", { name: "Message", exact: true })).toBeVisible();
-    await d.getByRole("textbox", { name: "Message", exact: true }).fill("Follow-up scheduled");
-    await d.getByRole("button", { name: "Send", exact: true }).click();
-    await expect(p.getByRole("log")).toContainText("Follow-up scheduled", { timeout: 10000 });
+    await expect(p).toHaveURL(/patient\/dashboard$/);
+    await expect(d).toHaveURL(/doctor\/dashboard$/);
     await p.goto("/prediction");
     await p.getByText("12-Lead ECG Analysis", { exact: true }).click();
     await p.getByText("Wearable & Holter Monitor").click({ timeout: 5000 });

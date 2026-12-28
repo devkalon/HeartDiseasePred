@@ -1,8 +1,8 @@
 import type { UserRole } from '@/types';
 
 export const APP_NAME = 'CardioAI';
-export const APP_TAGLINE = 'Early Cardiovascular Risk Assessment & Clinical Decision Support.';
-export const APP_DESCRIPTION = 'Clinical cardiovascular risk assessment combining patient health metrics, ECG analysis, and clear, evidence-based care guidance.';
+export const APP_TAGLINE = 'Heart risk assessments and ECG reports.';
+export const APP_DESCRIPTION = 'Check your heart risk, view ECG results and manage appointments with your doctor.';
 
 // API
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
@@ -32,7 +32,6 @@ export const ROUTES = {
   PATIENT_DASHBOARD: '/patient/dashboard',
   PATIENT_HISTORY: '/patient/history',
   PATIENT_REPORTS: '/patient/reports',
-  PATIENT_RECOMMENDATIONS: '/patient/recommendations',
   PATIENT_PROFILE: '/patient/profile',
   PATIENT_SETTINGS: '/patient/settings',
   PATIENT_APPOINTMENTS: '/patient/appointments',
@@ -41,10 +40,9 @@ export const ROUTES = {
   DOCTOR_DASHBOARD: '/doctor/dashboard',
   DOCTOR_PATIENTS: '/doctor/patients',
   DOCTOR_REPORTS: '/doctor/reports',
-  DOCTOR_ANALYTICS: '/doctor/analytics',
   DOCTOR_APPOINTMENTS: '/doctor/appointments',
-  DOCTOR_MESSAGES: '/doctor/messages',
   DOCTOR_PROFILE: '/doctor/profile',
+  DOCTOR_SETTINGS: '/doctor/settings',
 
   // Management
   MANAGEMENT_DASHBOARD: '/management/dashboard',
@@ -83,8 +81,8 @@ export const DASHBOARD_ROUTES: Record<UserRole, string> = {
 // Navigation
 export const NAV_LINKS = [
   { label: 'Home', href: ROUTES.HOME },
-  { label: 'Risk Simulator', href: '/#simulator' },
-  { label: 'Prediction', href: ROUTES.PREDICTION },
+  { label: 'Try an example', href: '/#simulator' },
+  { label: 'Risk assessment', href: ROUTES.PREDICTION },
   { label: 'Dashboard', href: '#', isDashboard: true },
   { label: 'About', href: ROUTES.ABOUT },
   { label: 'Contact', href: ROUTES.CONTACT },
@@ -93,10 +91,9 @@ export const NAV_LINKS = [
 // Sidebar menus
 export const PATIENT_SIDEBAR = [
   { label: 'Dashboard', href: ROUTES.PATIENT_DASHBOARD, icon: 'LayoutDashboard' },
-  { label: 'Prediction', href: ROUTES.PREDICTION, icon: 'Brain' },
+  { label: 'Risk assessment', href: ROUTES.PREDICTION, icon: 'Brain' },
   { label: 'History', href: ROUTES.PATIENT_HISTORY, icon: 'History' },
   { label: 'Reports', href: ROUTES.PATIENT_REPORTS, icon: 'FileText' },
-  { label: 'Recommendations', href: ROUTES.PATIENT_RECOMMENDATIONS, icon: 'Lightbulb' },
   { label: 'Appointments', href: ROUTES.PATIENT_APPOINTMENTS, icon: 'Calendar' },
   { label: 'Profile', href: ROUTES.PATIENT_PROFILE, icon: 'User' },
   { label: 'Settings', href: ROUTES.PATIENT_SETTINGS, icon: 'Settings' },
@@ -106,10 +103,9 @@ export const DOCTOR_SIDEBAR = [
   { label: 'Dashboard', href: ROUTES.DOCTOR_DASHBOARD, icon: 'LayoutDashboard' },
   { label: 'Patients', href: ROUTES.DOCTOR_PATIENTS, icon: 'Users' },
   { label: 'Reports', href: ROUTES.DOCTOR_REPORTS, icon: 'FileText' },
-  { label: 'Analytics', href: ROUTES.DOCTOR_ANALYTICS, icon: 'BarChart3' },
   { label: 'Appointments', href: ROUTES.DOCTOR_APPOINTMENTS, icon: 'Calendar' },
-  { label: 'Messages', href: ROUTES.DOCTOR_MESSAGES, icon: 'MessageSquare' },
-  { label: 'Profile', href: ROUTES.DOCTOR_PROFILE, icon: 'User' },
+  { label: 'My Profile', href: ROUTES.DOCTOR_PROFILE, icon: 'User' },
+  { label: 'Settings', href: ROUTES.DOCTOR_SETTINGS, icon: 'Settings' },
 ];
 
 export const MANAGEMENT_SIDEBAR = [
@@ -131,7 +127,7 @@ export const ADMIN_SIDEBAR = [
   { label: 'Doctors', href: ROUTES.ADMIN_DOCTORS, icon: 'Stethoscope' },
   { label: 'Patients', href: ROUTES.ADMIN_PATIENTS, icon: 'UserCheck' },
   { label: 'Management', href: ROUTES.ADMIN_MANAGEMENT, icon: 'Building2' },
-  { label: 'AI Models', href: ROUTES.ADMIN_MODELS, icon: 'Brain' },
+  { label: 'Models', href: ROUTES.ADMIN_MODELS, icon: 'Brain' },
   { label: 'Datasets', href: ROUTES.ADMIN_DATASETS, icon: 'Database' },
   { label: 'Logs', href: ROUTES.ADMIN_LOGS, icon: 'ScrollText' },
   { label: 'Analytics', href: ROUTES.ADMIN_ANALYTICS, icon: 'BarChart3' },

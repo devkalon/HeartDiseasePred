@@ -54,7 +54,7 @@ export function useCloudSettings<T extends Record<string, boolean>>(
       }
       return true;
     } catch {
-      setError('Settings were not confirmed in the cloud. Please retry.');
+      setError('We couldn’t save your settings. Please try again.');
       return false;
     }
   }

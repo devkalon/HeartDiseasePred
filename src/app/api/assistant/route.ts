@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
     const auth = await optionalAuth(req);
     if (auth.error) return auth.error;
     const session = auth.user;
+    if (session?.role === "patient") return forbidden(session.id, "Assistant unavailable.");
     const subject = session?.id || getClientIp(req);
     const limited = await checkRateLimit("assistant:"+(subject || "guest"), subject ? 30 : 300, 60000);
     if(limited) return limited;
@@ -90,36 +91,7 @@ export async function POST(req: NextRequest) {
     // 5A. Patient-Specific EHR Retrieval
     if (route.requiresEhr || route.category === "combined") {
       if (session && userId) {
-        if (session.role === "patient") {
-          // Strictly own records only
-          const profile = await prisma.patientProfile.findUnique({
-            where: { userId },
-            include: {
-              predictions: {
-                orderBy: { createdAt: "desc" },
-                take: 3,
-              },
-            },
-          });
-
-          if (profile) {
-            const latestPred = profile.predictions[0];
-            ehrContext = `Patient EHR (ID: ${profile.id.slice(0, 8)}): Age ${profile.age || 'N/A'}, Gender ${profile.gender || 'N/A'}, Baseline Health Score: ${profile.healthScore}/100, Clinical Status: ${profile.status}.`;
-            if (latestPred) {
-              ehrContext += ` Most Recent Assessment (${latestPred.createdAt.toISOString().split('T')[0]}): Risk Level ${latestPred.riskLevel.toUpperCase()}, Calculated Risk Probability ${(latestPred.confidence * 100).toFixed(1)}%, Resting BP ${latestPred.trestbps} mmHg, Serum Cholesterol ${latestPred.chol} mg/dL, Fasting Blood Sugar >120: ${latestPred.fbs ? 'Yes' : 'No'}, ST Depression (oldpeak): ${latestPred.oldpeak} mm.`;
-            }
-            citations.push({
-              title: `Patient Electronic Health Record #${profile.id.slice(0, 8)}`,
-              publisher: "CardioAI Clinical Record",
-              publicationDate: profile.updatedAt.toISOString().split('T')[0],
-              retrievedAt: new Date().toISOString(),
-              evidenceSnippet: ehrContext,
-              tier: "Authorized Patient EHR",
-            });
-          } else {
-            ehrContext = "Patient profile has not yet been completed in the institutional registry.";
-          }
-        } else if (session.role === "doctor") {
+        if (session.role === "doctor") {
           // Doctor: strictly assigned active patients within their organization
           if (targetPatientUserId) {
             const access = await canDoctorAccessPatient(session, targetPatientUserId);

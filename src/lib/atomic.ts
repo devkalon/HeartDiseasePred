@@ -14,7 +14,9 @@ export async function serial<T>(work: (tx: Tx) => Promise<T>) {
   for (let attempt = 0; ; attempt++) {
     try {
       return await prisma.$transaction(async tx => work(tx), {
-        isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 15000
+        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        maxWait: 15000,
+        timeout: 20000,
       });
     } catch (error) {
       const e = error as Prisma.PrismaClientKnownRequestError;

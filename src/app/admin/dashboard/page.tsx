@@ -52,7 +52,7 @@ export default function AdminDashboard() {
       <AdminLayout>
         <div className="flex flex-col items-center justify-center min-h-[400px] gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-xs font-mono text-muted-foreground">Loading system overview and service health...</p>
+          <p className="text-xs text-muted-foreground">Loading system overview and service health...</p>
         </div>
       </AdminLayout>
     );
@@ -75,15 +75,15 @@ export default function AdminDashboard() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
-                System Administration &bull; Security &amp; Infrastructure
+              <span className="text-xs font-medium text-muted-foreground font-semibold">
+                Administration
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground font-sans">
-              CardioAI Infrastructure Console
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground font-sans">
+              System overview
             </h1>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Real-time server telemetry, database connection pool, and model performance metrics
+              Check service availability, accounts and assessment activity.
             </p>
           </div>
 
@@ -91,13 +91,13 @@ export default function AdminDashboard() {
             <Link href="/admin/server">
               <Button size="sm" variant="outline" className="h-8 text-xs font-semibold gap-1.5">
                 <Server className="h-3.5 w-3.5" />
-                <span>Server Health</span>
+                <span>Service status</span>
               </Button>
             </Link>
             <Link href="/admin/models">
               <Button size="sm" className="h-8 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5">
                 <Brain className="h-3.5 w-3.5" />
-                <span>AI Models</span>
+                <span>Models</span>
               </Button>
             </Link>
           </div>
@@ -108,14 +108,14 @@ export default function AdminDashboard() {
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-4">
               <div className="flex items-center justify-between text-muted-foreground mb-1">
-                <span className="text-[11px] font-mono uppercase font-semibold">Database Records</span>
+                <span className="text-xs font-medium font-semibold">Users</span>
                 <Database className="h-4 w-4 text-primary" />
               </div>
-              <div className="text-2xl font-bold tracking-tight text-foreground font-mono tabular-metrics">
+              <div className="text-2xl font-semibold tracking-tight text-foreground font-mono tabular-metrics">
                 {(analytics?.users.patients ?? 0) + (analytics?.users.doctors ?? 0) + (analytics?.users.administrators ?? 0) + (analytics?.users.management ?? 0)}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">
-                Verified database user rows
+              <div className="text-xs text-muted-foreground mt-1">
+                Registered accounts
               </div>
             </CardContent>
           </Card>
@@ -123,14 +123,14 @@ export default function AdminDashboard() {
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-4">
               <div className="flex items-center justify-between text-muted-foreground mb-1">
-                <span className="text-[11px] font-mono uppercase font-semibold">Total Inferences</span>
+                <span className="text-xs font-medium font-semibold">Assessments</span>
                 <Brain className="h-4 w-4 text-purple-600 dark:text-purple-400" />
               </div>
-              <div className="text-2xl font-bold tracking-tight text-foreground font-mono tabular-metrics">
+              <div className="text-2xl font-semibold tracking-tight text-foreground font-mono tabular-metrics">
                 {analytics?.predictions.total ?? 0}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">
-                Verified prediction records
+              <div className="text-xs text-muted-foreground mt-1">
+                Saved results
               </div>
             </CardContent>
           </Card>
@@ -138,13 +138,13 @@ export default function AdminDashboard() {
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-4">
               <div className="flex items-center justify-between text-muted-foreground mb-1">
-                <span className="text-[11px] font-mono uppercase font-semibold">Postgres Latency</span>
+                <span className="text-xs font-medium font-semibold">Database response time</span>
                 <Activity className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               </div>
-              <div className="text-2xl font-bold tracking-tight text-foreground font-mono tabular-metrics">
+              <div className="text-2xl font-semibold tracking-tight text-foreground font-mono tabular-metrics">
                 {serverInfo?.dbLatencyMs !== undefined ? `${serverInfo.dbLatencyMs}ms` : 'Unavailable'}
               </div>
-              <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1">
+              <div className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1">
                 {serverInfo?.dbStatus === 'healthy' ? 'Operational' : 'Degraded'}
               </div>
             </CardContent>
@@ -153,14 +153,14 @@ export default function AdminDashboard() {
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-4">
               <div className="flex items-center justify-between text-muted-foreground mb-1">
-                <span className="text-[11px] font-mono uppercase font-semibold">Model Accuracy</span>
+                <span className="text-xs font-medium font-semibold">Model Accuracy</span>
                 <Shield className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               </div>
-              <div className="text-2xl font-bold tracking-tight text-foreground font-mono tabular-metrics">
+              <div className="text-2xl font-semibold tracking-tight text-foreground font-mono tabular-metrics">
                 {modelsData?.accuracy || clinicalMetrics.accuracy}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">
-                Verified Stacking Test Metric
+              <div className="text-xs text-muted-foreground mt-1">
+                Accuracy on test records
               </div>
             </CardContent>
           </Card>
@@ -171,11 +171,11 @@ export default function AdminDashboard() {
           {/* Real Services Telemetry */}
           <Card className="border-border bg-card shadow-xs">
             <CardHeader className="border-b border-border/70 pb-3 flex flex-row items-center justify-between">
-              <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center gap-2">
+              <CardTitle className="text-xs font-medium font-semibold flex items-center gap-2">
                 <Server className="h-4 w-4 text-primary" />
-                Live Architecture Subsystems
+                Services
               </CardTitle>
-              <Badge variant="outline" className="text-[10px] font-mono text-emerald-600">
+              <Badge variant="outline" className="text-xs text-emerald-600">
                 ACTIVE
               </Badge>
             </CardHeader>
@@ -184,13 +184,13 @@ export default function AdminDashboard() {
                 <div key={idx} className="p-3 rounded-lg border border-border bg-muted/20 flex items-center justify-between text-xs">
                   <div>
                     <div className="font-semibold text-foreground">{svc.name}</div>
-                    <div className="text-[11px] text-muted-foreground">{svc.details}</div>
+                    <div className="text-xs text-muted-foreground">{svc.details}</div>
                   </div>
                   <div className="text-right">
-                    <Badge variant={svc.status === 'healthy' ? 'outline' : 'destructive'} className="text-[10px] font-mono uppercase">
+                    <Badge variant={svc.status === 'healthy' ? 'outline' : 'destructive'} className="text-xs font-medium">
                       {svc.status}
                     </Badge>
-                    <div className="text-[10px] text-muted-foreground font-mono mt-0.5">{svc.latency}</div>
+                    <div className="text-xs text-muted-foreground font-mono mt-0.5">{svc.latency}</div>
                   </div>
                 </div>
               ))}
@@ -200,12 +200,12 @@ export default function AdminDashboard() {
           {/* User Distribution */}
           <Card className="border-border bg-card shadow-xs">
             <CardHeader className="border-b border-border/70 pb-3 flex flex-row items-center justify-between">
-              <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center gap-2">
+              <CardTitle className="text-xs font-medium font-semibold flex items-center gap-2">
                 <Users className="h-4 w-4 text-primary" />
-                Database User Breakdown
+                Accounts by role
               </CardTitle>
-              <Badge variant="outline" className="text-[10px] font-mono">
-                LIVE REGISTRY
+              <Badge variant="outline" className="text-xs">
+                Accounts
               </Badge>
             </CardHeader>
             <CardContent className="p-4 space-y-3">

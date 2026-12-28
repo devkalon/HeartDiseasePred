@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {slotMinutes} from "../src/lib/appointment-time";
+import {availableSlots,clinicClock,slotMinutes} from "../src/lib/appointment-time";
 import {destination} from "../src/lib/auth-flow";
 import {preprocessInput,preprocess} from "../src/lib/preprocess";
 import {reportPage,pageSize} from "../src/lib/report-page";
@@ -40,4 +40,11 @@ test("forwarded IP is used only behind a configured proxy",()=>{
     if(previous===undefined)delete process.env.TRUST_PROXY;
     else process.env.TRUST_PROXY=previous;
   }
+});
+
+test("clinic date and slots use local midnight and ignore occupied or elapsed times", () => {
+  const time = clinicClock("Asia/Kolkata", new Date("2031-01-01T18:30:00Z"));
+  assert.deepEqual(time, { day: "2031-01-02", minutes: 0 });
+  assert.deepEqual(availableSlots("2031-01-01", [], time), []);
+  assert.deepEqual(availableSlots(time.day, [{ time: "15:00" }], { ...time, minutes: 840 }), ["04:00 PM"]);
 });

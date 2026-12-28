@@ -149,7 +149,7 @@ export default function PatientOnboardingPage() {
     setError(null);
 
     if (!name.trim()) {
-      setError('Full legal name is required.');
+      setError('Enter your full name.');
       setIsSubmitting(false);
       return;
     }
@@ -209,14 +209,14 @@ export default function PatientOnboardingPage() {
               Cardio<span className="text-primary font-bold">AI</span>
             </span>
           </Link>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-mono text-primary font-semibold">
-            <Sparkles className="h-3.5 w-3.5" /> Initial Patient Onboarding
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs text-primary font-semibold">
+            <Sparkles className="h-3.5 w-3.5" /> Getting started
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-            Complete Your Clinical Profile
+            Set up your health profile
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            Welcome to CardioAI. Please share a few basic health details so we can personalize your cardiovascular risk assessment and set up your health profile.
+          <p className="text-sm sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
+            Tell us a little about yourself. We’ll use these details to set up your health profile.
           </p>
         </div>
 
@@ -233,14 +233,14 @@ export default function PatientOnboardingPage() {
             <CardHeader className="py-4 px-6 border-b border-border/70 bg-muted/20">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <User className="h-4 w-4 text-primary" />
-                1. Patient Identity &amp; Demographics
+                1. About you
               </CardTitle>
             </CardHeader>
             <CardContent className="p-6 space-y-5">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="name" className="text-xs font-medium text-foreground">
-                    Full Legal Name <span className="text-primary">*</span>
+                  <Label htmlFor="name" className="text-sm font-medium text-foreground">
+                    Full name <span className="text-primary">*</span>
                   </Label>
                   <Input
                     id="name"
@@ -251,13 +251,13 @@ export default function PatientOnboardingPage() {
                     required
                     className="h-10 text-xs rounded-xl"
                   />
-                  <span className="text-[10px] text-muted-foreground block">
-                    Fetched from your authentication account
+                  <span className="text-xs text-muted-foreground block">
+                    From your account
                   </span>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="email" className="text-xs font-medium text-foreground">
+                  <Label htmlFor="email" className="text-sm font-medium text-foreground">
                     Email Address
                   </Label>
                   <div className="relative">
@@ -267,9 +267,9 @@ export default function PatientOnboardingPage() {
                       value={email}
                       readOnly
                       disabled
-                      className="h-10 text-xs rounded-xl bg-muted/60 text-muted-foreground cursor-not-allowed pr-20"
+                      className="h-10 text-sm rounded-xl bg-muted/60 text-muted-foreground cursor-not-allowed pr-20"
                     />
-                    <Badge variant="outline" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono border-emerald-500/30 text-emerald-600 bg-emerald-500/10">
+                    <Badge variant="outline" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs border-emerald-500/30 text-emerald-600 bg-emerald-500/10">
                       Verified
                     </Badge>
                   </div>
@@ -278,7 +278,7 @@ export default function PatientOnboardingPage() {
 
               <div className="grid sm:grid-cols-3 gap-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="dob" className="text-xs font-medium text-foreground">
+                  <Label htmlFor="dob" className="text-sm font-medium text-foreground">
                     Date of Birth <span className="text-primary">*</span>
                   </Label>
                   <Input
@@ -287,12 +287,12 @@ export default function PatientOnboardingPage() {
                     value={dateOfBirth}
                     onChange={handleDobChange}
                     required
-                    className="h-10 text-xs rounded-xl"
+                    className="h-10 text-sm rounded-xl"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="age" className="text-xs font-medium text-foreground">
+                  <Label htmlFor="age" className="text-sm font-medium text-foreground">
                     Age (Years) <span className="text-primary">*</span>
                   </Label>
                   <div className="relative">
@@ -308,7 +308,7 @@ export default function PatientOnboardingPage() {
                       className="h-10 text-xs rounded-xl font-mono"
                     />
                     {typeof age === 'number' && age > 0 && (
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground">
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                         Yrs
                       </span>
                     )}
@@ -316,7 +316,7 @@ export default function PatientOnboardingPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="gender" className="text-xs font-medium text-foreground">
+                  <Label htmlFor="gender" className="text-sm font-medium text-foreground">
                     Biological Sex <span className="text-primary">*</span>
                   </Label>
                   <select
@@ -334,7 +334,7 @@ export default function PatientOnboardingPage() {
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="bloodGroup" className="text-xs font-medium text-foreground flex items-center gap-1.5">
+                  <Label htmlFor="bloodGroup" className="text-sm font-medium text-foreground flex items-center gap-1.5">
                     <Droplet className="h-3.5 w-3.5 text-rose-500" /> Blood Group
                   </Label>
                   <select
@@ -355,8 +355,8 @@ export default function PatientOnboardingPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="phone" className="text-xs font-medium text-foreground flex items-center gap-1.5">
-                    <Phone className="h-3.5 w-3.5 text-primary" /> Contact Phone Number
+                  <Label htmlFor="phone" className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                    <Phone className="h-3.5 w-3.5 text-primary" /> Phone number
                   </Label>
                   <Input
                     id="phone"
@@ -382,7 +382,7 @@ export default function PatientOnboardingPage() {
             <CardContent className="p-6 space-y-5">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="height" className="text-xs font-medium text-foreground">
+                  <Label htmlFor="height" className="text-sm font-medium text-foreground">
                     Height (cm)
                   </Label>
                   <div className="relative">
@@ -396,14 +396,14 @@ export default function PatientOnboardingPage() {
                       placeholder="e.g. 175"
                       className="h-10 text-xs rounded-xl font-mono"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground">
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                       cm
                     </span>
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="weight" className="text-xs font-medium text-foreground">
+                  <Label htmlFor="weight" className="text-sm font-medium text-foreground">
                     Weight (kg)
                   </Label>
                   <div className="relative">
@@ -417,7 +417,7 @@ export default function PatientOnboardingPage() {
                       placeholder="e.g. 74"
                       className="h-10 text-xs rounded-xl font-mono"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground">
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                       kg
                     </span>
                   </div>
@@ -432,7 +432,7 @@ export default function PatientOnboardingPage() {
                       {bmiInfo.bmi} kg/m&sup2;
                     </span>
                   </div>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${bmiInfo.color}`}>
+                  <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${bmiInfo.color}`}>
                     {bmiInfo.category}
                   </span>
                 </div>
@@ -451,7 +451,7 @@ export default function PatientOnboardingPage() {
             <CardContent className="p-6 space-y-5">
               <div className="grid sm:grid-cols-3 gap-4">
                 <div className="sm:col-span-2 space-y-1.5">
-                  <Label htmlFor="address" className="text-xs font-medium text-foreground">
+                  <Label htmlFor="address" className="text-sm font-medium text-foreground">
                     Street Address
                   </Label>
                   <Input
@@ -465,7 +465,7 @@ export default function PatientOnboardingPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="city" className="text-xs font-medium text-foreground">
+                  <Label htmlFor="city" className="text-sm font-medium text-foreground">
                     City / Region
                   </Label>
                   <Input
@@ -481,7 +481,7 @@ export default function PatientOnboardingPage() {
 
               <div className="grid sm:grid-cols-2 gap-4 pt-1">
                 <div className="space-y-1.5">
-                  <Label htmlFor="emergencyContact" className="text-xs font-medium text-foreground">
+                  <Label htmlFor="emergencyContact" className="text-sm font-medium text-foreground">
                     Emergency Contact Name
                   </Label>
                   <Input
@@ -495,7 +495,7 @@ export default function PatientOnboardingPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="emergencyPhone" className="text-xs font-medium text-foreground">
+                  <Label htmlFor="emergencyPhone" className="text-sm font-medium text-foreground">
                     Emergency Contact Phone
                   </Label>
                   <Input
@@ -516,12 +516,12 @@ export default function PatientOnboardingPage() {
             <CardHeader className="py-4 px-6 border-b border-border/70 bg-muted/20">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <Heart className="h-4 w-4 text-primary" />
-                4. Pre-Existing Cardiovascular Risk Factors
+                4. Health history
               </CardTitle>
             </CardHeader>
             <CardContent className="p-6 space-y-4">
               <p className="text-xs text-muted-foreground">
-                Select any diagnosed conditions or historical risk factors that apply to you:
+                Select any conditions or risk factors that apply to you.
               </p>
               <div className="flex flex-wrap gap-2">
                 {COMMON_CONDITIONS.map((cond) => {

@@ -64,7 +64,37 @@
 }
 
 :root {
-  /* Apple-Inspired Healthcare Light Theme — Minimalist, Clean, Humane */
+  /* Shared reading and interaction defaults. Keep printed reports independent. */
+@layer base {
+  :where(main, section, article, form, fieldset, [data-slot="card"], [data-slot="card-content"]) {
+    min-width: 0;
+  }
+  :where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+  :where(button:enabled, select:enabled) { cursor: pointer; }
+  :where(input, textarea, select) { max-width: 100%; }
+  :where(h1, h2, h3, p, dd, label, [role="alert"]) { overflow-wrap: anywhere; }
+  :where(h1, h2, h3) { text-wrap: balance; }
+  :where([id]) { scroll-margin-top: 5rem; }
+}
+@media screen and (max-width: 639px) {
+  :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"]) {
+    font-size: 1rem;
+  }
+  [data-slot="dialog-content"] { max-height: 90dvh; overflow-y: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Apple-Inspired Healthcare Light Theme — Minimalist, Clean, Humane */
   --background: 240 5% 97%;           /* #F5F5F7 — Apple Off-White */
   --foreground: 240 6% 12%;           /* #1D1D1F — Deep Graphite */
   

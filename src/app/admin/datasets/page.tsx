@@ -94,15 +94,15 @@ export default function AdminDatasetsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Database className="h-6 w-6 text-primary" /> Multi-Modal Clinical Dataset Registries
+              <Database className="h-6 w-6 text-primary" /> Research datasets
             </h1>
-            <p className="text-muted-foreground text-xs font-mono mt-1">
-              Harmonized data repositories powering CardioAI ML stacking, 12-lead ECG, and Stanford EchoNet-Dynamic pipelines.
+            <p className="text-muted-foreground text-xs mt-1">
+              Review the data used to develop and test the assessment tools.
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1.5 rounded-full bg-muted/60 border border-border text-xs font-mono text-muted-foreground">
-              TOTAL COHORTS: <strong className="text-foreground">6</strong>
+            <span className="px-3 py-1.5 rounded-full bg-muted/60 border border-border text-xs text-muted-foreground">
+              Datasets <strong className="text-foreground">6</strong>
             </span>
           </div>
         </div>
@@ -125,10 +125,10 @@ export default function AdminDatasetsPage() {
                       </div>
                       <div>
                         <div className="font-bold text-sm text-foreground">{ds.name}</div>
-                        <div className="text-[11px] font-mono text-muted-foreground">{ds.source}</div>
+                        <div className="text-xs text-muted-foreground">{ds.source}</div>
                       </div>
                     </div>
-                    <Badge className="text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+                    <Badge className="text-xs bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
                       {ds.status.toUpperCase()}
                     </Badge>
                   </div>
@@ -136,36 +136,36 @@ export default function AdminDatasetsPage() {
                   <div className="grid grid-cols-3 gap-2 text-center font-mono mb-3">
                     <div className="bg-muted/40 rounded-lg p-2 border border-border/50">
                       <div className="font-bold text-xs text-foreground">{ds.records}</div>
-                      <div className="text-[10px] text-muted-foreground">Volume</div>
+                      <div className="text-xs text-muted-foreground">Volume</div>
                     </div>
                     <div className="bg-muted/40 rounded-lg p-2 border border-border/50">
                       <div className="font-bold text-xs text-foreground">{ds.size}</div>
-                      <div className="text-[10px] text-muted-foreground">Payload</div>
+                      <div className="text-xs text-muted-foreground">Size</div>
                     </div>
                     <div className="bg-muted/40 rounded-lg p-2 border border-border/50">
                       <div className="font-bold text-xs text-foreground">{ds.format}</div>
-                      <div className="text-[10px] text-muted-foreground">Format</div>
+                      <div className="text-xs text-muted-foreground">Format</div>
                     </div>
                   </div>
 
-                  <div className="space-y-1 text-xs font-mono text-muted-foreground">
+                  <div className="space-y-1 text-xs text-muted-foreground">
                     <div>
-                      <span className="text-[10px] uppercase text-muted-foreground">Features:</span>{' '}
+                      <span className="text-xs uppercase text-muted-foreground">Features:</span>{' '}
                       <span className="text-foreground">{ds.features}</span>
                     </div>
                     <div>
-                      <span className="text-[10px] uppercase text-muted-foreground">Clinical Outcome:</span>{' '}
+                      <span className="text-xs uppercase text-muted-foreground">Outcome:</span>{' '}
                       <span className="text-primary font-semibold">{ds.clinicalTarget}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between pt-3 border-t border-border/50">
-                  <Badge variant="outline" className="text-[10px] font-mono uppercase">
+                  <Badge variant="outline" className="text-xs font-medium">
                     {ds.type}
                   </Badge>
-                  <Button variant="ghost" size="sm" className="h-8 text-xs font-mono gap-1 text-muted-foreground hover:text-foreground">
-                    Inspect Specs <ExternalLink className="h-3 w-3" />
+                  <Button variant="ghost" size="sm" className="h-8 text-xs gap-1 text-muted-foreground hover:text-foreground">
+                    View details <ExternalLink className="h-3 w-3" />
                   </Button>
                 </div>
               </CardContent>

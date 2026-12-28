@@ -108,7 +108,7 @@ export default function PatientProfilePage() {
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <User className="h-6 w-6 text-primary" /> My Profile
             </h1>
-            <p className="text-muted-foreground">View and manage your personal health information</p>
+            <p className="text-muted-foreground">Update your contact and health details.</p>
           </div>
           <div className="flex items-center gap-2">
             {saveSuccess && (
@@ -145,7 +145,7 @@ export default function PatientProfilePage() {
               <div className="flex-1 min-w-0">
                 {editing ? (
                   <div className="space-y-2">
-                    <Label className="text-xs font-medium">Full Legal Name</Label>
+                    <Label className="text-sm font-medium">Full name</Label>
                     <Input
                       value={name}
                       onChange={e => setName(e.target.value)}
@@ -153,7 +153,7 @@ export default function PatientProfilePage() {
                     />
                   </div>
                 ) : (
-                  <h2 className="text-2xl font-bold tracking-tight">{name}</h2>
+                  <h2 className="text-2xl font-semibold tracking-tight">{name}</h2>
                 )}
                 <div className="flex flex-wrap gap-2 mt-2">
                   <Badge className="bg-primary/10 text-primary border-primary/20">Patient</Badge>
@@ -204,7 +204,7 @@ export default function PatientProfilePage() {
                   <Phone className="h-4 w-4 text-muted-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs text-muted-foreground mb-0.5">Contact Phone</div>
+                  <div className="text-xs text-muted-foreground mb-0.5">Phone number</div>
                   {editing ? (
                     <Input value={phone} onChange={e => setPhone(e.target.value)} className="h-8 text-sm" />
                   ) : (
@@ -218,7 +218,7 @@ export default function PatientProfilePage() {
                   <MapPin className="h-4 w-4 text-muted-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs text-muted-foreground mb-0.5">Residential Address</div>
+                  <div className="text-xs text-muted-foreground mb-0.5">Home address</div>
                   {editing ? (
                     <Input value={address} onChange={e => setAddress(e.target.value)} className="h-8 text-sm" />
                   ) : (
@@ -233,7 +233,7 @@ export default function PatientProfilePage() {
           <Card className="glass-card border-border/50">
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <HeartPulse className="h-4 w-4 text-primary" /> Medical Parameters
+                <HeartPulse className="h-4 w-4 text-primary" /> Health details
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -242,7 +242,7 @@ export default function PatientProfilePage() {
                 <div className="flex-1">
                   {editing ? (
                     <div className="space-y-1">
-                      <Label className="text-xs">Blood Group</Label>
+                      <Label className="text-sm">Blood Group</Label>
                       <Input
                         value={bloodGroup}
                         onChange={e => setBloodGroup(e.target.value)}
@@ -253,14 +253,14 @@ export default function PatientProfilePage() {
                   ) : (
                     <>
                       <div className="font-bold text-primary text-lg">{bloodGroup}</div>
-                      <div className="text-xs text-muted-foreground">Blood Group Type</div>
+                      <div className="text-xs text-muted-foreground">Blood group</div>
                     </>
                   )}
                 </div>
               </div>
 
               <div>
-                <div className="text-xs text-muted-foreground mb-1 font-medium">Assigned Cardiologist</div>
+                <div className="text-xs text-muted-foreground mb-1 font-medium">Your doctor</div>
                 <div className="text-sm font-medium">{doctorName}</div>
               </div>
 
@@ -285,7 +285,7 @@ export default function PatientProfilePage() {
         <Card className="glass-card border-border/50">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
-              <HeartPulse className="h-4 w-4 text-primary" /> Clinical Diagnostics &amp; Observations
+              <HeartPulse className="h-4 w-4 text-primary" /> Health history and notes
             </CardTitle>
           </CardHeader>
           <CardContent>

@@ -135,30 +135,29 @@ export function AuthScreen({ mode, next, timedOut, googleError, googleAvailable 
 
   return (
     <div className="grid min-h-dvh bg-card lg:grid-cols-[46%_54%]">
-      <aside className="relative hidden flex-col justify-center overflow-hidden bg-[radial-gradient(ellipse_at_60%_40%,#166acc,#0d4296_54%,#092756)] px-12 py-10 text-white lg:flex">
-        <div className="pointer-events-none absolute inset-0 opacity-10 [background-image:linear-gradient(#ffffff55_1px,transparent_1px),linear-gradient(90deg,#ffffff55_1px,transparent_1px)] [background-size:32px_32px]" />
+      <aside className="relative hidden flex-col justify-center overflow-hidden bg-[#104994] px-12 py-10 text-white lg:flex">
         <HeartTrace />
         <div className="mx-auto mt-8 max-w-md text-center">
           <h2 className="text-3xl font-semibold tracking-tight">Your heart health, in one place.</h2>
-          <p className="mt-4 text-base leading-7 text-blue-100">Review assessments, track changes over time and stay connected with your care team.</p>
+          <p className="mt-4 text-base leading-7 text-blue-100">View your results, keep track of changes and book appointments.</p>
         </div>
       </aside>
       <div className="flex flex-col px-6 py-7 sm:px-12 lg:px-16 lg:py-10">
         <header className="flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-            <span className="grid size-9 place-items-center rounded-xl bg-blue-600 text-white"><Activity size={21} /></span>
+            <span className="grid size-9 place-items-center rounded-xl bg-primary text-white"><Activity size={21} /></span>
             <span>Cardio<span className="text-primary">AI</span></span>
           </Link>
           <Link href="/" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft size={16} /> Home</Link>
         </header>
         <div className="mx-auto flex w-full max-w-[410px] flex-1 flex-col justify-center py-10">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{help ? 'Account recovery' : registering ? 'Create your account' : 'Welcome back'}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{help ? 'Reset your password' : registering ? 'Create your account' : 'Welcome back'}</h1>
           <p className="mb-7 mt-3 text-sm leading-6 text-muted-foreground">
-            {help ? 'Reset links expire in 15 minutes. Contact support if email delivery is unavailable.' :
+            {help ? 'Reset links expire in 15 minutes. If the email doesn’t arrive, check your spam folder or contact us.' :
              registering ? 'Create a patient account to save your assessments and view reports.' : 'Sign in with the email address linked to your account.'}
           </p>
           {help ? (
-            <><Recovery/><a href="mailto:cardioai@rvitm.edu.in?subject=Account%20recovery" className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 p-3 text-sm font-semibold text-white hover:bg-blue-700">
+            <><Recovery/><a href="mailto:cardioai@rvitm.edu.in?subject=Account%20recovery" className="flex items-center justify-center gap-2 rounded-xl bg-primary p-3 text-sm font-semibold text-white hover:bg-primary/90">
               <Mail size={17} /> cardioai@rvitm.edu.in
             </a></>
           ) : (
@@ -171,9 +170,9 @@ export function AuthScreen({ mode, next, timedOut, googleError, googleAvailable 
                 {field('password', 'Password', registering ? 'Create a password' : 'Enter your password')}
                 {registering && field('confirm', 'Confirm password', 'Re-enter your password')}
                 {error && <p role="alert" ref={alert} tabIndex={-1} className="rounded-xl bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
-                <button type="submit" disabled={pending || isLoading || !!user} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60">
+                <button type="submit" disabled={pending || isLoading || !!user} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-white transition hover:bg-primary/90 disabled:opacity-60">
                   {pending || isLoading || user ? <LoaderCircle className="size-4 animate-spin" /> : null}
-                  {pending ? registering ? 'Creating account...' : 'Signing in...' : isLoading || user ? 'Checking session...' : registering ? 'Create account' : 'Sign in'}
+                  {pending ? registering ? 'Creating account...' : 'Signing in...' : isLoading || user ? 'Checking your account...' : registering ? 'Create account' : 'Sign in'}
                   {!pending && !isLoading && !user && <ArrowRight size={17} />}
                 </button>
               </form>

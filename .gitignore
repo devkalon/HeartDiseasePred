@@ -18,6 +18,8 @@
 
 # production
 /build
+/Documentation
+/datasets
 
 # misc
 .DS_Store
@@ -78,3 +80,4 @@ playwright-report/
 uploads/
 exports/
 *.har
+CardioAI-External-Exam-Guide.pdf

@@ -41,15 +41,16 @@ export async function GET(req: NextRequest) {
             email: true,
             phone: true,
             isActive: true,
-            createdAt: true,
+            predictions: { orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 1 },
+            ecgRecords: {
+              select: { isAbnormal: true, createdAt: true, reviewedAt: true },
+              orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 1,
+            },
+            _count: { select: { predictions: true } },
           },
         },
-        predictions: {
-          orderBy: { createdAt: "desc" },
-          take: 1,
-        },
         _count: {
-          select: { predictions: true, appointments: true },
+          select: { appointments: true },
         },
       },
       orderBy: { updatedAt: "desc" },
@@ -66,15 +67,16 @@ export async function GET(req: NextRequest) {
       gender: p.gender,
       bloodGroup: p.bloodGroup,
       healthScore: p.healthScore,
-      riskLevel: p.riskLevel,
+      riskLevel: p.user.predictions[0]?.riskLevel ?? p.riskLevel,
+      latestEcg: p.user.ecgRecords[0] ?? null,
       status: p.status,
       medicalHistory: p.medicalHistory,
       currentDiagnosis: p.currentDiagnosis,
       notes: p.notes,
       lastSeen: p.lastSeen,
-      predictionCount: p._count.predictions,
+      predictionCount: p.user._count.predictions,
       appointmentCount: p._count.appointments,
-      latestPrediction: p.predictions[0] || null,
+      latestPrediction: p.user.predictions[0] || null,
     }));
 
     return NextResponse.json({ patients, count: patients.length });

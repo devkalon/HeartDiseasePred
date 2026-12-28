@@ -132,10 +132,10 @@ export default function LandingPage() {
 
   const riskTier =
     simRisk >= 65
-      ? { label: 'High Ischemic Probability', badge: 'High Risk', class: 'text-red-600 dark:text-red-400 bg-red-500/10 border-red-500/30' }
+      ? { label: 'Higher example score', badge: 'High Risk', class: 'text-red-600 dark:text-red-400 bg-red-500/10 border-red-500/30' }
       : simRisk >= 35
-      ? { label: 'Moderate Clinical Suspicion', badge: 'Moderate', class: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30' }
-      : { label: 'Optimal Hemodynamic Range', badge: 'Low Risk', class: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30' };
+      ? { label: 'Middle example score', badge: 'Moderate', class: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30' }
+      : { label: 'Lower example score', badge: 'Low Risk', class: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30' };
 
   const loadPreset = (type: 'healthy' | 'moderate' | 'ischemic') => {
     if (type === 'healthy') {
@@ -161,12 +161,12 @@ export default function LandingPage() {
       {/* ============================================================
           SECTION 1: HERO — EDITORIAL CLINICAL OVERVIEW
       ============================================================ */}
-      <section className="pt-28 pb-16 md:pt-36 md:pb-24 border-b border-border bg-gradient-to-b from-muted/30 to-background">
+      <section className="pt-28 pb-16 md:pt-36 md:pb-24 border-b border-border bg-background">
         <div className="container mx-auto px-4 md:px-6">
           <div className="max-w-4xl mx-auto">
             {/* Institutional Badge */}
             <div className="flex items-center gap-2 mb-6">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-muted border border-border text-[11px] font-mono text-muted-foreground uppercase tracking-wide">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-muted border border-border text-xs text-muted-foreground font-medium">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 RVITM Department of CSE &bull; Clinical Research Study
               </span>
@@ -174,12 +174,12 @@ export default function LandingPage() {
 
             {/* Main Title */}
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.12] mb-6 font-sans">
-              Clearer Cardiovascular Risk Assessment for Patients and Clinicians.
+              Understand your heart health
             </h1>
 
             {/* Subtitle */}
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-3xl mb-8">
-              A clinical decision support platform combining an 11-parameter heart risk model ({clinicalMetrics.accuracy} test accuracy), a 12-lead hospital ECG analyzer (research use only), and an ambulatory arrhythmia detector trained on MIT-BIH.
+              Enter your health measurements to estimate heart risk, or review an ECG (a recording of your heart’s electrical activity). These tools are for research and cannot diagnose a condition.
             </p>
 
             {/* Action Group */}
@@ -193,12 +193,12 @@ export default function LandingPage() {
               <a href="#simulator">
                 <Button variant="outline" size="lg" className="h-10 px-4 rounded-md text-xs font-medium border-border hover:bg-muted gap-2">
                   <Sliders className="h-4 w-4 text-muted-foreground" />
-                  Try Risk Simulator
+                  Try an example
                 </Button>
               </a>
               <a href="#models">
                 <Button variant="ghost" size="lg" className="h-10 px-4 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground">
-                  View Benchmarks &rarr;
+                  View test results &rarr;
                 </Button>
               </a>
             </div>
@@ -206,24 +206,24 @@ export default function LandingPage() {
             {/* Key Clinical Metric Strips */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-border/80">
               <div className="p-3 rounded-lg bg-card border border-border/80">
-                <div className="text-[11px] font-mono uppercase text-muted-foreground">Test Accuracy</div>
+                <div className="text-xs font-medium text-muted-foreground">Test Accuracy</div>
                 <div className="text-xl font-bold tracking-tight text-foreground mt-0.5 tabular-metrics">{clinicalMetrics.accuracy}</div>
-                <div className="text-[10px] text-muted-foreground mt-0.5">CV accuracy {clinicalMetrics.cv_accuracy}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">CV accuracy {clinicalMetrics.cv_accuracy}</div>
               </div>
               <div className="p-3 rounded-lg bg-card border border-border/80">
-                <div className="text-[11px] font-mono uppercase text-muted-foreground">ROC-AUC Score</div>
+                <div className="text-xs font-medium text-muted-foreground">ROC-AUC Score</div>
                 <div className="text-xl font-bold tracking-tight text-foreground mt-0.5 tabular-metrics">{benchmark('stacking').auc}</div>
-                <div className="text-[10px] text-muted-foreground mt-0.5">Held-out test set</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Held-out test set</div>
               </div>
               <div className="p-3 rounded-lg bg-card border border-border/80">
-                <div className="text-[11px] font-mono uppercase text-muted-foreground">Multi-Center Cohort</div>
+                <div className="text-xs font-medium text-muted-foreground">Patient records</div>
                 <div className="text-xl font-bold tracking-tight text-foreground mt-0.5 tabular-metrics">N = 1,190</div>
-                <div className="text-[10px] text-muted-foreground mt-0.5">UCI, Statlog, VA, Swiss</div>
+                <div className="text-xs text-muted-foreground mt-0.5">UCI, Statlog, VA, Swiss</div>
               </div>
               <div className="p-3 rounded-lg bg-card border border-border/80">
-                <div className="text-[11px] font-mono uppercase text-muted-foreground">ECG Records</div>
+                <div className="text-xs font-medium text-muted-foreground">ECG Records</div>
                 <div className="text-xl font-bold tracking-tight text-foreground mt-0.5 tabular-metrics">2,850+</div>
-                <div className="text-[10px] text-muted-foreground mt-0.5">PTB-XL, Chapman, MIT-BIH</div>
+                <div className="text-xs text-muted-foreground mt-0.5">PTB-XL, Chapman, MIT-BIH</div>
               </div>
             </div>
           </div>
@@ -237,20 +237,20 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-primary font-semibold uppercase tracking-wider mb-1.5">
+              <div className="inline-flex items-center gap-1.5 text-xs text-primary font-semibold font-mediumr mb-1.5">
                 <Activity className="h-3.5 w-3.5" /> Interactive Health Simulator
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
                 Heart Risk &amp; ECG Simulator
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                Based on 1,190 patient records. Adjust key health measurements below to see how they affect estimated cardiovascular risk.
+                Try the examples or move the sliders. This demo uses a simplified score and a simulated ECG. It does not assess your health.
               </p>
             </div>
 
             {/* Quick Cohort Presets */}
             <div className="flex items-center gap-1.5 p-1 rounded-md bg-muted/60 border border-border text-xs">
-              <span className="text-[11px] font-mono text-muted-foreground px-2 uppercase">Presets:</span>
+              <span className="text-xs text-muted-foreground px-2 uppercase">Presets:</span>
               <button
                 onClick={() => loadPreset('healthy')}
                 className="px-2.5 py-1 rounded text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-card transition-colors"
@@ -267,7 +267,7 @@ export default function LandingPage() {
                 onClick={() => loadPreset('ischemic')}
                 className="px-2.5 py-1 rounded text-xs font-medium text-red-600 dark:text-red-400 hover:bg-card transition-colors"
               >
-                Severe Ischemia
+                Higher risk
               </button>
             </div>
           </div>
@@ -275,7 +275,7 @@ export default function LandingPage() {
           {/* Simulator Console Container */}
           <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
             {/* Top Instrument Status Line */}
-            <div className="px-5 py-2.5 bg-muted/40 border-b border-border flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-muted-foreground">
+            <div className="px-5 py-2.5 bg-muted/40 border-b border-border flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 <span className="font-semibold text-foreground">LEAD II RHYTHM TRACE</span>
@@ -303,10 +303,10 @@ export default function LandingPage() {
                     onChange={(e) => setSystolicBP(Number(e.target.value))}
                     className="w-full h-1.5 rounded-lg bg-muted appearance-none cursor-pointer accent-primary"
                   />
-                  <div className="flex justify-between text-[10px] font-mono text-muted-foreground mt-1">
-                    <span>90 (Hypotensive)</span>
+                  <div className="flex justify-between text-xs text-muted-foreground mt-1">
+                    <span>90 (Low)</span>
                     <span className="text-emerald-600 dark:text-emerald-400">120 (Optimal)</span>
-                    <span className="text-red-600 dark:text-red-400">190 (Stage 2 Hypertension)</span>
+                    <span className="text-red-600 dark:text-red-400">190 (High)</span>
                   </div>
                 </div>
 
@@ -324,10 +324,10 @@ export default function LandingPage() {
                     onChange={(e) => setHeartRate(Number(e.target.value))}
                     className="w-full h-1.5 rounded-lg bg-muted appearance-none cursor-pointer accent-primary"
                   />
-                  <div className="flex justify-between text-[10px] font-mono text-muted-foreground mt-1">
-                    <span>50 (Bradycardia)</span>
-                    <span className="text-emerald-600 dark:text-emerald-400">72 (Normocardia)</span>
-                    <span className="text-red-600 dark:text-red-400">160 (Tachycardia)</span>
+                  <div className="flex justify-between text-xs text-muted-foreground mt-1">
+                    <span>50 (Slow)</span>
+                    <span className="text-emerald-600 dark:text-emerald-400">72 (Typical)</span>
+                    <span className="text-red-600 dark:text-red-400">160 (Fast)</span>
                   </div>
                 </div>
 
@@ -346,7 +346,7 @@ export default function LandingPage() {
                       onChange={(e) => setCholesterol(Number(e.target.value))}
                       className="w-full h-1.5 rounded-lg bg-muted appearance-none cursor-pointer accent-primary"
                     />
-                    <div className="flex justify-between text-[10px] font-mono text-muted-foreground mt-1">
+                    <div className="flex justify-between text-xs text-muted-foreground mt-1">
                       <span>&lt;200 Normal</span>
                       <span className="text-red-600 dark:text-red-400">&gt;240 High</span>
                     </div>
@@ -366,8 +366,8 @@ export default function LandingPage() {
                       onChange={(e) => setOldpeak(Number(e.target.value))}
                       className="w-full h-1.5 rounded-lg bg-muted appearance-none cursor-pointer accent-primary"
                     />
-                    <div className="flex justify-between text-[10px] font-mono text-muted-foreground mt-1">
-                      <span>0.0 Isoelectric</span>
+                    <div className="flex justify-between text-xs text-muted-foreground mt-1">
+                      <span>0.0</span>
                       <span className="text-red-600 dark:text-red-400">&gt;2.0 Significant</span>
                     </div>
                   </div>
@@ -376,10 +376,10 @@ export default function LandingPage() {
                 {/* Live SVG Rhythm Waveform */}
                 <div className="pt-2">
                   <div className="p-3 rounded-lg bg-slate-950 text-slate-100 border border-border">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-2">
+                    <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
                       <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                        SYNTHETIC LEAD II ECG RECONSTRUCTION
+                        Simulated ECG
                       </span>
                       <span>QRS DURATION: 88ms</span>
                     </div>
@@ -401,10 +401,10 @@ export default function LandingPage() {
               <div className="lg:col-span-5 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-border pt-6 lg:pt-0 lg:pl-8">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                      Composite Risk Stratification
+                    <span className="text-xs font-medium text-muted-foreground">
+                      Composite Risk Level
                     </span>
-                    <span className={`px-2 py-0.5 rounded text-[11px] font-mono font-semibold border ${riskTier.class}`}>
+                    <span className={`px-2 py-0.5 rounded text-xs font-semibold border ${riskTier.class}`}>
                       {riskTier.badge}
                     </span>
                   </div>
@@ -415,7 +415,7 @@ export default function LandingPage() {
                       <span className="text-4xl font-bold tracking-tight text-foreground font-mono tabular-metrics">
                         {simRisk}%
                       </span>
-                      <span className="text-xs text-muted-foreground font-medium">Estimated Ischemic Probability</span>
+                      <span className="text-xs text-muted-foreground font-medium">Example score</span>
                     </div>
                     <div className="text-xs font-medium text-foreground mt-2">{riskTier.label}</div>
 
@@ -432,7 +432,7 @@ export default function LandingPage() {
                   </div>
 
                   {/* Factor Contribution Matrix */}
-                  <div className="space-y-2 text-xs font-mono">
+                  <div className="space-y-2 text-xs">
                     <div className="flex justify-between py-1 border-b border-border/50 text-muted-foreground">
                       <span>Resting Systolic BP (&gt;140):</span>
                       <span className="font-semibold text-foreground">{systolicBP > 140 ? 'Elevated (+18%)' : 'Normal'}</span>
@@ -451,7 +451,7 @@ export default function LandingPage() {
                 <div className="pt-6">
                   <Link href={ROUTES.PREDICTION} className="block">
                     <Button className="w-full h-10 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md shadow-xs justify-between px-4">
-                      <span>Start Full 11-Parameter Assessment</span>
+                      <span>Start Risk Assessment</span>
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </Link>
@@ -468,19 +468,19 @@ export default function LandingPage() {
       <section id="models" className="py-16 md:py-20 border-b border-border bg-muted/20">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <div className="max-w-2xl mb-10">
-            <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
-              Empirical Validation &bull; 5-Fold Cross Validation
+            <span className="text-xs text-muted-foreground font-mediumr font-semibold">
+              Research results
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
-              Model Performance Comparison
+              How the models compare
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1.5">
-              Evaluated on held-out multi-center patient data with strict cross-validation.
+              See how each model performed on records it had not seen during training.
             </p>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-xs">
-            <table className="w-full text-left text-xs font-mono">
+            <table className="w-full text-left text-xs">
               <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
                 <tr>
                   <th className="p-3.5">Model Architecture</th>
@@ -509,7 +509,7 @@ export default function LandingPage() {
                     <td className="p-3.5 tabular-metrics">{b.latency}</td>
                     <td className="p-3.5">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-medium border ${
+                        className={`px-2 py-0.5 rounded text-xs font-medium border ${
                           b.isPrimary
                             ? 'bg-primary/10 text-primary border-primary/20'
                             : 'bg-muted text-muted-foreground border-border'
@@ -533,8 +533,8 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
-              <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
-                Electrocardiographic Analysis
+              <span className="text-xs text-muted-foreground font-mediumr font-semibold">
+                Heart activity
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
                 12-Lead ECG Explorer
@@ -550,7 +550,7 @@ export default function LandingPage() {
                 <button
                   key={lead.id}
                   onClick={() => setActiveLead(lead.id)}
-                  className={`px-3 py-1.5 rounded text-xs font-mono font-medium transition-colors ${
+                  className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
                     activeLead === lead.id
                       ? 'bg-card text-foreground border border-border shadow-xs'
                       : 'text-muted-foreground hover:text-foreground'
@@ -568,7 +568,7 @@ export default function LandingPage() {
             return (
               <div className="p-6 rounded-xl border border-border bg-card shadow-xs grid md:grid-cols-12 gap-6 items-center">
                 <div className="md:col-span-8 p-4 rounded-lg bg-slate-950 border border-border">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2">
+                  <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
                     <span className="text-emerald-400 font-semibold">{lead.name}</span>
                     <span>CALIBRATION: 10mm / 1mV</span>
                   </div>
@@ -581,14 +581,14 @@ export default function LandingPage() {
 
                 <div className="md:col-span-4 space-y-3 text-xs">
                   <div>
-                    <span className="font-mono text-[10px] text-muted-foreground uppercase">Electrical Axis:</span>
+                    <span className="text-xs text-muted-foreground uppercase">Electrical Axis:</span>
                     <div className="font-mono font-bold text-foreground text-sm mt-0.5">{lead.axis}</div>
                   </div>
                   <div>
-                    <span className="font-mono text-[10px] text-muted-foreground uppercase">Anatomical Territory:</span>
+                    <span className="text-xs text-muted-foreground uppercase">Anatomical Territory:</span>
                     <div className="text-foreground leading-relaxed mt-0.5">{lead.territory}</div>
                   </div>
-                  <div className="p-3 rounded-md bg-muted/40 border border-border text-[11px] text-muted-foreground leading-relaxed">
+                  <div className="p-3 rounded-md bg-muted/40 border border-border text-sm text-muted-foreground leading-relaxed">
                     On {ecgMetrics.split_sizes.test} internal test recordings, hypertrophy recall was {(ecgMetrics.class_metrics.HYP.recall * 100).toFixed(0)}%. The 12-lead model is for research use only.
                   </div>
                 </div>
@@ -605,14 +605,14 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
-              <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
-                Deep Learning Electrocardiography &bull; 1D-ResNet &amp; Ambulatory CNN
+              <span className="text-xs text-muted-foreground font-mediumr font-semibold">
+                ECG tests
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
                 12-Lead &amp; Ambulatory ECG Analysis
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1.5">
-                Hospital 12-lead ECG screening and wearable single-beat arrhythmia detection.
+                Review a 12-lead ECG or a single heartbeat from a wearable monitor.
               </p>
             </div>
 
@@ -626,7 +626,7 @@ export default function LandingPage() {
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                Model 1: 12-Lead ResNet
+                12-lead ECG
               </button>
               <button
                 onClick={() => setEcgEngine('beat')}
@@ -636,7 +636,7 @@ export default function LandingPage() {
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                Model 2: Ambulatory Holter
+                Wearable monitor
               </button>
             </div>
           </div>
@@ -646,7 +646,7 @@ export default function LandingPage() {
               <>
                 <div className="lg:col-span-6 space-y-4">
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-[10px] font-mono bg-primary/10 text-primary border-primary/20">
+                    <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/20">
                       PTB-XL + CHAPMAN + PTB DIAGNOSTIC
                     </Badge>
                     <span className="text-xs text-muted-foreground font-mono">N = 2,850 Multi-Center Tracings</span>
@@ -654,45 +654,45 @@ export default function LandingPage() {
                   <h3 className="text-xl font-bold text-foreground">
                     12-Lead Multi-Label Squeeze-and-Excitation ResNet
                   </h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Evaluates all 12 physiological leads (I, II, III, aVR, aVL, aVF, V1-V6) simultaneously through 4 residual stages with channel-wise Squeeze-and-Excitation attention. Detects acute MI, ST-T changes, conduction blocks, ventricular hypertrophy, and atrial fibrillation.
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    This research tool looks for unusual patterns across the 12 views of an ECG. Ask a doctor to review the recording and the results.
                   </p>
                   <div className="grid grid-cols-3 gap-3 pt-2">
                     <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
-                      <div className="text-[10px] font-mono text-muted-foreground uppercase">Macro ROC-AUC</div>
+                      <div className="text-xs text-muted-foreground uppercase">Macro ROC-AUC</div>
                       <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-metrics">{ecgMetrics.macro_auc.toFixed(4)}</div>
-                      <div className="text-[9px] text-muted-foreground">Internal test set</div>
+                      <div className="text-xs text-muted-foreground">Internal test set</div>
                     </div>
                     <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
-                      <div className="text-[10px] font-mono text-muted-foreground uppercase">Sampling Rate</div>
+                      <div className="text-xs text-muted-foreground uppercase">Sampling Rate</div>
                       <div className="text-lg font-bold text-foreground mt-0.5 tabular-metrics">100 Hz</div>
-                      <div className="text-[9px] text-muted-foreground">1000 samples / 10s</div>
+                      <div className="text-xs text-muted-foreground">1000 samples / 10s</div>
                     </div>
                     <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
-                      <div className="text-[10px] font-mono text-muted-foreground uppercase">Diagnostic Classes</div>
+                      <div className="text-xs text-muted-foreground uppercase">Diagnostic Classes</div>
                       <div className="text-lg font-bold text-primary mt-0.5 tabular-metrics">7 Categories</div>
-                      <div className="text-[9px] text-muted-foreground">Multi-label sigmoid</div>
+                      <div className="text-xs text-muted-foreground">Multi-label sigmoid</div>
                     </div>
                   </div>
                   <div className="pt-2">
                     <Link href="/prediction">
                       <Button size="sm" className="h-9 px-4 text-xs font-semibold gap-2">
                         <Activity className="h-4 w-4" />
-                        Launch 12-Lead ECG Analysis
+                        Open assessment
                       </Button>
                     </Link>
                   </div>
                 </div>
 
                 <div className="lg:col-span-6 p-4 rounded-xl bg-slate-950 border border-border text-slate-100">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-3 border-b border-slate-800 pb-2">
+                  <div className="flex items-center justify-between text-xs text-slate-400 mb-3 border-b border-slate-800 pb-2">
                     <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
                       <Activity className="h-3.5 w-3.5" /> 12-LEAD VECTOR TRACE
                     </span>
                     <span>25 mm/s &bull; 10 mm/mV</span>
                   </div>
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                    <div className="flex items-center justify-between text-xs text-slate-400">
                       <span>LEAD II (Inferior Vector)</span>
                       <span className="text-emerald-400">ST Elevation +0.22mV</span>
                     </div>
@@ -701,7 +701,7 @@ export default function LandingPage() {
                         <path d="M 0 25 L 20 25 L 25 22 L 30 25 L 35 25 L 38 32 L 42 4 L 46 38 L 50 25 L 60 25 L 68 16 L 76 25 L 100 25" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </div>
-                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-1">
+                    <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
                       <span>LEAD V5 (Anterolateral Precordial)</span>
                       <span className="text-sky-400">R-Peak 1.45mV</span>
                     </div>
@@ -717,53 +717,53 @@ export default function LandingPage() {
               <>
                 <div className="lg:col-span-6 space-y-4">
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-[10px] font-mono bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20">
+                    <Badge variant="outline" className="text-xs bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20">
                       MIT-BIH ARRHYTHMIA DATABASE
                     </Badge>
                     <span className="text-xs text-muted-foreground font-mono">AAMI Inter-Patient Standard</span>
                   </div>
                   <h3 className="text-xl font-bold text-foreground">
-                    Wearable &amp; Ambulatory Beat Arrhythmia Classifier
+                    Heartbeats from a wearable
                   </h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Designed for continuous Holter patches and wearable telemetry. Segments single cardiac beats (-100ms to +260ms around R-peaks) and classifies each beat into standard AAMI EC57 categories: Normal (N), Supraventricular Ectopic (S), Ventricular Ectopic (V), Fusion (F), and Unknown/Paced (Q).
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    The tool checks one heartbeat at a time. It groups beats by their shape and timing, including beats it cannot identify.
                   </p>
                   <div className="grid grid-cols-3 gap-3 pt-2">
                     <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
-                      <div className="text-[10px] font-mono text-muted-foreground uppercase">Partition Protocol</div>
+                      <div className="text-xs text-muted-foreground uppercase">Partition Protocol</div>
                       <div className="text-sm font-bold text-foreground mt-0.5">DS1 / DS2</div>
-                      <div className="text-[9px] text-muted-foreground">0% Patient Leakage</div>
+                      <div className="text-xs text-muted-foreground">0% Patient Leakage</div>
                     </div>
                     <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
-                      <div className="text-[10px] font-mono text-muted-foreground uppercase">Inter-Pt Accuracy</div>
+                      <div className="text-xs text-muted-foreground uppercase">Inter-Pt Accuracy</div>
                       <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-metrics">{holter.accuracy}%</div>
-                      <div className="text-[9px] text-muted-foreground">2,195 test beats</div>
+                      <div className="text-xs text-muted-foreground">2,195 test beats</div>
                     </div>
                     <div className="p-3 rounded-lg bg-muted/40 border border-border text-center">
-                      <div className="text-[10px] font-mono text-muted-foreground uppercase">Latency</div>
+                      <div className="text-xs text-muted-foreground uppercase">Latency</div>
                       <div className="text-lg font-bold text-primary mt-0.5 tabular-metrics">&lt; 15ms</div>
-                      <div className="text-[9px] text-muted-foreground">Edge Holter ready</div>
+                      <div className="text-xs text-muted-foreground">Edge Holter ready</div>
                     </div>
                   </div>
                   <div className="pt-2">
                     <Link href="/prediction">
                       <Button size="sm" className="h-9 px-4 text-xs font-semibold gap-2">
                         <Activity className="h-4 w-4" />
-                        Test Wearable Beat Inference
+                        Open assessment
                       </Button>
                     </Link>
                   </div>
                 </div>
 
                 <div className="lg:col-span-6 p-4 rounded-xl bg-slate-950 border border-border text-slate-100">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-3 border-b border-slate-800 pb-2">
+                  <div className="flex items-center justify-between text-xs text-slate-400 mb-3 border-b border-slate-800 pb-2">
                     <span className="flex items-center gap-1.5 text-amber-400 font-semibold">
                       <Activity className="h-3.5 w-3.5" /> HOLTER SINGLE-BEAT MORPHOLOGY
                     </span>
                     <span>130 SAMPLES &bull; 360 Hz</span>
                   </div>
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                    <div className="flex items-center justify-between text-xs text-slate-400">
                       <span>PREMATURE VENTRICULAR CONTRACTION (PVC / V)</span>
                       <span className="text-red-400 font-bold">Confidence: 94.2%</span>
                     </div>
@@ -772,7 +772,7 @@ export default function LandingPage() {
                         <path d="M 0 30 L 25 30 L 35 27 L 45 32 L 55 45 L 65 6 L 75 48 L 85 24 L 95 30 L 130 30" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </div>
-                    <div className="p-2.5 rounded bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-300 flex items-center justify-between">
+                    <div className="p-2.5 rounded bg-slate-900 border border-slate-800 text-xs text-slate-300 flex items-center justify-between">
                       <span>R-Peak Offset: 36 samples (100ms)</span>
                       <span className="text-emerald-400">QRS Duration: 142ms</span>
                     </div>
@@ -790,45 +790,45 @@ export default function LandingPage() {
       <section id="datasets" className="py-16 md:py-20 border-b border-border bg-background">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <div className="max-w-2xl mb-10">
-            <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
-              Training Foundation
+            <span className="text-xs text-muted-foreground font-mediumr font-semibold">
+              Research data
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
-              Multi-Center Clinical Cohorts &amp; Datasets
+              Where the data comes from
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1.5">
-              Standardized across 5 international cohorts and verified against held-out diagnostic registries.
+              These research datasets contain health measurements, ECG recordings and individual heartbeats.
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-4">
             <div className="p-5 rounded-xl border border-border bg-card shadow-xs">
-              <div className="text-[10px] font-mono text-primary font-bold uppercase tracking-wider mb-1">
+              <div className="text-xs text-primary font-bold font-mediumr mb-1">
                 BIOMARKERS (N=1,190)
               </div>
               <h3 className="font-semibold text-sm mb-2 text-foreground">Cleveland, Statlog &amp; VA Cohorts</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Standardized 11 biomarkers encompassing resting hemodynamics, serum cholesterol, fluoroscopy vessels, and exercise electrocardiography.
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Patient records include blood pressure, cholesterol and exercise test results.
               </p>
             </div>
 
             <div className="p-5 rounded-xl border border-border bg-card shadow-xs">
-              <div className="text-[10px] font-mono text-muted-foreground font-bold uppercase tracking-wider mb-1">
+              <div className="text-xs text-muted-foreground font-bold font-mediumr mb-1">
                 12-LEAD SIGNALS (N=32,000+)
               </div>
               <h3 className="font-semibold text-sm mb-2 text-foreground">PTB-XL &amp; Chapman Registries</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                High-frequency multichannel recordings calibrated to standard clinical sweep and voltage conventions for rhythm and ischemic analysis.
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                These ECG recordings show the heart’s electrical activity from several angles.
               </p>
             </div>
 
             <div className="p-5 rounded-xl border border-border bg-card shadow-xs">
-              <div className="text-[10px] font-mono text-muted-foreground font-bold uppercase tracking-wider mb-1">
+              <div className="text-xs text-muted-foreground font-bold font-mediumr mb-1">
                 AMBULATORY HOLTER (N=48 PATIENTS)
               </div>
               <h3 className="font-semibold text-sm mb-2 text-foreground">MIT-BIH Arrhythmia Database</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Dual-channel ambulatory Holter recordings partitioned strictly under the AAMI inter-patient protocol (DS1/DS2) for morphologic heartbeat arrhythmia classification.
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Recordings from portable heart monitors help researchers compare different types of heartbeats.
               </p>
             </div>
           </div>
@@ -841,14 +841,14 @@ export default function LandingPage() {
       <section className="py-16 md:py-20 border-b border-border bg-muted/20">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <div className="max-w-2xl mb-10">
-            <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
-              Workstation Portals
+            <span className="text-xs text-muted-foreground font-mediumr font-semibold">
+              Your account
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
-              Dedicated Portals for Every Care Role
+              What you can do
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1.5">
-              Focused workspaces designed for patients, cardiologists, hospital managers, and administrators.
+              Sign in to see the tools available to you.
             </p>
           </div>
 
@@ -858,14 +858,14 @@ export default function LandingPage() {
                 <CardTitle className="text-base font-semibold flex items-center justify-between">
                   <span className="flex items-center gap-2">
                     <Users className="h-4 w-4 text-primary" />
-                    Patient Health Hub
+                    Patients
                   </span>
-                  <Badge variant="outline" className="text-[10px] font-mono">PATIENT PORTAL</Badge>
+                  <Badge variant="outline" className="text-xs">PATIENT PORTAL</Badge>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3 text-xs text-muted-foreground leading-relaxed">
+              <CardContent className="space-y-3 text-sm text-muted-foreground leading-relaxed">
                 <p>
-                  Longitudinal cardiovascular risk trajectory monitoring, medication adherence logs, lifestyle guidelines, and PDF clinical report downloads.
+                  Review your results, download reports and book appointments.
                 </p>
                 <div className="pt-1">
                   <Link href={ROUTES.LOGIN}>
@@ -883,14 +883,14 @@ export default function LandingPage() {
                 <CardTitle className="text-base font-semibold flex items-center justify-between">
                   <span className="flex items-center gap-2">
                     <Stethoscope className="h-4 w-4 text-primary" />
-                    Cardiologist Workstation
+                    Doctors
                   </span>
-                  <Badge variant="outline" className="text-[10px] font-mono">CLINICIAN DESK</Badge>
+                  <Badge variant="outline" className="text-xs">CLINICIAN DESK</Badge>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3 text-xs text-muted-foreground leading-relaxed">
+              <CardContent className="space-y-3 text-sm text-muted-foreground leading-relaxed">
                 <p>
-                  Patient cohort roster, live multi-parameter inference engine with SHAP feature attributions, consultation notes, and report sign-offs.
+                  Review patient history, update assessments and sign reports.
                 </p>
                 <div className="pt-1">
                   <Link href={ROUTES.LOGIN}>
@@ -908,14 +908,14 @@ export default function LandingPage() {
                 <CardTitle className="text-base font-semibold flex items-center justify-between">
                   <span className="flex items-center gap-2">
                     <Building2 className="h-4 w-4 text-primary" />
-                    Hospital Directorate
+                    Hospital staff
                   </span>
-                  <Badge variant="outline" className="text-[10px] font-mono">EXECUTIVE DECK</Badge>
+                  <Badge variant="outline" className="text-xs">EXECUTIVE DECK</Badge>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3 text-xs text-muted-foreground leading-relaxed">
+              <CardContent className="space-y-3 text-sm text-muted-foreground leading-relaxed">
                 <p>
-                  Hospital-wide bed capacity, cardiology department triage queue analytics, clinician workload balancing, and insurance claims records.
+                  Manage departments, check bed availability and review appointments.
                 </p>
                 <div className="pt-1">
                   <Link href={ROUTES.LOGIN}>
@@ -933,14 +933,14 @@ export default function LandingPage() {
                 <CardTitle className="text-base font-semibold flex items-center justify-between">
                   <span className="flex items-center gap-2">
                     <Cpu className="h-4 w-4 text-primary" />
-                    Systems &amp; Audit Administration
+                    Administrators
                   </span>
-                  <Badge variant="outline" className="text-[10px] font-mono">SYSTEM ROOT</Badge>
+                  <Badge variant="outline" className="text-xs">SYSTEM ROOT</Badge>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3 text-xs text-muted-foreground leading-relaxed">
+              <CardContent className="space-y-3 text-sm text-muted-foreground leading-relaxed">
                 <p>
-                  Super-admin management of ML model weight deployments, HIPAA immutable audit trails, cluster node telemetry, and database diagnostics.
+                  Manage accounts, review activity and check service status.
                 </p>
                 <div className="pt-1">
                   <Link href={ROUTES.LOGIN}>
@@ -963,10 +963,10 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 md:px-6 max-w-4xl text-center">
           <div className="p-8 md:p-12 rounded-xl border border-border bg-muted/30">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mb-3 font-sans">
-              Start Your Cardiovascular Risk Assessment
+              Ready to check your heart risk?
             </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto mb-6 leading-relaxed">
-              Enter your clinical measurements to receive an immediate cardiovascular risk estimate with clear explanations of the key contributing factors.
+            <p className="text-sm sm:text-sm text-muted-foreground max-w-xl mx-auto mb-6 leading-relaxed">
+              Have your measurements and test results ready. Ask your doctor if you are unsure what to enter.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-3">
               <Link href={ROUTES.PREDICTION}>
@@ -979,7 +979,7 @@ export default function LandingPage() {
                 href={ROUTES.LOGIN}
                 className="h-10 px-6 rounded-md text-xs font-medium border border-border hover:bg-card flex items-center justify-center transition-colors"
               >
-                Sign In to Clinical Portal
+                Sign in
               </Link>
             </div>
           </div>

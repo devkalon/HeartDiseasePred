@@ -222,10 +222,10 @@ export default function AdminPatientsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Users className="h-6 w-6 text-primary" /> Patient Administration
+              <Users className="h-6 w-6 text-primary" /> Patients
             </h1>
             <p className="text-muted-foreground text-sm">
-              Live patient management registry
+              Find a patient or add an account.
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -268,7 +268,7 @@ export default function AdminPatientsPage() {
           <Card className="glass-card border-border/50">
             <CardContent className="p-4 flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Total Registered</p>
+                <p className="text-xs text-muted-foreground">Total patients</p>
                 <h3 className="text-2xl font-bold mt-0.5">{totalCount}</h3>
               </div>
               <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
@@ -304,7 +304,7 @@ export default function AdminPatientsPage() {
           <Card className="glass-card border-border/50">
             <CardContent className="p-4 flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Stable / Normal</p>
+                <p className="text-xs text-muted-foreground">Stable</p>
                 <h3 className="text-2xl font-bold mt-0.5 text-green-500">{stableCount}</h3>
               </div>
               <div className="h-10 w-10 rounded-full bg-green-500/10 flex items-center justify-center">
@@ -368,7 +368,7 @@ export default function AdminPatientsPage() {
               <Heart className="h-4 w-4 text-red-500" /> Active Patients Roster ({patients.length})
             </CardTitle>
             <Badge variant="outline" className="text-xs">
-              Database Connected
+              Patient list
             </Badge>
           </CardHeader>
           <CardContent className="p-0 overflow-x-auto">
@@ -380,7 +380,7 @@ export default function AdminPatientsPage() {
             ) : patients.length === 0 ? (
               <div className="py-16 text-center text-muted-foreground flex flex-col items-center justify-center">
                 <Users className="h-10 w-10 text-muted-foreground/30 mb-2" />
-                <p className="font-medium">No patient records match the criteria</p>
+                <p className="font-medium">No matching patients</p>
                 <p className="text-xs text-muted-foreground">Try clearing filters or click &apos;Add Patient&apos; to create one.</p>
               </div>
             ) : (
@@ -434,7 +434,7 @@ export default function AdminPatientsPage() {
                           {p.riskLevel}
                         </Badge>
                         {p.latestPrediction && (
-                          <div className="text-[10px] text-muted-foreground mt-0.5">
+                          <div className="text-xs text-muted-foreground mt-0.5">
                             Confidence: {Math.round(p.latestPrediction.confidence * 100)}%
                           </div>
                         )}

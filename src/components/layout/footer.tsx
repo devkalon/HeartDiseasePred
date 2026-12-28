@@ -29,9 +29,9 @@ export function Footer() {
               <ShieldCheck className="h-3.5 w-3.5" />
             </div>
             <div>
-              <span className="font-semibold text-foreground">Clinical Decision Support Notice:</span>{' '}
+              <span className="font-semibold text-foreground">About your results</span>{' '}
               <span className="text-muted-foreground leading-relaxed">
-                CardioAI is a clinical decision support tool designed for cardiovascular risk assessment and medical research. Risk estimates and model insights do not replace an in-person evaluation by a licensed physician.
+                CardioAI estimates heart risk for screening and research. It cannot diagnose a condition or replace an examination by a qualified doctor.
               </span>
             </div>
           </div>
@@ -52,7 +52,7 @@ export function Footer() {
             <p className="text-muted-foreground leading-relaxed max-w-sm">
               Cardiovascular risk assessment platform combining standard clinical health metrics, 12-lead ECG analysis, and clear risk explanations to support care teams and patients.
             </p>
-            <div className="flex flex-col gap-0.5 text-[11px] text-muted-foreground pt-2">
+            <div className="flex flex-col gap-0.5 text-xs text-muted-foreground pt-2">
               <span className="font-medium text-foreground">Department of Computer Science &amp; Engineering</span>
               <span>RV Institute of Technology &amp; Management</span>
               <span>Bengaluru, Karnataka, India</span>
@@ -62,14 +62,14 @@ export function Footer() {
           {/* Clinical Diagnostic Engine */}
           <div className="flex flex-col gap-2.5">
             <h4 className="text-xs font-semibold text-foreground">
-              Clinical Platform
+              Heart health
             </h4>
             <div className="flex flex-col gap-2">
               <Link href={ROUTES.PREDICTION} className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
                 Risk Assessment <ArrowUpRight className="h-3 w-3 opacity-60" />
               </Link>
               <Link href="/#simulator" className="text-muted-foreground hover:text-foreground transition-colors">
-                Risk Simulator
+                Try an example
               </Link>
               <Link href="/#models" className="text-muted-foreground hover:text-foreground transition-colors">
                 Model Accuracy
@@ -83,14 +83,14 @@ export function Footer() {
           {/* Role Portals */}
           <div className="flex flex-col gap-2.5">
             <h4 className="text-xs font-semibold text-foreground">
-              Account Access
+              Account
             </h4>
             <div className="flex flex-col gap-2">
               <Link href={ROUTES.LOGIN} className="text-muted-foreground hover:text-foreground transition-colors">
-                Sign In
+                Sign in
               </Link>
               <Link href={ROUTES.REGISTER} className="text-muted-foreground hover:text-foreground transition-colors">
-                Create Patient Account
+                Create a patient account
               </Link>
             </div>
           </div>
@@ -102,7 +102,7 @@ export function Footer() {
             </h4>
             <div className="flex flex-col gap-2">
               <Link href={ROUTES.RESEARCH} className="text-muted-foreground hover:text-foreground transition-colors">
-                Research &amp; Datasets
+                Research and data
               </Link>
               <Link href={ROUTES.ABOUT} className="text-muted-foreground hover:text-foreground transition-colors">
                 About CardioAI
@@ -118,7 +118,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Metadata & Compliance Bar */}
-        <div className="pt-6 border-t border-black/[0.05] dark:border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] text-muted-foreground">
+        <div className="pt-6 border-t border-black/[0.05] dark:border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted-foreground">
           <div className="flex flex-wrap items-center gap-3">
             <span className="flex items-center gap-1.5 text-foreground font-medium">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />

@@ -1,3 +1,5 @@
-import {PatientLayout} from "@/components/layout/patient-layout";
-import {Messages} from "@/components/shared/messages";
-export default function Page(){return <PatientLayout><Messages/></PatientLayout>}
+import { redirect } from "next/navigation";
+
+export default function RetiredPatientPage() {
+  redirect("/patient/dashboard");
+}

@@ -111,10 +111,10 @@ export default function ManagementDepartmentsPage() {
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
               <Building2 className="h-6 w-6 text-primary" />
-              Clinical Wards &amp; Departments
+              Departments
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Hospital ward capacity, bed occupancy telemetry, and department operations.
+              See how many beds are in use in each department.
             </p>
           </div>
 
@@ -133,7 +133,7 @@ export default function ManagementDepartmentsPage() {
             <CardHeader className="pb-2 border-b border-border/50">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-primary" />
-                Bed Occupancy Telemetry (%)
+                Beds in use (%)
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-4">
@@ -153,7 +153,7 @@ export default function ManagementDepartmentsPage() {
             <CardHeader className="pb-2 border-b border-border/50">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 text-amber-500" />
-                Capacity &amp; Bed Alerts
+                Departments near capacity
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 space-y-2.5">
@@ -168,12 +168,12 @@ export default function ManagementDepartmentsPage() {
                       <AlertCircle className="h-4 w-4 shrink-0" />
                       <div>
                         <div className="font-semibold text-xs sm:text-sm">{d.name}</div>
-                        <div className="text-[11px] opacity-90">
+                        <div className="text-xs opacity-90">
                           {d.occupied} of {d.beds} beds occupied ({d.occupancy}%)
                         </div>
                       </div>
                     </div>
-                    <Badge className={`text-[10px] border capitalize ${statusStyle(d.status)}`}>
+                    <Badge className={`text-xs border capitalize ${statusStyle(d.status)}`}>
                       {d.status}
                     </Badge>
                   </div>
@@ -198,7 +198,7 @@ export default function ManagementDepartmentsPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       <span className="font-bold text-sm sm:text-base text-foreground">{dept.name}</span>
-                      <Badge className={`text-[10px] border capitalize ${statusStyle(dept.status)}`}>
+                      <Badge className={`text-xs border capitalize ${statusStyle(dept.status)}`}>
                         {dept.status}
                       </Badge>
                     </div>
@@ -207,24 +207,24 @@ export default function ManagementDepartmentsPage() {
                   <div className="flex gap-5 shrink-0 text-center text-xs">
                     <div>
                       <div className="font-bold text-foreground">{dept.doctors}</div>
-                      <div className="text-[10px] text-muted-foreground">Physicians</div>
+                      <div className="text-xs text-muted-foreground">Doctors</div>
                     </div>
                     <div>
                       <div className="font-bold text-foreground">{dept.patients ?? 'N/A'}</div>
-                      <div className="text-[10px] text-muted-foreground">Patients</div>
+                      <div className="text-xs text-muted-foreground">Patients</div>
                     </div>
                     <div>
                       <div className="font-bold text-foreground">{dept.beds > 0 ? `${dept.occupied}/${dept.beds}` : 'OPD'}</div>
-                      <div className="text-[10px] text-muted-foreground">Beds</div>
+                      <div className="text-xs text-muted-foreground">Beds</div>
                     </div>
                     <div>
                       <div className="font-bold text-emerald-600 dark:text-emerald-400">{dept.revenue}</div>
-                      <div className="text-[10px] text-muted-foreground">Revenue</div>
+                      <div className="text-xs text-muted-foreground">Revenue</div>
                     </div>
                   </div>
                   {dept.beds > 0 && (
                     <div className="w-32 shrink-0">
-                      <div className="flex justify-between text-[11px] mb-1">
+                      <div className="flex justify-between text-xs mb-1">
                         <span className="text-muted-foreground">Occupancy</span>
                         <span className="font-semibold text-foreground">{dept.occupancy}%</span>
                       </div>
@@ -256,8 +256,8 @@ export default function ManagementDepartmentsPage() {
                     <Plus className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-sm text-foreground">Add Clinical Ward</h3>
-                    <span className="text-[11px] text-muted-foreground">Register new hospital department</span>
+                    <h3 className="font-semibold text-sm text-foreground">Add a department</h3>
+                    <span className="text-xs text-muted-foreground">Enter staffing and bed numbers.</span>
                   </div>
                 </div>
                 <button
@@ -271,7 +271,7 @@ export default function ManagementDepartmentsPage() {
               <form onSubmit={handleAddDepartment} className="space-y-3.5">
                 {error && <p role="alert">{error}</p>}
                 <div className="space-y-1">
-                  <Label className="text-xs">Ward / Department Name</Label>
+                  <Label className="text-sm">Ward / Department Name</Label>
                   <Input
                     required
                     placeholder="Pediatric Cardiology"
@@ -282,7 +282,7 @@ export default function ManagementDepartmentsPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Head of Department</Label>
+                  <Label className="text-sm">Head of Department</Label>
                   <Input
                     required
                     placeholder="Dr. Ananya Sen"
@@ -294,7 +294,7 @@ export default function ManagementDepartmentsPage() {
 
                 <div className="grid grid-cols-3 gap-2">
                   <div className="space-y-1">
-                    <Label className="text-xs">Doctors</Label>
+                    <Label className="text-sm">Doctors</Label>
                     <Input
                       type="number"
                       value={deptDoctors}
@@ -303,7 +303,7 @@ export default function ManagementDepartmentsPage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">Total Beds</Label>
+                    <Label className="text-sm">Total Beds</Label>
                     <Input
                       type="number"
                       value={deptBeds}
@@ -312,7 +312,7 @@ export default function ManagementDepartmentsPage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">Occupied</Label>
+                    <Label className="text-sm">Occupied</Label>
                     <Input
                       type="number"
                       value={deptOccupied}

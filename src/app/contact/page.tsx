@@ -9,10 +9,10 @@ import { Label } from '@/components/ui/label';
 import { Mail, Phone, MapPin, Clock, Send, CheckCircle2, MessageSquare, Activity, Building2, User, ChevronDown, ChevronUp } from 'lucide-react';
 
 const CONTACT_TYPES = [
-  { icon: User, label: 'Patient Support', desc: 'Queries regarding self-assessment triage or personal records.' },
-  { icon: Activity, label: 'Clinical Collaboration', desc: 'Hospital cardiologists and health systems interested in validation.' },
-  { icon: Building2, label: 'Institutional Access', desc: 'Academic departments, health registries, and EHR integrations.' },
-  { icon: MessageSquare, label: 'Academic & Research', desc: 'Paper citations, dataset inquiries, and research partnerships.' },
+  { icon: User, label: 'Patient Support', desc: 'Help with your account or results' },
+  { icon: Activity, label: 'Working with hospitals', desc: 'Questions about using CardioAI in a hospital' },
+  { icon: Building2, label: 'Hospital access', desc: 'Access for hospitals and universities' },
+  { icon: MessageSquare, label: 'Research', desc: 'Paper citations, dataset inquiries, and research partnerships.' },
 ];
 
 const FAQ = [
@@ -72,15 +72,15 @@ export default function ContactPage() {
         {/* Institutional Header */}
         <div className="max-w-2xl mb-12">
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
-              Institutional Communications &bull; RVITM Dept of CSE
+            <span className="text-xs font-medium text-muted-foreground font-semibold">
+              CardioAI support
             </span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground font-sans">
-            Clinical Inquiries &amp; Academic Collaboration
+            Contact us
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-2 leading-relaxed">
-            Reach out to our clinical research group regarding platform deployments, validation methodology, or academic collaboration.
+          <p className="text-sm sm:text-sm text-muted-foreground mt-2 leading-relaxed">
+            Ask us about your account, the assessment tools or our research. Please leave out private medical details.
           </p>
         </div>
 
@@ -89,25 +89,25 @@ export default function ContactPage() {
           <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
             <Mail className="h-4 w-4 text-primary mb-2" />
             <div className="font-semibold text-xs text-foreground font-sans">Research Email</div>
-            <div className="text-[11px] font-mono text-muted-foreground mt-0.5 truncate">cardioai@rvitm.edu.in</div>
+            <div className="text-xs text-muted-foreground mt-0.5 truncate">cardioai@rvitm.edu.in</div>
           </div>
 
           <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
             <Phone className="h-4 w-4 text-primary mb-2" />
             <div className="font-semibold text-xs text-foreground font-sans">Institutional Line</div>
-            <div className="text-[11px] font-mono text-muted-foreground mt-0.5">+91 80 2672 0085</div>
+            <div className="text-xs text-muted-foreground mt-0.5">+91 80 2672 0085</div>
           </div>
 
           <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
             <MapPin className="h-4 w-4 text-primary mb-2" />
             <div className="font-semibold text-xs text-foreground font-sans">Academic Campus</div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">RVITM, Bengaluru</div>
+            <div className="text-xs text-muted-foreground mt-0.5">RVITM, Bengaluru</div>
           </div>
 
           <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
             <Clock className="h-4 w-4 text-primary mb-2" />
             <div className="font-semibold text-xs text-foreground font-sans">Response Time</div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">Within 24 business hours</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Within 24 business hours</div>
           </div>
         </div>
 
@@ -133,7 +133,7 @@ export default function ContactPage() {
                 >
                   <type.icon className={`h-4 w-4 mb-1.5 ${selectedType === i ? 'text-primary' : 'text-muted-foreground'}`} />
                   <div className="font-semibold text-foreground text-xs">{type.label}</div>
-                  <div className="text-[10px] text-muted-foreground hidden sm:block mt-0.5 leading-snug">{type.desc}</div>
+                  <div className="text-xs text-muted-foreground hidden sm:block mt-0.5 leading-snug">{type.desc}</div>
                 </button>
               ))}
             </div>
@@ -143,8 +143,8 @@ export default function ContactPage() {
                 <CardContent className="p-8 text-center">
                   <CheckCircle2 className="h-10 w-10 text-emerald-600 dark:text-emerald-400 mx-auto mb-3" />
                   <h3 className="text-base font-bold text-foreground mb-1">Message Sent Successfully</h3>
-                  <p className="text-xs text-muted-foreground max-w-sm mx-auto leading-relaxed">
-                    Your inquiry has been saved for the CardioAI team.
+                  <p className="text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
+                    We’ve received your message.
                   </p>
                   <Button variant="outline" size="sm" className="mt-5 text-xs" onClick={() => setSubmitted(false)}>
                     Send Another Message
@@ -157,27 +157,27 @@ export default function ContactPage() {
                   <form onSubmit={handleSubmit} className="space-y-4 text-xs">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-medium">First Name</Label>
-                        <Input name="firstName" placeholder="Dr. Jennifer" required className="h-9 text-xs" />
+                        <Label className="text-sm font-medium">First Name</Label>
+                        <Input name="firstName" placeholder="Dr. Jennifer" required className="h-9 text-sm" />
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-medium">Last Name</Label>
-                        <Input name="lastName" placeholder="Vance" required className="h-9 text-xs" />
+                        <Label className="text-sm font-medium">Last Name</Label>
+                        <Input name="lastName" placeholder="Vance" required className="h-9 text-sm" />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-medium">Institutional Email Address</Label>
-                      <Input type="email" name="email" placeholder="j.vance@medicalcenter.org" required className="h-9 text-xs" />
+                      <Label className="text-sm font-medium">Institutional Email Address</Label>
+                      <Input type="email" name="email" placeholder="j.vance@medicalcenter.org" required className="h-9 text-sm" />
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-medium">Affiliation or Department (Optional)</Label>
-                      <Input name="affiliation" placeholder="Department of Cardiology, City Hospital" className="h-9 text-xs" />
+                      <Label className="text-sm font-medium">Affiliation or Department (Optional)</Label>
+                      <Input name="affiliation" placeholder="Department of Cardiology, City Hospital" className="h-9 text-sm" />
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-medium">Detailed Inquiry or Clinical Request</Label>
+                      <Label className="text-sm font-medium">Detailed Inquiry or Clinical Request</Label>
                       <textarea name="message" maxLength={5000}
                         className="w-full min-h-[120px] rounded-md border border-input bg-card px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-ring/40 resize-none text-foreground placeholder:text-muted-foreground"
                         placeholder="Please describe your research scope, patient population, or integration request..."
@@ -200,7 +200,7 @@ export default function ContactPage() {
           <div className="lg:col-span-5 space-y-6">
             <div>
               <h2 className="text-base font-bold text-foreground mb-4 font-sans">
-                Clinical FAQs
+                Common questions
               </h2>
 
               <div className="space-y-2">
@@ -217,7 +217,7 @@ export default function ContactPage() {
                         {isOpen ? <ChevronUp className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
                       </button>
                       {isOpen && (
-                        <div className="px-3.5 pb-3.5 text-xs text-muted-foreground leading-relaxed border-t border-border/60 pt-2">
+                        <div className="px-3.5 pb-3.5 text-sm text-muted-foreground leading-relaxed border-t border-border/60 pt-2">
                           {faq.a}
                         </div>
                       )}
@@ -233,7 +233,7 @@ export default function ContactPage() {
                 <MapPin className="h-4 w-4 text-primary" />
                 <span>Department of Computer Science &amp; Engineering</span>
               </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 RV Institute of Technology &amp; Management (RVITM)<br />
                 CA-17, 36th Cross Road, 8th Block, Jayanagar<br />
                 Bengaluru 560076, Karnataka, India

@@ -30,7 +30,7 @@ export function RoleGuard({ allowedRole, children }: RoleGuardProps) {
       <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground">
         <div className="flex flex-col items-center gap-2">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
-          <span className="text-xs font-mono">Verifying access...</span>
+          <span role="status" className="text-sm">Checking your account...</span>
         </div>
       </div>
     );

@@ -20,10 +20,10 @@ export default function ForbiddenPage() {
         </div>
 
         <h1 className="text-6xl font-bold mb-3 text-red-500">403</h1>
-        <h2 className="text-2xl font-semibold mb-3">Access Denied</h2>
+        <h2 className="text-2xl font-semibold mb-3">You can’t open this page</h2>
         <p className="text-muted-foreground mb-8 leading-relaxed">
-          You are signed in, but your account does not have permission to access this page.
-          If you believe this is an error, contact your system administrator.
+          Your account doesn’t have access to this page.
+          If you think you should have access, contact support.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">

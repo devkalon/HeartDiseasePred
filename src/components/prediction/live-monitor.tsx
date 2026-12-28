@@ -52,7 +52,7 @@ export function LiveMonitor({ samples }: { samples: Record<string, { beat_wavefo
     return () => { closed = true; clearTimeout(timer); socket?.close() };
   }, [running, device, samples]);
   return <section className="space-y-3 rounded-xl border p-4">
-    <h3 className="font-semibold">Live Stream Simulation / Device Feed</h3>
+    <h3 className="font-semibold">Live ECG example</h3>
     <p className="text-xs">Research preview only. Simulate sample beats or replay a device JSON array of 128-sample windows. No monitoring or emergency response is provided.</p>
     <input type="file" accept=".json" disabled={running} onChange={async e => {
       const file = e.target.files?.[0];

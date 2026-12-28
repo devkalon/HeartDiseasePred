@@ -70,14 +70,14 @@ export function Navbar() {
                 <span className="text-base font-semibold tracking-tight text-foreground">
                   Cardio<span className="text-primary font-bold">AI</span>
                 </span>
-                <span className="text-[10px] text-muted-foreground font-medium">
+                <span className="text-xs text-muted-foreground font-medium">
                   Health
                 </span>
               </div>
             </Link>
 
             {/* Desktop Navigation Links */}
-            <nav className="hidden md:flex items-center gap-1 bg-muted/50 p-1 rounded-full border border-black/[0.04] dark:border-white/[0.06]">
+            <nav className="hidden lg:flex items-center gap-1 bg-muted/50 p-1 rounded-full border border-black/[0.04] dark:border-white/[0.06]">
               {NAV_LINKS.map((link) => {
                 if (link.isDashboard) return null;
                 const isActive =
@@ -101,7 +101,7 @@ export function Navbar() {
             </nav>
 
             {/* Header Right Actions */}
-            <div className="hidden sm:flex items-center gap-2">
+            <div className="hidden lg:flex items-center gap-2">
               <ThemeToggle />
               {isAuthenticated && user ? (
                 <div className="flex items-center gap-1.5">
@@ -119,7 +119,7 @@ export function Navbar() {
                     variant="ghost"
                     size="sm"
                     onClick={() => logout('manual')}
-                    title="Sign Out"
+                    title="Sign out"
                     className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full"
                   >
                     <LogOut className="h-3.5 w-3.5" />
@@ -130,7 +130,7 @@ export function Navbar() {
                   href={ROUTES.LOGIN}
                   className="h-8 px-3 text-xs font-medium text-muted-foreground hover:text-foreground rounded-full flex items-center justify-center hover:bg-muted transition-colors"
                 >
-                  Sign In
+                  Sign in
                 </Link>
               )}
               <Link href={ROUTES.PREDICTION}>
@@ -145,12 +145,12 @@ export function Navbar() {
             </div>
 
             {/* Mobile Actions */}
-            <div className="flex sm:hidden items-center gap-1.5">
+            <div className="flex lg:hidden items-center gap-1.5">
               <ThemeToggle />
               <button
                 className="p-2 rounded-xl text-foreground hover:bg-muted transition-colors"
                 onClick={() => setIsOpen(!isOpen)}
-                aria-label="Toggle navigation menu"
+                aria-label={isOpen ? 'Close menu' : 'Open menu'} aria-expanded={isOpen}
               >
                 {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
@@ -167,7 +167,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.15 }}
-            className="md:hidden bg-background/95 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08] shadow-lg overflow-hidden"
+            className="lg:hidden bg-background/95 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08] shadow-lg max-h-[80dvh] overflow-y-auto"
           >
             <div className="container mx-auto px-4 py-4 flex flex-col gap-1.5">
               {NAV_LINKS.map((link) => {
@@ -206,7 +206,7 @@ export function Navbar() {
                       onClick={() => logout('manual')}
                       className="w-full text-xs h-9 justify-center rounded-xl text-destructive hover:bg-destructive/10"
                     >
-                      Sign Out
+                      Sign out
                     </Button>
                   </>
                 ) : (
@@ -216,7 +216,7 @@ export function Navbar() {
                       onClick={() => setIsOpen(false)}
                       className="w-full text-xs h-9 flex items-center justify-center rounded-xl border border-border bg-background hover:bg-muted font-medium transition-colors"
                     >
-                      Sign In
+                      Sign in
                     </Link>
                     <Link href={ROUTES.PREDICTION}>
                       <Button className="w-full text-xs h-9 justify-center bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl">

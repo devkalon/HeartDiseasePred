@@ -69,15 +69,15 @@ export default function AboutPage() {
         {/* Institutional Mission Header */}
         <div className="max-w-3xl mb-14">
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
+            <span className="text-xs font-medium text-muted-foreground font-semibold">
               Research Group &bull; RV Institute of Technology &amp; Management
             </span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground font-sans leading-[1.12]">
-            Evidence-Based Support for Early Heart Risk Detection.
+            About CardioAI
           </h1>
           <p className="text-sm sm:text-base text-muted-foreground mt-4 leading-relaxed">
-            Cardiovascular diseases account for 17.9 million annual deaths globally, over 80% of which are preventable with timely risk identification. CardioAI is a clinical decision support platform designed to make heart risk assessment transparent, accessible, and grounded in medical evidence.
+            CardioAI is a research project that helps people check heart risk and review results with a doctor.
           </p>
         </div>
 
@@ -86,22 +86,22 @@ export default function AboutPage() {
           <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
             <div className="text-2xl sm:text-3xl font-bold font-mono text-primary tabular-metrics">17.9M</div>
             <div className="text-xs font-semibold text-foreground mt-0.5">Annual CVD Deaths</div>
-            <div className="text-[10px] text-muted-foreground mt-0.5">World Health Organization</div>
+            <div className="text-xs text-muted-foreground mt-0.5">World Health Organization</div>
           </div>
           <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
             <div className="text-2xl sm:text-3xl font-bold font-mono text-foreground tabular-metrics">80%+</div>
             <div className="text-xs font-semibold text-foreground mt-0.5">Preventable Mortality</div>
-            <div className="text-[10px] text-muted-foreground mt-0.5">With early clinical triage</div>
+            <div className="text-xs text-muted-foreground mt-0.5">With early clinical triage</div>
           </div>
           <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
             <div className="text-2xl sm:text-3xl font-bold font-mono text-foreground tabular-metrics">{clinicalMetrics.accuracy}</div>
             <div className="text-xs font-semibold text-foreground mt-0.5">Stacking Accuracy</div>
-            <div className="text-[10px] text-muted-foreground mt-0.5">Held-out test set</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Held-out test set</div>
           </div>
           <div className="p-4 rounded-lg border border-border bg-card shadow-xs">
             <div className="text-2xl sm:text-3xl font-bold font-mono text-foreground tabular-metrics">N = 1,190</div>
             <div className="text-xs font-semibold text-foreground mt-0.5">Patient Cohort</div>
-            <div className="text-[10px] text-muted-foreground mt-0.5">Cleveland, Statlog, VA, Swiss</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Cleveland, Statlog, VA, Swiss</div>
           </div>
         </div>
 
@@ -114,12 +114,12 @@ export default function AboutPage() {
                 Clinical Objectives
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-5 text-xs text-muted-foreground leading-relaxed space-y-2">
+            <CardContent className="p-5 text-sm text-muted-foreground leading-relaxed space-y-2">
               <p>
-                To provide frontline healthcare providers and cardiologists with an accurate, explainable risk-scoring meta-learner that integrates routine laboratory biomarkers with physiological electrocardiographic parameters.
+                We bring health measurements and ECG results together so doctors can review them in one place.
               </p>
               <p>
-                By delivering instant risk stratifications with individual feature contributions (SHAP), the system reduces triage delays and supports evidence-based clinical decision-making.
+                Patients can follow changes in their results and bring reports to appointments.
               </p>
             </CardContent>
           </Card>
@@ -131,12 +131,12 @@ export default function AboutPage() {
                 Engineering Vision
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-5 text-xs text-muted-foreground leading-relaxed space-y-2">
+            <CardContent className="p-5 text-sm text-muted-foreground leading-relaxed space-y-2">
               <p>
-                To pioneer an institutional multi-modal AI architecture unifying structured tabular health records, 12-lead continuous vector waveforms, and ultrasound video computer vision.
+                We are studying how heart recordings and routine health measurements can help doctors assess heart risk.
               </p>
               <p>
-                Built upon modular microservices, HIPAA-aligned access boundaries, and open scientific validation standards developed at RVITM Bengaluru.
+                The team at RVITM Bengaluru develops and tests these tools for research.
               </p>
             </CardContent>
           </Card>
@@ -145,11 +145,11 @@ export default function AboutPage() {
         {/* Core Investigators & Research Team */}
         <div className="mb-16">
           <div className="max-w-2xl mb-8">
-            <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
+            <span className="text-xs text-muted-foreground font-mediumr font-semibold">
               Research Group
             </span>
-            <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
-              Investigators &amp; Engineering Contributors
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground mt-1">
+              Meet the team
             </h2>
             <p className="text-xs text-muted-foreground mt-1">
               Department of Computer Science &amp; Engineering, RV Institute of Technology &amp; Management.
@@ -169,10 +169,10 @@ export default function AboutPage() {
                       <div className="text-xs text-primary font-medium">{inv.role}</div>
                     </div>
                   </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed mb-4">{inv.bio}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed mb-4">{inv.bio}</p>
                   <div className="flex flex-wrap gap-1.5 pt-2 border-t border-border/60">
                     {inv.skills.map((sk, j) => (
-                      <span key={j} className="text-[10px] font-mono px-2 py-0.5 rounded bg-muted/60 text-muted-foreground border border-border">
+                      <span key={j} className="text-xs px-2 py-0.5 rounded bg-muted/60 text-muted-foreground border border-border">
                         {sk}
                       </span>
                     ))}
@@ -186,23 +186,23 @@ export default function AboutPage() {
         {/* Development Milestones */}
         <div className="mb-16">
           <div className="max-w-2xl mb-8">
-            <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
+            <span className="text-xs text-muted-foreground font-mediumr font-semibold">
               Platform Evolution
             </span>
-            <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground mt-1">
               Development Milestones
             </h2>
             <p className="text-xs text-muted-foreground mt-1">
-              Key stages from multi-center clinical data preparation to validated care portals.
+              How the project grew from research data into tools for patients and doctors.
             </p>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {DEVELOPMENT_MILESTONES.map((item, i) => (
               <div key={i} className="p-4 rounded-lg border border-border bg-card text-xs space-y-1.5 shadow-xs">
-                <Badge variant="outline" className="text-[10px] font-mono">{item.phase}</Badge>
+                <Badge variant="outline" className="text-xs">{item.phase}</Badge>
                 <div className="font-semibold text-foreground font-sans text-xs">{item.title}</div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">{item.desc}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -211,14 +211,14 @@ export default function AboutPage() {
         {/* Disease Evolution Roadmap */}
         <div className="mb-16">
           <div className="max-w-2xl mb-8">
-            <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
+            <span className="text-xs text-muted-foreground font-mediumr font-semibold">
               Clinical Trajectory
             </span>
-            <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
-              Multimodal Disease Staging Roadmap
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground mt-1">
+              What we’re working on
             </h2>
             <p className="text-xs text-muted-foreground mt-1">
-              Expansion from tabular ischemic CAD triage to high-frequency ECG rhythms and deep video echocardiography.
+              Our research covers heart risk, ECG recordings and possible future uses of heart ultrasound.
             </p>
           </div>
 
@@ -227,12 +227,12 @@ export default function AboutPage() {
               <div key={i} className="p-4 rounded-lg border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-xs">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-mono text-xs font-bold text-foreground">{item.version}</span>
+                    <span className="text-xs font-bold text-foreground">{item.version}</span>
                     <span className="font-semibold text-foreground font-sans">{item.title}</span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">{item.desc}</p>
+                  <p className="text-xs text-muted-foreground">{item.desc}</p>
                 </div>
-                <Badge variant="outline" className="text-[10px] font-mono uppercase shrink-0">
+                <Badge variant="outline" className="text-xs font-medium shrink-0">
                   {item.status}
                 </Badge>
               </div>
@@ -243,20 +243,20 @@ export default function AboutPage() {
         {/* Systematic Risk Management & Verification */}
         <div className="mb-16">
           <div className="max-w-2xl mb-8">
-            <span className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">
+            <span className="text-xs text-muted-foreground font-mediumr font-semibold">
               Quality Assurance
             </span>
-            <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
-              Risk Management &amp; Algorithmic Mitigations
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground mt-1">
+              Limitations and safeguards
             </h2>
             <p className="text-xs text-muted-foreground mt-1">
-              Established protocols addressing data imbalance, overfitting, and clinical deployment safety.
+              How we check for bias, test results on new records and address safety concerns.
             </p>
           </div>
 
           <div className="rounded-lg border border-border bg-card overflow-hidden shadow-xs">
             <table className="w-full text-left text-xs font-sans">
-              <thead className="bg-muted/40 border-b border-border text-muted-foreground font-mono text-[10px] uppercase">
+              <thead className="bg-muted/40 border-b border-border text-muted-foreground text-xs uppercase">
                 <tr>
                   <th className="py-2.5 px-4 font-semibold">Risk Vector</th>
                   <th className="py-2.5 px-4 font-semibold">Impact</th>
@@ -268,7 +268,7 @@ export default function AboutPage() {
                   <tr key={i} className="hover:bg-muted/20">
                     <td className="py-3 px-4 font-semibold text-foreground">{r.risk}</td>
                     <td className="py-3 px-4">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-border text-foreground font-semibold">
+                      <span className="text-xs px-2 py-0.5 rounded border border-border text-foreground font-semibold">
                         {r.severity}
                       </span>
                     </td>

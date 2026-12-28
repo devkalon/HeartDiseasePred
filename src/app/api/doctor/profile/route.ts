@@ -55,7 +55,7 @@ export async function PATCH(req: NextRequest) {
 
     const body = z.object({
       name: z.string().trim().min(2).max(100), phone: z.string().max(30),
-      department: z.string().max(100), specialization: z.string().max(100), availability: z.enum(["available", "busy", "offline"])
+      department: z.string().trim().min(1).max(100), specialization: z.string().trim().min(1).max(100), availability: z.enum(["available", "busy", "offline"])
     }).partial().parse(await req.json());
     const { name, phone, specialization, department, availability } = body;
 
@@ -66,7 +66,7 @@ export async function PATCH(req: NextRequest) {
         select: { id: true, name: true, email: true, phone: true },
         data: {
           ...(name ? { name } : {}),
-          ...(phone ? { phone } : {}),
+          ...(phone !== undefined ? { phone } : {}),
         },
       });
 

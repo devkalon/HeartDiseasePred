@@ -26,15 +26,15 @@ export default function AnalyticsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
           <div className="max-w-3xl">
             <div className="flex items-center gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-border text-[11px] font-mono text-muted-foreground uppercase tracking-widest bg-background">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-border text-xs text-muted-foreground font-medium bg-background">
                 <BarChart3 className="h-3 w-3 text-primary" /> CLINICAL DATA &amp; MODEL EVALUATION
               </span>
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground">
-              Statistical Analytics &amp; Model Validation
+              Understanding the test results
             </h1>
             <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed">
-              Statistical review of the Cleveland cardiovascular dataset, including patient group balance, key health factor correlations, and model validation results.
+              Explore the heart health records used for research and see how the assessment models compare.
             </p>
           </div>
         </div>
@@ -43,21 +43,21 @@ export default function AnalyticsPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <Tabs defaultValue="eda" className="w-full">
           <div className="flex items-center justify-center mb-12">
-            <TabsList className="bg-muted/50 p-1 border border-border rounded-lg h-auto flex flex-wrap gap-1">
-              <TabsTrigger value="eda" className="px-4 py-2 text-xs font-mono uppercase tracking-wider data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
-                Class Distribution & SMOTE
+            <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 rounded-xl bg-muted p-1">
+              <TabsTrigger value="eda" className="px-4 py-2 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
+                Patient groups
               </TabsTrigger>
-              <TabsTrigger value="correlation" className="px-4 py-2 text-xs font-mono uppercase tracking-wider data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
-                Feature Weights & Correlation
+              <TabsTrigger value="correlation" className="px-4 py-2 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
+                Related measurements
               </TabsTrigger>
-              <TabsTrigger value="imputation" className="px-4 py-2 text-xs font-mono uppercase tracking-wider data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
-                Data Preprocessing
+              <TabsTrigger value="imputation" className="px-4 py-2 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
+                Preparing the data
               </TabsTrigger>
-              <TabsTrigger value="models" className="px-4 py-2 text-xs font-mono uppercase tracking-wider data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
-                Base Classifiers
+              <TabsTrigger value="models" className="px-4 py-2 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
+                Individual models
               </TabsTrigger>
-              <TabsTrigger value="ensemble" className="px-4 py-2 text-xs font-mono uppercase tracking-wider data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
-                Stacking Meta-Learner
+              <TabsTrigger value="ensemble" className="px-4 py-2 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs">
+                Combined model
               </TabsTrigger>
             </TabsList>
           </div>
@@ -68,18 +68,18 @@ export default function AnalyticsPage() {
               <div>
                 <div className="flex items-center justify-between pb-3 mb-6 border-b border-border">
                   <div>
-                    <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">DISTRIBUTION</span>
-                    <h2 className="text-xl font-semibold mt-1">Cohort Target Balance</h2>
+                    <span className="text-xs font-medium tracking-widest text-primary font-semibold">DISTRIBUTION</span>
+                    <h2 className="text-xl font-semibold mt-1">Records by group</h2>
                   </div>
-                  <span className="text-xs font-mono text-muted-foreground">N = 303 RECORDS</span>
+                  <span className="text-xs text-muted-foreground">N = 303 RECORDS</span>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-                  The primary training corpus contains 303 patient records with clinical endpoints verified by fluoroscopic coronary angiography. Target prevalence exhibits near-natural parity.
+                  The Cleveland dataset contains 303 patient records.
                 </p>
 
                 <div className="border border-border bg-card rounded-lg p-6 space-y-6">
                   <div>
-                    <div className="flex justify-between text-xs font-mono mb-2">
+                    <div className="flex justify-between text-xs mb-2">
                       <span className="font-semibold text-foreground">Negative (&lt;50% stenosis)</span>
                       <span className="text-muted-foreground">165 patients (54.46%)</span>
                     </div>
@@ -89,7 +89,7 @@ export default function AnalyticsPage() {
                   </div>
 
                   <div>
-                    <div className="flex justify-between text-xs font-mono mb-2">
+                    <div className="flex justify-between text-xs mb-2">
                       <span className="font-semibold text-foreground">Positive (&ge;50% stenosis)</span>
                       <span className="text-muted-foreground">138 patients (45.54%)</span>
                     </div>
@@ -98,8 +98,8 @@ export default function AnalyticsPage() {
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-border/60 text-xs text-muted-foreground leading-relaxed">
-                    Minority to majority class ratio stands at <strong>1 : 1.19</strong>, providing a balanced natural prior probability without pathological class skewing.
+                  <div className="pt-4 border-t border-border/60 text-sm text-muted-foreground leading-relaxed">
+                    The smaller group has about one record for every 1.19 in the larger group.
                   </div>
                 </div>
               </div>
@@ -107,19 +107,19 @@ export default function AnalyticsPage() {
               <div className="border border-border bg-card rounded-lg p-6">
                 <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border">
                   <GitMerge className="h-4 w-4 text-primary" />
-                  <h3 className="font-semibold text-sm text-foreground">SMOTE Balancing Protocol</h3>
+                  <h3 className="font-semibold text-sm text-foreground">Balancing the training groups</h3>
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed mb-6">
-                  Synthetic Minority Over-sampling Technique (SMOTE) is applied exclusively within training folds during cross-validation to prevent synthetic leakage into validation splits.
+                <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+                  During training, a method called SMOTE creates examples for the smaller group. Test records stay separate.
                 </p>
 
-                <div className="space-y-4 font-mono text-xs">
+                <div className="space-y-4 text-xs">
                   <div className="p-3.5 rounded border border-border bg-muted/20 flex items-center justify-between">
                     <div>
                       <div className="text-foreground font-semibold">Raw Partition Ratio</div>
-                      <div className="text-muted-foreground text-[11px]">Healthy: 132 | CAD: 110 (80% Train Split)</div>
+                      <div className="text-muted-foreground text-xs">Healthy: 132 | CAD: 110 (80% Train Split)</div>
                     </div>
-                    <span className="text-amber-500 text-[11px] px-2 py-0.5 rounded border border-amber-500/30 bg-amber-500/5">
+                    <span className="text-amber-500 text-xs px-2 py-0.5 rounded border border-amber-500/30 bg-amber-500/5">
                       Unbalanced
                     </span>
                   </div>
@@ -127,9 +127,9 @@ export default function AnalyticsPage() {
                   <div className="p-3.5 rounded border border-border bg-muted/20 flex items-center justify-between">
                     <div>
                       <div className="text-foreground font-semibold">Post-SMOTE Equalized Split</div>
-                      <div className="text-muted-foreground text-[11px]">Healthy: 132 | CAD: 132 (k_neighbors=5)</div>
+                      <div className="text-muted-foreground text-xs">Healthy: 132 | CAD: 132 (k_neighbors=5)</div>
                     </div>
-                    <span className="text-emerald-500 text-[11px] px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/5">
+                    <span className="text-emerald-500 text-xs px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/5">
                       Calibrated 1:1
                     </span>
                   </div>
@@ -142,16 +142,16 @@ export default function AnalyticsPage() {
           <TabsContent value="correlation" className="space-y-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-4 border-b border-border">
               <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">COVARIANCE MATRIX</span>
-                <h2 className="text-2xl font-semibold tracking-tight mt-1">Feature Contribution & Linear Association</h2>
+                <span className="text-xs font-medium tracking-widest text-primary font-semibold">COVARIANCE MATRIX</span>
+                <h2 className="text-2xl font-semibold tracking-tight mt-1">How measurements relate to each other</h2>
               </div>
-              <span className="text-xs font-mono text-muted-foreground">PEARSON (r) & RANDOM FOREST GINI</span>
+              <span className="text-xs text-muted-foreground">PEARSON (r) & RANDOM FOREST GINI</span>
             </div>
 
             <div className="border border-border rounded-lg bg-card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-muted/40 font-mono text-[11px] uppercase border-b border-border">
+                  <thead className="bg-muted/40 text-xs uppercase border-b border-border">
                     <tr>
                       <th className="px-5 py-3 font-semibold text-foreground">Clinical Feature</th>
                       <th className="px-5 py-3 font-semibold">Gini Importance</th>
@@ -165,7 +165,7 @@ export default function AnalyticsPage() {
                         <td className="px-5 py-3.5 font-semibold text-foreground">{feat.feature}</td>
                         <td className="px-5 py-3.5 text-primary font-semibold">{feat.weight}</td>
                         <td className="px-5 py-3.5 text-foreground">{feat.correlation}</td>
-                        <td className="px-5 py-3.5 text-muted-foreground text-[11px]">{feat.tier}</td>
+                        <td className="px-5 py-3.5 text-muted-foreground text-xs">{feat.tier}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -182,10 +182,10 @@ export default function AnalyticsPage() {
                   <AlertTriangle className="h-4 w-4 text-amber-500" />
                   <h3 className="font-semibold text-sm text-foreground">Missing Value Auditing</h3>
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed mb-4">
-                  Clinical datasets typically suffer from pervasive missingness. In the benchmark Cleveland cohort, missingness is isolated to exactly six data points across two features:
+                <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                  Some Cleveland records have missing test results.
                 </p>
-                <div className="space-y-2.5 font-mono text-xs">
+                <div className="space-y-2.5 text-xs">
                   <div className="p-3 rounded border border-border bg-muted/20 flex justify-between items-center">
                     <span className="text-foreground">Major Vessels Fluoroscopy (ca)</span>
                     <span className="text-muted-foreground">4 missing records (1.32%)</span>
@@ -202,11 +202,11 @@ export default function AnalyticsPage() {
                   <Database className="h-4 w-4 text-primary" />
                   <h3 className="font-semibold text-sm text-foreground">KNN Multi-Variate Imputation</h3>
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed mb-4">
-                  Rather than discarding records, missing categorical values are resolved using Euclidean-distance K-Nearest Neighbors (k=5) based on continuous physiological profiles (resting BP, max heart rate, age, and cholesterol).
+                <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                  Missing values are estimated using records with similar measurements.
                 </p>
-                <div className="p-3 rounded border border-border bg-muted/20 text-xs font-mono text-muted-foreground leading-relaxed">
-                  TRANSFORMATION: StandardScaler(mean=0, variance=1) applied across all continuous numeric dimensions to prevent gradient distortion.
+                <div className="p-3 rounded border border-border bg-muted/20 text-sm text-muted-foreground leading-relaxed">
+                  Measurements are put on a common scale before training.
                 </div>
               </div>
             </div>
@@ -225,11 +225,11 @@ export default function AnalyticsPage() {
                   <div>
                     <div className="flex items-center justify-between pb-3 mb-3 border-b border-border">
                       <span className="font-semibold text-sm text-foreground">{m.name}</span>
-                      <span className="font-mono text-xs text-emerald-500 font-bold">AUC {m.auc}</span>
+                      <span className="text-xs text-emerald-500 font-bold">AUC {m.auc}</span>
                     </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed mb-4">{m.desc}</p>
+                    <p className="text-sm text-muted-foreground leading-relaxed mb-4">{m.desc}</p>
                   </div>
-                  <div className="pt-3 border-t border-border/60 font-mono text-[10px] text-muted-foreground">
+                  <div className="pt-3 border-t border-border/60 text-xs text-muted-foreground">
                     Test accuracy {m.accuracy}
                   </div>
                 </div>
@@ -242,27 +242,27 @@ export default function AnalyticsPage() {
             <div className="border border-border bg-card rounded-lg p-6">
               <div className="flex items-center justify-between pb-3 mb-6 border-b border-border">
                 <div>
-                  <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">STACKING PROTOCOL</span>
+                  <span className="text-xs font-medium tracking-widest text-primary font-semibold">STACKING PROTOCOL</span>
                   <h3 className="text-lg font-semibold mt-1">Level-2 Meta-Learner Logistic Regression</h3>
                 </div>
-                <span className="text-xs font-mono text-emerald-500">ENSEMBLE AUROC {benchmark('stacking').auc}</span>
+                <span className="text-xs text-emerald-500">ENSEMBLE AUROC {benchmark('stacking').auc}</span>
               </div>
 
               <div className="grid md:grid-cols-2 gap-8 items-center">
-                <div className="space-y-4 text-xs text-muted-foreground leading-relaxed">
+                <div className="space-y-4 text-sm text-muted-foreground leading-relaxed">
                   <p>
-                    Out-of-fold probabilistic predictions from the three base classifiers serve as input meta-features to an L2-regularized Logistic Regression stacking model.
+                    The combined model uses estimates from three individual models to produce one score.
                   </p>
                   <p>
-                    This prevents any single classifier from dominating when evaluating ambiguous borderline cases (e.g. asymptomatic patients with normal resting ECG but elevated exercise-induced ST depression).
+                    It learns how much weight to give each estimate.
                   </p>
-                  <div className="p-3 rounded border border-border bg-muted/20 font-mono text-[11px] text-foreground">
+                  <div className="p-3 rounded border border-border bg-muted/20 text-xs text-foreground">
                     Five-fold accuracy {clinicalMetrics.cv_accuracy}
                   </div>
                 </div>
 
-                <div className="border border-border rounded p-4 bg-muted/10 font-mono text-xs space-y-3">
-                  <div className="text-muted-foreground text-[11px] uppercase tracking-wider">Inference Aggregation Workflow</div>
+                <div className="border border-border rounded p-4 bg-muted/10 text-xs space-y-3">
+                  <div className="text-muted-foreground text-xs font-mediumr">Inference Aggregation Workflow</div>
                   <div className="p-2.5 rounded border border-border bg-card flex justify-between items-center">
                     <span>Base Predictions [RF, XGB, LightGBM]</span>
                     <span className="text-primary font-bold">&rarr; [P1, P2, P3]</span>

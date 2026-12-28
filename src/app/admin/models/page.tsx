@@ -36,7 +36,7 @@ export default function AdminModelsPage() {
       <AdminLayout>
         <div className="flex flex-col items-center justify-center min-h-[400px] gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-xs font-mono text-muted-foreground">Loading verified model evaluation metrics...</p>
+          <p className="text-xs text-muted-foreground">Loading test results...</p>
         </div>
       </AdminLayout>
     );
@@ -111,13 +111,13 @@ export default function AdminModelsPage() {
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <Brain className="h-6 w-6 text-primary" />
-              Verified AI Machine Learning Models
+              Assessment models
             </h1>
             <p className="text-muted-foreground text-sm">
-              Verified test split metrics, discrimination performance, and ensemble weights from the latest model evaluation
+              Compare accuracy and other measures from the latest tests.
             </p>
           </div>
-          <Badge variant="outline" className="text-xs font-mono uppercase">
+          <Badge variant="outline" className="text-xs font-medium">
             Dataset: {metricsData?.dataset?.split('(')[0] || 'Multi-Center Cohort'}
           </Badge>
         </div>
@@ -125,11 +125,11 @@ export default function AdminModelsPage() {
         {/* Comparison Chart */}
         <Card className="border-border bg-card shadow-xs">
           <CardHeader className="border-b border-border/70 pb-3 flex flex-row items-center justify-between">
-            <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center gap-2">
+            <CardTitle className="text-xs font-medium font-semibold flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary" />
-              Verified Test Accuracy &amp; Discrimination (AUC) Comparison
+              How the models compare
             </CardTitle>
-            <Badge variant="outline" className="text-[10px] font-mono">
+            <Badge variant="outline" className="text-xs">
               CV ACCURACY: {metricsData?.cv_accuracy || clinicalMetrics.cv_accuracy}
             </Badge>
           </CardHeader>
@@ -161,37 +161,37 @@ export default function AdminModelsPage() {
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-xs font-bold text-foreground">{m.name}</span>
-                      <Badge variant={m.type === 'primary' ? 'default' : 'outline'} className="text-[9px] font-mono uppercase">
+                      <Badge variant={m.type === 'primary' ? 'default' : 'outline'} className="text-xs font-medium">
                         {m.role}
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">Training source: {m.dataset}</p>
                   </div>
-                  <Badge variant="outline" className="text-[10px] font-mono uppercase text-emerald-600 dark:text-emerald-400 self-start md:self-auto">
-                    Verified Metric
+                  <Badge variant="outline" className="text-xs font-medium text-emerald-600 dark:text-emerald-400 self-start md:self-auto">
+                    Test result
                   </Badge>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-4 text-center">
                   <div className="p-2.5 rounded-lg bg-muted/20 border border-border">
                     <div className="text-base font-bold font-mono text-foreground">{m.testAcc}</div>
-                    <div className="text-[10px] uppercase font-mono text-muted-foreground mt-0.5">Test Accuracy</div>
+                    <div className="text-xs uppercase font-mono text-muted-foreground mt-0.5">Test Accuracy</div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-muted/20 border border-border">
                     <div className="text-base font-bold font-mono text-foreground">{m.precision}</div>
-                    <div className="text-[10px] uppercase font-mono text-muted-foreground mt-0.5">Precision</div>
+                    <div className="text-xs uppercase font-mono text-muted-foreground mt-0.5">Precision</div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-muted/20 border border-border">
                     <div className="text-base font-bold font-mono text-foreground">{m.recall}</div>
-                    <div className="text-[10px] uppercase font-mono text-muted-foreground mt-0.5">Recall</div>
+                    <div className="text-xs uppercase font-mono text-muted-foreground mt-0.5">Recall</div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-muted/20 border border-border">
                     <div className="text-base font-bold font-mono text-foreground">{m.f1}</div>
-                    <div className="text-[10px] uppercase font-mono text-muted-foreground mt-0.5">F1 Score</div>
+                    <div className="text-xs uppercase font-mono text-muted-foreground mt-0.5">F1 Score</div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-muted/20 border border-border">
                     <div className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400">{m.auc}</div>
-                    <div className="text-[10px] uppercase font-mono text-muted-foreground mt-0.5">ROC AUC</div>
+                    <div className="text-xs uppercase font-mono text-muted-foreground mt-0.5">ROC AUC</div>
                   </div>
                 </div>
               </CardContent>

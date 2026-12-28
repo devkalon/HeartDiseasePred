@@ -7,13 +7,11 @@ type Data = {
   users?: Account[], more?: boolean,
   logs?: { id: string, action: string, createdAt: string, userId: string, entity: string }[],
   appointments?: { id: string, date: string, time: string, status: string, doctor: { name: string, doctorProfile?: { department: string } } }[],
-  items?: { item: string, label: string, completed: boolean, priority: boolean }[]
 };
 const pages = {
   doctor: ["Doctors", "/api/admin/users?role=doctor"],
   management: ["Management", "/api/admin/users?role=management"],
   appointments: ["Appointment schedule", "/api/management/appointments"],
-  care: ["My care plan", "/api/patient/recommendations"],
   logs: ["Audit logs", "/api/admin/logs"]
 };
 export function Operations({ view }: { view: keyof typeof pages }) {
@@ -55,10 +53,8 @@ export function Operations({ view }: { view: keyof typeof pages }) {
         <span>{u.administration?.name}</span><span>{u.isActive ? "Active" : "Inactive"}</span>
         <button className={button} disabled={busy} onClick={() => update("/api/admin/users/" + u.id, { isActive: !u.isActive })}>{u.isActive ? "Deactivate" : "Activate"}</button></div>)}
       {data.appointments?.map(a => <div key={a.id} className={row}><time>{a.date.slice(0, 10)} {a.time}</time><strong>{a.doctor.name}</strong><span>{a.doctor.doctorProfile?.department}</span><span>{a.status}</span></div>)}
-      {data.items?.map(i => <label key={i.item} className={row}><span><input type="checkbox" className="mr-3" disabled={busy} checked={i.completed} onChange={e => update(path, { item: i.item, completed: e.target.checked })} />{i.label}</span>{i.priority && <strong className="text-amber-700">Priority</strong>}</label>)}
-      {(data.items || data.appointments || data.users || data.logs)?.length === 0 && <p className="p-5">No matching records.</p>}
+      {(data.appointments || data.users || data.logs)?.length === 0 && <p className="p-5">No matching records.</p>}
     </div>
     {view === "logs" && <div className="flex items-center gap-4"><button className={button} disabled={page === 1} onClick={() => go(page - 1)}>Previous</button>Page {page}<button className={button} disabled={!data.more} onClick={() => go(page + 1)}>Next</button></div>}
-    {view === "care" && <p>These reminders are for information only. Follow your clinician&apos;s care plan and seek professional advice before changing treatment.</p>}
   </section>;
 }

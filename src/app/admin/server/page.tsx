@@ -40,7 +40,7 @@ export default function AdminServerPage() {
       <AdminLayout>
         <div className="flex flex-col items-center justify-center min-h-[400px] gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-xs font-mono text-muted-foreground">Gathering real-time host OS and database metrics...</p>
+          <p className="text-xs text-muted-foreground">Checking services...</p>
         </div>
       </AdminLayout>
     );
@@ -57,10 +57,10 @@ export default function AdminServerPage() {
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <Server className="h-6 w-6 text-primary" />
-              Infrastructure &amp; Server Telemetry
+              Service status
             </h1>
             <p className="text-muted-foreground text-sm">
-              Live operating system metrics, database connection status, and ML microservice latency
+              Check which services are available and how quickly they respond.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={()=>{setRefreshing(true);void fetchServerHealth()}} disabled={refreshing} className="h-8 text-xs font-medium">
@@ -74,13 +74,13 @@ export default function AdminServerPage() {
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-4">
               <div className="flex items-center justify-between text-muted-foreground mb-1">
-                <span className="text-[11px] font-mono uppercase font-semibold">Host CPU Cores</span>
+                <span className="text-xs font-medium font-semibold">Processor cores</span>
                 <Cpu className="h-4 w-4 text-primary" />
               </div>
               <div className="text-2xl font-bold text-foreground font-mono tabular-metrics">
                 {system?.cpuCount || 'N/A'} Cores
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">
+              <div className="text-xs text-muted-foreground mt-1">
                 Platform: {system?.platform || 'Windows'} ({system?.arch || 'x64'})
               </div>
             </CardContent>
@@ -89,13 +89,13 @@ export default function AdminServerPage() {
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-4">
               <div className="flex items-center justify-between text-muted-foreground mb-1">
-                <span className="text-[11px] font-mono uppercase font-semibold">RAM Utilization</span>
+                <span className="text-xs font-medium font-semibold">Memory use</span>
                 <Activity className="h-4 w-4 text-purple-600 dark:text-purple-400" />
               </div>
               <div className="text-2xl font-bold text-foreground font-mono tabular-metrics">
                 {system?.memoryPercent !== undefined ? `${system?.memoryPercent}%` : 'N/A'}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">
+              <div className="text-xs text-muted-foreground mt-1">
                 {system?.usedMemoryGB} GB used / {system?.totalMemoryGB} GB total
               </div>
             </CardContent>
@@ -104,14 +104,14 @@ export default function AdminServerPage() {
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-4">
               <div className="flex items-center justify-between text-muted-foreground mb-1">
-                <span className="text-[11px] font-mono uppercase font-semibold">Database</span>
+                <span className="text-xs font-medium font-semibold">Database</span>
                 <Database className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-metrics">
                 {serverData?.dbLatencyMs !== undefined ? `${serverData.dbLatencyMs}ms` : 'Active'}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">
-                Primary database pool
+              <div className="text-xs text-muted-foreground mt-1">
+                Main database
               </div>
             </CardContent>
           </Card>
@@ -119,13 +119,13 @@ export default function AdminServerPage() {
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-4">
               <div className="flex items-center justify-between text-muted-foreground mb-1">
-                <span className="text-[11px] font-mono uppercase font-semibold">ML Engine</span>
+                <span className="text-xs font-medium font-semibold">Assessment service</span>
                 <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               </div>
               <div className="text-2xl font-bold text-foreground font-mono tabular-metrics">
                 {serverData?.mlLatencyMs !== undefined ? `${serverData.mlLatencyMs}ms` : 'Active'}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">
+              <div className="text-xs text-muted-foreground mt-1">
                 Prediction service
               </div>
             </CardContent>
@@ -135,12 +135,12 @@ export default function AdminServerPage() {
         {/* Live Service Architecture Table */}
         <Card className="border-border bg-card shadow-xs">
           <CardHeader className="border-b border-border/70 pb-3 flex flex-row items-center justify-between">
-            <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center gap-2">
+            <CardTitle className="text-xs font-medium font-semibold flex items-center gap-2">
               <Server className="h-4 w-4 text-primary" />
-              Subsystem Health &amp; Runtime Latency
+              Service response times
             </CardTitle>
-            <Badge variant="outline" className="text-[10px] font-mono">
-              LIVE PING
+            <Badge variant="outline" className="text-xs">
+              Latest check
             </Badge>
           </CardHeader>
           <CardContent className="p-4 space-y-3">
@@ -149,15 +149,15 @@ export default function AdminServerPage() {
                 <div className="space-y-0.5">
                   <div className="font-semibold text-foreground flex items-center gap-2">
                     <span>{svc.name}</span>
-                    <Badge variant={svc.status === 'healthy' ? 'outline' : 'destructive'} className="text-[9px] font-mono uppercase">
+                    <Badge variant={svc.status === 'healthy' ? 'outline' : 'destructive'} className="text-xs font-medium">
                       {svc.status}
                     </Badge>
                   </div>
-                  <div className="text-[11px] text-muted-foreground">{svc.details}</div>
+                  <div className="text-xs text-muted-foreground">{svc.details}</div>
                 </div>
                 <div className="text-right">
                   <div className="font-mono font-bold text-foreground">{svc.latency}</div>
-                  <div className="text-[10px] text-muted-foreground font-mono">Uptime: {svc.uptime}</div>
+                  <div className="text-xs text-muted-foreground font-mono">Uptime: {svc.uptime}</div>
                 </div>
               </div>
             ))}

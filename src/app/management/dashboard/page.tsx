@@ -67,7 +67,7 @@ export default function ManagementDashboard() {
       <ManagementLayout>
         <div className="flex flex-col items-center justify-center min-h-[400px] gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-xs font-mono text-muted-foreground">Loading hospital operations overview...</p>
+          <p className="text-xs text-muted-foreground">Loading hospital operations overview...</p>
         </div>
       </ManagementLayout>
     );
@@ -81,22 +81,22 @@ export default function ManagementDashboard() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
-                Hospital Management &bull; Operations Overview
+              <span className="text-xs font-medium text-muted-foreground font-semibold">
+                Management
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground font-sans">
-              Clinical Operations &amp; Platform Utilization
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground font-sans">
+              Hospital overview
             </h1>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Live database monitoring for cardiovascular clinical risk assessment deployment
+              View your hospital’s patient counts, staffing and assessment results.
             </p>
           </div>
 
           <div className="flex items-center gap-2.5">
             <Link href="/management/analytics">
               <Button variant="outline" size="sm" className="h-8 text-xs font-medium">
-                Hospital Analytics
+                Hospital statistics
               </Button>
             </Link>
           </div>
@@ -107,14 +107,14 @@ export default function ManagementDashboard() {
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-4">
               <div className="flex items-center justify-between text-muted-foreground mb-1">
-                <span className="text-[11px] font-mono uppercase font-semibold">Clinical Cohort</span>
+                <span className="text-xs font-medium font-semibold">Patients</span>
                 <Users className="h-4 w-4 text-primary" />
               </div>
-              <div className="text-2xl font-bold tracking-tight text-foreground font-mono tabular-metrics">
+              <div className="text-2xl font-semibold tracking-tight text-foreground font-mono tabular-metrics">
                 {analytics?.patientCount ?? 0}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">
-                Active patient medical records
+              <div className="text-xs text-muted-foreground mt-1">
+                Active patient accounts
               </div>
             </CardContent>
           </Card>
@@ -122,14 +122,14 @@ export default function ManagementDashboard() {
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-4">
               <div className="flex items-center justify-between text-muted-foreground mb-1">
-                <span className="text-[11px] font-mono uppercase font-semibold">Medical Staff</span>
+                <span className="text-xs font-medium font-semibold">Doctors</span>
                 <Stethoscope className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               </div>
-              <div className="text-2xl font-bold tracking-tight text-foreground font-mono tabular-metrics">
+              <div className="text-2xl font-semibold tracking-tight text-foreground font-mono tabular-metrics">
                 {analytics?.doctorCount ?? 0}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">
-                Credentialed physicians
+              <div className="text-xs text-muted-foreground mt-1">
+                Registered doctors
               </div>
             </CardContent>
           </Card>
@@ -137,14 +137,14 @@ export default function ManagementDashboard() {
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-4">
               <div className="flex items-center justify-between text-muted-foreground mb-1">
-                <span className="text-[11px] font-mono uppercase font-semibold">Total Assessments</span>
+                <span className="text-xs font-medium font-semibold">Total Assessments</span>
                 <Brain className="h-4 w-4 text-purple-600 dark:text-purple-400" />
               </div>
-              <div className="text-2xl font-bold tracking-tight text-foreground font-mono tabular-metrics">
+              <div className="text-2xl font-semibold tracking-tight text-foreground font-mono tabular-metrics">
                 {analytics?.totalPredictions ?? 0}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">
-                Executed model predictions
+              <div className="text-xs text-muted-foreground mt-1">
+                Saved results
               </div>
             </CardContent>
           </Card>
@@ -152,14 +152,14 @@ export default function ManagementDashboard() {
           <Card className="border-border bg-card shadow-xs">
             <CardContent className="p-4">
               <div className="flex items-center justify-between text-muted-foreground mb-1">
-                <span className="text-[11px] font-mono uppercase font-semibold">Model Accuracy</span>
+                <span className="text-xs font-medium font-semibold">Model Accuracy</span>
                 <Activity className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               </div>
-              <div className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 font-mono tabular-metrics">
+              <div className="text-2xl font-semibold tracking-tight text-emerald-600 dark:text-emerald-400 font-mono tabular-metrics">
                 {modelsData?.accuracy || clinicalMetrics.accuracy}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">
-                Verified test benchmark
+              <div className="text-xs text-muted-foreground mt-1">
+                Accuracy on test records
               </div>
             </CardContent>
           </Card>
@@ -170,12 +170,12 @@ export default function ManagementDashboard() {
           {/* User Distribution */}
           <Card className="border-border bg-card shadow-xs">
             <CardHeader className="border-b border-border/70 pb-3 flex flex-row items-center justify-between">
-              <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center gap-2">
+              <CardTitle className="text-xs font-medium font-semibold flex items-center gap-2">
                 <Users className="h-4 w-4 text-primary" />
-                Hospital User Directory
+                Accounts by role
               </CardTitle>
-              <Badge variant="outline" className="text-[10px] font-mono">
-                LIVE REGISTRY
+              <Badge variant="outline" className="text-xs">
+                Accounts
               </Badge>
             </CardHeader>
             <CardContent className="p-4 pt-5">
@@ -196,11 +196,11 @@ export default function ManagementDashboard() {
           {/* Registry Risk Breakdown */}
           <Card className="border-border bg-card shadow-xs">
             <CardHeader className="border-b border-border/70 pb-3 flex flex-row items-center justify-between">
-              <CardTitle className="text-xs font-mono uppercase tracking-wider font-semibold flex items-center gap-2">
+              <CardTitle className="text-xs font-medium font-semibold flex items-center gap-2">
                 <Activity className="h-4 w-4 text-primary" />
-                Patient Triage Risk Distribution
+                Patients by risk level
               </CardTitle>
-              <Badge variant="outline" className="text-[10px] font-mono">
+              <Badge variant="outline" className="text-xs">
                 {analytics?.totalPredictions ?? 0} ASSESSMENTS
               </Badge>
             </CardHeader>
@@ -245,9 +245,9 @@ export default function ManagementDashboard() {
               ) : (
                 <div className="h-44 flex flex-col items-center justify-center text-center p-4 border border-dashed border-border rounded-md text-xs text-muted-foreground">
                   <Brain className="h-6 w-6 text-muted-foreground mb-2" />
-                  <p className="font-semibold text-foreground">No Assessment Records Yet</p>
-                  <p className="text-[11px] mt-1 max-w-xs">
-                    Risk breakdown will populate as clinicians generate patient evaluations.
+                  <p className="font-semibold text-foreground">No assessments yet</p>
+                  <p className="text-xs mt-1 max-w-xs">
+                    Risk levels will appear here after the first assessment.
                   </p>
                 </div>
               )}

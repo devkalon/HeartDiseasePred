@@ -46,10 +46,10 @@ export default function AdminSettingsPage() {
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
               <Settings className="h-6 w-6 text-muted-foreground" />
-              Platform Configuration &amp; Telemetry
+              System settings
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Cluster parameters, cryptographic security protocols, and database maintenance policies.
+              Saving preferences records your choices. It does not turn on services or change access rules.
             </p>
           </div>
 
@@ -64,7 +64,7 @@ export default function AdminSettingsPage() {
             {saveSuccess && (
               <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium">
                 <Check className="h-3.5 w-3.5" />
-                Config Saved
+                Settings saved.
               </span>
             )}
             <Button
@@ -80,7 +80,7 @@ export default function AdminSettingsPage() {
               ) : (
                 <>
                   <Save className="mr-2 h-3.5 w-3.5" />
-                  Save Config
+                  Save changes
                 </>
               )}
             </Button>
@@ -94,19 +94,19 @@ export default function AdminSettingsPage() {
               <div className="h-8 w-8 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center">
                 <Shield className="h-4 w-4" />
               </div>
-              Platform Security &amp; DDoS Mitigation
+              Security and traffic limits
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 space-y-3">
             {[
-              { key: 'global2FA', label: 'Mandate Two-Factor Authentication Globally', desc: 'Enforce secondary cryptographic verification across all user classes' },
-              { key: 'rateLimiting', label: 'Strict Edge Rate Limiting (100 req/min/IP)', desc: 'Throttle abnormal burst traffic to protect inference cluster availability' },
-              { key: 'autoBanSuspicious', label: 'Automated Intrusion Detection & IP Ban', desc: 'Temporarily lock IPs after 5 consecutive failed sign-in attempts' },
+              { key: 'global2FA', label: 'Two-step sign-in', desc: 'Ask everyone for a second check at sign-in.' },
+              { key: 'rateLimiting', label: 'Traffic limits', desc: 'Limit how many requests can come from one address.' },
+              { key: 'autoBanSuspicious', label: 'Repeated sign-in failures', desc: 'Temporarily block an address after five failed attempts.' },
             ].map((item) => (
               <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-xs sm:text-sm text-foreground">{item.label}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{item.desc}</div>
                 </div>
                 <button
                   onClick={() => handleToggle(item.key as keyof typeof config)}
@@ -126,19 +126,19 @@ export default function AdminSettingsPage() {
               <div className="h-8 w-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center">
                 <Server className="h-4 w-4" />
               </div>
-              Cluster Infrastructure &amp; Maintenance
+              Service maintenance
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 space-y-3">
             {[
-              { key: 'maintenanceMode', label: 'Workstation Maintenance Mode', desc: 'Restrict non-administrative access and display scheduled maintenance notice' },
-              { key: 'autoScaling', label: 'Automatic Inference Worker Auto-Scaling', desc: 'Dynamically scale FastAPI ML prediction containers under peak clinical load' },
-              { key: 'nightlyBackup', label: 'Nightly Automated Database Backup', desc: 'Run daily encrypted database backups at 02:00 UTC' },
+              { key: 'maintenanceMode', label: 'Maintenance mode', desc: 'Show a notice and limit access to administrators.' },
+              { key: 'autoScaling', label: 'Extra capacity', desc: 'Use more resources when many people run assessments.' },
+              { key: 'nightlyBackup', label: 'Daily backup', desc: 'Back up the database at 02:00 UTC.' },
             ].map((item) => (
               <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-xs sm:text-sm text-foreground">{item.label}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{item.desc}</div>
                 </div>
                 <button
                   onClick={() => handleToggle(item.key as keyof typeof config)}

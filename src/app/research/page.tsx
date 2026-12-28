@@ -43,12 +43,12 @@ export default function ResearchPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
           <div className="max-w-3xl">
             <div className="flex items-center gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-border text-[11px] font-mono text-muted-foreground uppercase tracking-widest bg-background">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-border text-xs text-muted-foreground font-medium bg-background">
                 <BookOpen className="h-3 w-3 text-primary" /> CLINICAL RESEARCH &amp; DATASETS
               </span>
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground">
-              Clinical Research & Dataset Benchmarks
+              Research and test results
             </h1>
             <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed">
               Scientific foundation of CardioAI: Comprehensive review of 32 peer-reviewed cardiovascular machine learning publications, gap analysis in clinical translation, and empirical dataset validations.
@@ -63,10 +63,10 @@ export default function ResearchPage() {
           <div>
             <div className="flex items-center justify-between pb-3 mb-6 border-b border-border">
               <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">SYNTHESIS</span>
-                <h2 className="text-xl font-semibold mt-1">Systematic Literature Survey (2020–2026)</h2>
+                <span className="text-xs font-medium tracking-widest text-primary font-semibold">SYNTHESIS</span>
+                <h2 className="text-xl font-semibold mt-1">Research review (2020–2026)</h2>
               </div>
-              <span className="text-xs font-mono text-muted-foreground">32 PAPERS REVIEWED</span>
+              <span className="text-xs text-muted-foreground">32 PAPERS REVIEWED</span>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed mb-6">
               Our systematic survey identified key patterns across leading cardiology AI literature indexed in IEEE Transactions on Biomedical Engineering, Springer Nature, Elsevier Computer Methods, and MDPI Diagnostics.
@@ -78,7 +78,7 @@ export default function ResearchPage() {
                   <Database className="h-4 w-4 text-primary" />
                   <span>Benchmark Reliance</span>
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-sm text-muted-foreground leading-relaxed">
                   Over 78% of published cardiovascular classification studies rely exclusively on the Cleveland Heart Disease or Statlog datasets, frequently failing to validate algorithmic resilience on external cohorts.
                 </p>
               </div>
@@ -88,7 +88,7 @@ export default function ResearchPage() {
                   <Layers className="h-4 w-4 text-sky-500" />
                   <span>Model Distribution</span>
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-sm text-muted-foreground leading-relaxed">
                   Ensemble gradient boosting (XGBoost, LightGBM) and deep multi-layer perceptrons consistently outperform single SVM or Naive Bayes classifiers, achieving AUROC metrics between 0.88 and 0.93 under cross-validation.
                 </p>
               </div>
@@ -98,8 +98,8 @@ export default function ResearchPage() {
                   <TrendingUp className="h-4 w-4 text-emerald-500" />
                   <span>Emerging Clinical Imperatives</span>
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Post-2023 publications emphasize explainability (SHAP/LIME) and adherence to ethical AI governance over marginal tenths of a percent in raw classification accuracy.
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Recent research also looks at how to explain results and use patient data responsibly.
                 </p>
               </div>
             </div>
@@ -108,13 +108,13 @@ export default function ResearchPage() {
           <div>
             <div className="flex items-center justify-between pb-3 mb-6 border-b border-border">
               <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">LIMITATIONS</span>
-                <h2 className="text-xl font-semibold mt-1">Identified Translational Clinical Gaps</h2>
+                <span className="text-xs font-medium tracking-widest text-primary font-semibold">LIMITATIONS</span>
+                <h2 className="text-xl font-semibold mt-1">Challenges in everyday care</h2>
               </div>
-              <span className="text-xs font-mono text-amber-500">4 CRITICAL VULNERABILITIES</span>
+              <span className="text-xs text-amber-500">4 CRITICAL VULNERABILITIES</span>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-              Despite impressive paper metrics, existing academic models rarely transition to clinical deployment due to fundamental workflow disconnects:
+              Several challenges still make these tools difficult to use in everyday care.
             </p>
 
             <div className="space-y-3">
@@ -128,7 +128,7 @@ export default function ResearchPage() {
                   <AlertCircle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
                   <div>
                     <div className="text-xs font-semibold text-foreground">{gap.title}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{gap.desc}</div>
+                    <div className="text-sm text-muted-foreground mt-0.5 leading-relaxed">{gap.desc}</div>
                   </div>
                 </div>
               ))}
@@ -140,18 +140,18 @@ export default function ResearchPage() {
         <section>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-4 border-b border-border">
             <div>
-              <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">EMPIRICAL SOURCING</span>
+              <span className="text-xs font-medium tracking-widest text-primary font-semibold">EMPIRICAL SOURCING</span>
               <h2 className="text-2xl font-semibold tracking-tight mt-1">Dataset Evaluation & Protocol Selection</h2>
             </div>
             <p className="text-sm text-muted-foreground max-w-md">
-              Rigorous comparative evaluation of candidate biomedical corpora for training and cross-cohort calibration.
+              Compare the datasets used to train and test the assessment tools.
             </p>
           </div>
 
           <div className="border border-border rounded-lg bg-card overflow-hidden">
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader className="bg-muted/40 font-mono text-[11px] uppercase">
+                <TableHeader className="bg-muted/40 text-xs uppercase">
                   <TableRow className="border-b border-border">
                     <TableHead className="py-3 px-5 text-foreground font-semibold">Corpus Name</TableHead>
                     <TableHead className="py-3 px-4 font-semibold">Patient Records</TableHead>
@@ -161,7 +161,7 @@ export default function ResearchPage() {
                     <TableHead className="py-3 px-5 text-right font-semibold">CardioAI Status</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody className="divide-y divide-border/60 text-xs font-mono">
+                <TableBody className="divide-y divide-border/60 text-xs">
                   {DATASETS.map((ds, i) => (
                     <TableRow key={i} className="hover:bg-muted/20">
                       <TableCell className="py-3.5 px-5 font-semibold text-foreground">{ds.name}</TableCell>
@@ -171,15 +171,15 @@ export default function ResearchPage() {
                       <TableCell className="py-3.5 px-4 text-muted-foreground">{ds.source}</TableCell>
                       <TableCell className="py-3.5 px-5 text-right">
                         {ds.status.includes("Primary") ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] bg-primary/10 text-primary border border-primary/20">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-primary/10 text-primary border border-primary/20">
                             {ds.status}
                           </span>
                         ) : ds.status.includes("Validation") ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                             {ds.status}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] bg-muted text-muted-foreground border border-border">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-muted text-muted-foreground border border-border">
                             {ds.status}
                           </span>
                         )}
@@ -193,7 +193,7 @@ export default function ResearchPage() {
 
           <div className="mt-4 p-4 rounded-lg border border-border bg-muted/20 flex items-start gap-3">
             <BarChart3 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-            <p className="text-xs text-muted-foreground leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               <strong className="text-foreground">Cohort Standardization Rationale:</strong> The Cleveland Heart Disease cohort was selected as the foundational ground-truth training distribution due to its comprehensive 13-feature diagnostic profile (age, resting BP, total cholesterol, resting ECG ST-T wave changes, exercise-induced angina, ST depression, fluoroscopy-colored major vessels, and thallium scintigraphy). This provides complete clinical fidelity without synthetic artifacting.
             </p>
           </div>
@@ -203,11 +203,11 @@ export default function ResearchPage() {
         <section>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-4 border-b border-border">
             <div>
-              <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">GOVERNANCE BOUNDARIES</span>
+              <span className="text-xs font-medium tracking-widest text-primary font-semibold">GOVERNANCE BOUNDARIES</span>
               <h2 className="text-2xl font-semibold tracking-tight mt-1">System Scope & Operational Delimitations</h2>
             </div>
             <p className="text-sm text-muted-foreground max-w-md">
-              Clear specification of certified Version 1.0 capabilities versus forward roadmap extensions.
+              What works today and what the team plans to study next.
             </p>
           </div>
 

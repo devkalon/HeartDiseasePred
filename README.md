@@ -1,6 +1,6 @@
 # CardioAI
 
-CardioAI is a research and education web application for cardiovascular assessment. It connects a 13-input clinical risk model and ECG classifiers with patient records, clinician review, appointments and secure messaging. A patient can run an assessment, share the saved result with their assigned doctor and see the doctor's signed notes in a printable report.
+CardioAI is a research and education web application for cardiovascular assessment. It connects a 13-input clinical risk model and ECG classifiers with patient records, clinician review, and appointments. A patient can run an assessment, share the saved result with their assigned doctor and see the doctor's signed notes in a printable report.
 
 > **Medical disclaimer**
 > Model scores are experimental estimates. A qualified clinician must interpret them alongside the full clinical history. Do not use CardioAI to diagnose disease, choose treatment, monitor emergencies or replace professional care. Use synthetic records for demonstrations. Clinical use requires independent validation, privacy review and operational safeguards.
@@ -11,12 +11,16 @@ CardioAI is a research and education web application for cardiovascular assessme
 
 | Portal | Main workflows | Access boundary |
 | --- | --- | --- |
-| Patient | Complete onboarding, run assessments, view history, print reports, book appointments, track care items and message a doctor | Own records and conversations with the assigned doctor |
-| Doctor | Monitor alerts, review clinical and ECG results, sign reports, manage appointments and reply to messages | Active assigned patients in the same active organization |
+| Patient | Complete onboarding, run assessments, view history, print reports, book, reschedule and cancel appointments | Own records and available slots with the assigned doctor |
+| Doctor | Monitor alerts, review clinical and ECG results, sign reports, manage appointments and update assessments without replacing prior results | Active assigned patients in the same active organization |
 | Management | Monitor capacity, view schedules and manage operational information | Organization-scoped data. The live feed contains aggregate counts. No clinical assessments or private message threads |
 | Admin | Monitor services, inspect audit logs, manage accounts and control clinical access | Individual patient records require an explicit patient-specific grant. No doctor–patient messaging |
 
 Public registration creates a patient account. A guest can try a clinical assessment without creating a patient record. When a session cookie is present, the server checks it before allowing an assessment. An expired session must be renewed.
+
+The dashboard opens the latest saved result in a read-only dialog. Past Results uses the same view for older records. Starting a new assessment creates a separate record. Patient navigation no longer includes messages, care plans, score explanations or the assistant. The messaging and care APIs remain available to existing authorized clients.
+
+Appointment dates use the clinic clock. Set `CLINIC_TIME_ZONE` on the web service to the clinic's IANA time zone (default Asia/Kolkata). Booking uses the six existing daily times, excluding elapsed and occupied slots. A doctor must be active, assigned and marked available. The database enforces exclusive booking.
 
 ### Example care workflow
 

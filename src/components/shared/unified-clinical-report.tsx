@@ -12,13 +12,13 @@ export function UnifiedClinicalReport({result,ecgResult,patientDisplayName,patie
     <>
       {/* Report Header */}
       <div className="border-b-2 border-slate-900 pb-4 mb-5 print:pb-3 print:mb-4">
-        <div className="flex justify-between items-start gap-4">
+        <div className="flex flex-wrap sm:flex-nowrap print:flex-nowrap justify-between items-start gap-4 [overflow-wrap:anywhere]">
           <div>
             <div className="text-xl font-bold tracking-tight text-slate-950 font-sans">
-              CARDIOAI CLINICAL INFORMATICS
+              CardioAI
             </div>
             <div className="text-xs text-slate-600 font-mono mt-0.5">
-              Unified Cardiovascular Risk &amp; 12-Lead ECG AI Decision Support Report
+              Heart Risk and ECG Report
             </div>
           </div>
           <div className="text-right text-[11px] font-mono text-slate-600">
@@ -33,13 +33,13 @@ export function UnifiedClinicalReport({result,ecgResult,patientDisplayName,patie
       </div>
 
       {/* Patient Identification Block */}
-      <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 mb-5 print:mb-4 text-xs grid grid-cols-2 sm:grid-cols-4 gap-4 print-avoid-break">
+      <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 mb-5 print:mb-4 text-xs grid grid-cols-2 [overflow-wrap:anywhere] sm:grid-cols-4 gap-4 print-avoid-break">
         <div>
-          <span className="text-slate-500 block text-[10px] font-mono uppercase">Subject Name</span>
+          <span className="text-slate-500 block text-[10px] font-mono uppercase">Patient name</span>
           <span className="font-bold text-slate-900">{patientDisplayName}</span>
         </div>
         <div>
-          <span className="text-slate-500 block text-[10px] font-mono uppercase">Patient ID / MRN</span>
+          <span className="text-slate-500 block text-[10px] font-mono uppercase">Patient ID</span>
           <span className="font-mono font-semibold text-slate-900">{patientDisplayId}</span>
         </div>
         <div>
@@ -51,7 +51,7 @@ export function UnifiedClinicalReport({result,ecgResult,patientDisplayName,patie
           </span>
         </div>
         <div>
-          <span className="text-slate-500 block text-[10px] font-mono uppercase">Clinical Attending</span>
+          <span className="text-slate-500 block text-[10px] font-mono uppercase">Reviewed by</span>
           <span className="font-medium text-slate-900">{result?.reviewedBy || ecgResult?.reviewedBy || 'Pending review'}</span>
         </div>
       </div>
@@ -59,16 +59,16 @@ export function UnifiedClinicalReport({result,ecgResult,patientDisplayName,patie
       {/* PART 1: CLINICAL RISK ASSESSMENT (11-PARAMETER SCREENING) */}
       <div className="mb-5 print:mb-4">
         <div className="text-xs font-bold font-mono uppercase tracking-wider text-slate-900 mb-2.5 border-b border-slate-300 pb-1">
-          1. Clinical Risk Assessment (11-Parameter Biomarker Screening)
+          1. Heart Risk Assessment
         </div>
 
         {result ? (
           <>
             <div className="mb-3.5 p-3.5 rounded-lg border-2 border-slate-900 bg-slate-50 print-avoid-break">
-              <div className="flex justify-between items-center gap-4">
+              <div className="flex flex-wrap sm:flex-nowrap print:flex-nowrap justify-between items-center gap-4">
                 <div>
                   <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-600">
-                    CLINICAL TRIAGE OUTCOME
+                    Risk Level
                   </div>
                   <div className="text-base font-bold text-slate-950 mt-0.5">
                     {result.prediction === 1
@@ -93,7 +93,7 @@ export function UnifiedClinicalReport({result,ecgResult,patientDisplayName,patie
 
             <div className="print-avoid-break">
               <div className="text-[11px] font-bold font-mono uppercase tracking-wider text-slate-700 mb-1.5">
-                Standardized Input Biomarker Matrix
+                Assessment Details
               </div>
               <table className="w-full text-xs text-left border-collapse border border-slate-300">
                 <thead>
@@ -167,16 +167,16 @@ export function UnifiedClinicalReport({result,ecgResult,patientDisplayName,patie
       {/* PART 2: 12-LEAD ECG / ARRHYTHMIA AI RECOGNITION */}
       <div className="mb-5 print:mb-4">
         <div className="text-xs font-bold font-mono uppercase tracking-wider text-slate-900 mb-2.5 border-b border-slate-300 pb-1">
-          2. 12-Lead ECG &amp; Waveform AI Recognition
+          2. ECG Results
         </div>
 
         {ecgResult ? (
           <div className="space-y-3 print-avoid-break">
             <div className="p-3.5 rounded-lg border-2 border-slate-900 bg-slate-50">
-              <div className="flex justify-between items-center gap-4">
+              <div className="flex flex-wrap sm:flex-nowrap print:flex-nowrap justify-between items-center gap-4">
                 <div>
                   <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-600">
-                    {ecgResult.modality === 'holter' ? 'AMBULATORY HOLTER BEAT CLASSIFICATION' : '12-LEAD ECG AI CLASSIFICATION (RESEARCH ONLY)'}
+                    {ecgResult.modality === 'holter' ? 'Holter beat' : '12-Lead ECG (research only)'}
                   </div>
                   <div className="text-base font-bold text-slate-950 mt-0.5">
                     {ecgResult.diagnosis_title} ({ecgResult.primary_diagnosis})
@@ -186,7 +186,7 @@ export function UnifiedClinicalReport({result,ecgResult,patientDisplayName,patie
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="text-[10px] font-mono uppercase text-slate-500">AI Confidence</div>
+                  <div className="text-[10px] font-mono uppercase text-slate-500">Confidence</div>
                   <div className="text-3xl font-extrabold font-mono text-slate-950 tabular-metrics">
                     {ecgResult.confidence}%
                   </div>
@@ -223,7 +223,7 @@ export function UnifiedClinicalReport({result,ecgResult,patientDisplayName,patie
                         <td className="p-1.5 border border-slate-300 font-mono">{clsKey}</td>
                         <td className="p-1.5 border border-slate-300 font-mono">{pct}%</td>
                         <td className="p-1.5 border border-slate-300">
-                          {isPrimary ? 'Primary AI Prediction' : pct >= 20 ? 'Secondary Signal' : 'Low Likelihood'}
+                          {isPrimary ? 'Primary result' : pct >= 20 ? 'Secondary Signal' : 'Low Likelihood'}
                         </td>
                       </tr>
                     );
@@ -244,7 +244,7 @@ export function UnifiedClinicalReport({result,ecgResult,patientDisplayName,patie
         <div className="text-xs font-bold font-mono uppercase tracking-wider text-slate-900 mb-2 border-b border-slate-300 pb-1">
           Guideline-Directed Clinical Pathways
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid sm:grid-cols-2 print:grid-cols-2 gap-4">
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
             <strong className="block text-slate-900 mb-1">1. Lifestyle &amp; Dietary Guidance (ACC/AHA):</strong>
             <p className="text-slate-600 leading-relaxed text-[11px]">
@@ -265,9 +265,9 @@ export function UnifiedClinicalReport({result,ecgResult,patientDisplayName,patie
       {/* Formal AI-Generated Risk Assessment & Doctor Consultation Note */}
       <div className="p-3 bg-amber-50/70 border border-amber-300 rounded-lg text-[11px] text-slate-800 leading-relaxed mb-5 print:mb-4 print-avoid-break">
         <strong className="text-slate-950 block mb-0.5">
-          Important Note — AI-Generated Risk Assessment (Please Consult a Doctor):
+          Please consult a doctor
         </strong>
-        This report is an <strong>AI-generated cardiovascular risk assessment</strong> created by CardioAI&apos;s machine learning models for decision support and informational screening only. It is not a definitive medical diagnosis and may contain errors. <strong>Please consult a qualified doctor or cardiologist</strong> to review these results alongside a physical examination, medical history, and confirmatory clinical tests before making any health or treatment decisions.
+        This computer-generated estimate is for screening and research. It may contain errors and cannot diagnose a condition. <strong>Ask a qualified doctor to review these results</strong> alongside your medical history, an examination and any further tests before making treatment decisions.
       </div>
 
       <section className="border-t-2 border-slate-900 pt-4 text-xs print-avoid-break">

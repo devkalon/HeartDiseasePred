@@ -116,10 +116,10 @@ export default function ManagementDoctorsPage() {
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
               <Stethoscope className="h-6 w-6 text-primary" />
-              Medical Staff Directory
+              Doctors
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Active cardiology attendings, department assignments, and clinical census.
+              View doctors, their departments and assigned patient counts.
             </p>
           </div>
 
@@ -128,7 +128,7 @@ export default function ManagementDoctorsPage() {
             className="rounded-full shadow-xs px-4 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Add Physician</span>
+            <span>Add doctor</span>
           </Button>
         </div>
 
@@ -137,7 +137,7 @@ export default function ManagementDoctorsPage() {
           <Card className="glass-card border-border/60 text-center">
             <CardContent className="p-4">
               <div className="text-3xl font-bold text-foreground">{doctors.length}</div>
-              <div className="text-xs text-muted-foreground mt-1">Total Registered Doctors</div>
+              <div className="text-xs text-muted-foreground mt-1">Total doctors</div>
             </CardContent>
           </Card>
           <Card className="glass-card border-border/60 text-center">
@@ -158,11 +158,11 @@ export default function ManagementDoctorsPage() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {isLoading ? (
             <div className="col-span-full py-12 text-center text-xs text-muted-foreground">
-              Loading physician directory...
+              Loading doctors...
             </div>
           ) : doctors.length === 0 ? (
             <div className="col-span-full py-12 text-center text-xs text-muted-foreground">
-              No doctors found. Click &quot;Add Physician&quot; to register a medical staff member.
+              No doctors found. Click &quot;Add doctor&quot; to add your first doctor.
             </div>
           ) : (
             doctors.map((doc) => {
@@ -188,7 +188,7 @@ export default function ManagementDoctorsPage() {
                         <div className="font-bold text-sm text-foreground truncate">{doc.name}</div>
                         <div className="text-xs text-muted-foreground truncate">{doc.specialization}</div>
                         <Badge
-                          className={`mt-1.5 text-[10px] border capitalize ${
+                          className={`mt-1.5 text-xs border capitalize ${
                             doc.status === 'available'
                               ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                               : 'bg-muted text-muted-foreground border-border/60'
@@ -217,7 +217,7 @@ export default function ManagementDoctorsPage() {
                         Dept: <strong className="text-foreground">{doc.department}</strong>
                       </span>
                       <span>
-                        Census: <strong className="text-foreground">{doc.patientCount} records</strong>
+                        Patients: <strong className="text-foreground">{doc.patientCount} records</strong>
                       </span>
                     </div>
                   </CardContent>
@@ -237,8 +237,8 @@ export default function ManagementDoctorsPage() {
                     <Plus className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-sm text-foreground">Register New Physician</h3>
-                    <span className="text-[11px] text-muted-foreground">Add clinician to hospital directory</span>
+                    <h3 className="font-semibold text-sm text-foreground">Add a doctor</h3>
+                    <span className="text-xs text-muted-foreground">Enter the doctor’s contact and department details.</span>
                   </div>
                 </div>
                 <button
@@ -264,7 +264,7 @@ export default function ManagementDoctorsPage() {
                       placeholder="At least 12 characters" />
                   </label>
                 <div className="space-y-1">
-                  <Label className="text-xs">Full Name</Label>
+                  <Label className="text-sm">Full Name</Label>
                   <Input
                     required
                     placeholder="Dr. Rajesh Kumar"
@@ -275,7 +275,7 @@ export default function ManagementDoctorsPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Email Address</Label>
+                  <Label className="text-sm">Email Address</Label>
                   <Input
                     type="email"
                     required
@@ -287,7 +287,7 @@ export default function ManagementDoctorsPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Phone Number</Label>
+                  <Label className="text-sm">Phone Number</Label>
                   <Input
                     placeholder="+91 98765 43210"
                     value={phone}
@@ -298,7 +298,7 @@ export default function ManagementDoctorsPage() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1">
-                    <Label className="text-xs">Department</Label>
+                    <Label className="text-sm">Department</Label>
                     <select
                       value={department}
                       onChange={(e) => setDepartment(e.target.value)}
@@ -313,7 +313,7 @@ export default function ManagementDoctorsPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <Label className="text-xs">Specialization</Label>
+                    <Label className="text-sm">Specialization</Label>
                     <Input
                       placeholder="Interventional"
                       value={specialization}

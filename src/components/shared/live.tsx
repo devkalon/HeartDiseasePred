@@ -28,7 +28,7 @@ export function useLive() {
   const indicator = <div className="mb-3 flex items-center gap-2 text-xs text-slate-500 print:hidden">
     <span className={"h-2 w-2 rounded-full " + (online ? "bg-emerald-500" : "bg-amber-500")} />{online ? "Live" : "Connecting"}
     {scheduled !== undefined && <span>{scheduled} scheduled appointments</span>}
-    {alert && <div role="alert" className="fixed right-4 top-20 z-50 rounded-xl bg-red-800 p-4 text-white shadow-lg">High-risk or abnormal assessment received. Review the patient chart.</div>}
+    {alert && <div role="alert" className="fixed left-4 sm:left-auto right-4 top-20 z-50 rounded-xl bg-red-800 p-4 text-white shadow-lg">High-risk or abnormal assessment. Review the patient’s results.</div>}
   </div>;
   return { revision, indicator };
 }

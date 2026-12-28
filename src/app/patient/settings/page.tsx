@@ -115,7 +115,7 @@ export default function PatientSettingsPage() {
               Settings
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Manage your notifications, privacy preferences, and account settings.
+              Save your preferences here. These choices alone don’t turn on new services or change who can see your records.
             </p>
           </div>
 
@@ -146,7 +146,7 @@ export default function PatientSettingsPage() {
               ) : (
                 <>
                   <Save className="mr-2 h-3.5 w-3.5" />
-                  Save All
+                  Save changes
                 </>
               )}
             </Button>
@@ -165,15 +165,15 @@ export default function PatientSettingsPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             {[
-              { key: 'emailAlerts', label: 'Email Alerts for High Risk Predictions', desc: 'Get emailed when your AI risk score crosses 60%' },
-              { key: 'appointmentReminders', label: 'Consultation Reminders', desc: 'SMS and email notifications 24 hours prior to cardiological consultation' },
-              { key: 'weeklyDigest', label: 'Weekly Cardiovascular Digest', desc: 'Receive a weekly progress summary of your blood pressure and biomarker trends' },
-              { key: 'doctorMessages', label: 'Attending Clinician Messages', desc: 'Instant notifications when your doctor attaches clinical notes to your assessment' },
+              { key: 'emailAlerts', label: 'High risk alerts', desc: 'Email me about high risk results.' },
+              { key: 'appointmentReminders', label: 'Appointment reminders', desc: 'Remind me before a visit.' },
+              { key: 'weeklyDigest', label: 'Weekly summary', desc: 'Send a summary of changes in my results.' },
+              { key: 'doctorMessages', label: 'Doctor reviews', desc: 'Tell me when my doctor adds notes to a report.' },
             ].map((item) => (
               <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-xs sm:text-sm text-foreground">{item.label}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{item.desc}</div>
                 </div>
                 <button
                   onClick={() => handleToggle(item.key as keyof typeof prefs)}
@@ -198,14 +198,14 @@ export default function PatientSettingsPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             {[
-              { key: 'twoFactor', label: 'Two-Factor Authentication', desc: 'Require authentication verification on new device logins' },
-              { key: 'shareData', label: 'Share EHR with Assigned Attending Cardiologist', desc: 'Allow your authorized cardiologist to review your complete assessment history' },
-              { key: 'anonymisedResearch', label: 'Anonymized Research Contribution', desc: 'Contribute de-identified clinical features to cross-center model validation' },
+              { key: 'twoFactor', label: 'Extra sign-in check', desc: 'Ask for a second check when I sign in on a new device.' },
+              { key: 'shareData', label: 'Share with my doctor', desc: 'I want my assigned doctor to review my assessment history.' },
+              { key: 'anonymisedResearch', label: 'Research', desc: 'I agree to share data without my name for research.' },
             ].map((item) => (
               <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-xs sm:text-sm text-foreground">{item.label}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{item.desc}</div>
                 </div>
                 <button
                   onClick={() => handleToggle(item.key as keyof typeof prefs)}
@@ -218,20 +218,20 @@ export default function PatientSettingsPage() {
           </CardContent>
         </Card>
 
-        {/* Danger Zone */}
+        {/* Manage your account */}
         <Card className="glass-card border-destructive/30">
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2 text-destructive">
               <Shield className="h-4 w-4" />
-              Danger Zone
+              Manage your account
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex items-center justify-between gap-4 p-3 rounded-xl bg-destructive/5 border border-destructive/20">
               <div>
-                <div className="font-medium text-xs sm:text-sm text-foreground">Delete Prediction Assessment History</div>
-                <div className="text-[11px] text-muted-foreground mt-0.5">
-                  Permanently delete your {assessmentCount !== null ? `${assessmentCount} recorded` : 'stored'} AI clinical assessments from the institutional database. This cannot be undone.
+                <div className="font-medium text-xs sm:text-sm text-foreground">Delete assessment history</div>
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  Delete {assessmentCount === null ? 'all saved' : assessmentCount} risk assessments. This cannot be undone.
                 </div>
               </div>
               <Button
@@ -247,9 +247,9 @@ export default function PatientSettingsPage() {
 
             <div className="flex items-center justify-between gap-4 p-3 rounded-xl bg-destructive/5 border border-destructive/20">
               <div>
-                <div className="font-medium text-xs sm:text-sm text-foreground">Deactivate Clinical Account</div>
-                <div className="text-[11px] text-muted-foreground mt-0.5">
-                  Disable your login access. Your attending physician can reactivate your account upon request.
+                <div className="font-medium text-xs sm:text-sm text-foreground">Deactivate account</div>
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  You’ll be signed out. Contact support if you need to reactivate your account.
                 </div>
               </div>
               <Button
@@ -271,10 +271,10 @@ export default function PatientSettingsPage() {
             <div className="bg-card border border-border/80 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
               <div className="flex items-center gap-3 text-destructive">
                 <AlertCircle className="h-6 w-6" />
-                <h3 className="font-semibold text-base text-foreground">Confirm Permanent Deletion</h3>
+                <h3 className="font-semibold text-base text-foreground">Delete assessment history?</h3>
               </div>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Are you sure you want to delete all your recorded cardiovascular assessments? All risk scores, health measurements, and reports will be permanently deleted.
+              <p className="text-sm sm:text-sm text-muted-foreground leading-relaxed">
+                Delete all your saved risk assessments? You won’t be able to restore them.
               </p>
 
               {deleteMsg && (
@@ -316,8 +316,8 @@ export default function PatientSettingsPage() {
                 <AlertCircle className="h-6 w-6" />
                 <h3 className="font-semibold text-base text-foreground">Deactivate Account</h3>
               </div>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                You will be immediately logged out. Your account status will be set to inactive in the hospital directory.
+              <p className="text-sm sm:text-sm text-muted-foreground leading-relaxed">
+                You’ll be signed out and won’t be able to sign in until your account is reactivated.
               </p>
 
               <div className="flex justify-end gap-2 pt-2">

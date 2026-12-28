@@ -10,7 +10,7 @@ export function ScoreExplanation({ explanation, score }: {
   const rows = Object.entries(explanation?.contributions ?? {})
     .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
   const total = rows.reduce((sum, [, value]) => sum + value, explanation?.baseline ?? 0);
-  if (!explanation || rows.length !== 11 || !(Math.abs(total - score) < 0.00001)) {
+  if (!explanation || rows.length !== 13 || !(Math.abs(total - score) < 0.00001)) {
     return <p role="status">Model contributions are unavailable for this assessment.</p>;
   }
   return (

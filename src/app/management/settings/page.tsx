@@ -48,10 +48,10 @@ export default function ManagementSettingsPage() {
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
               <Settings className="h-6 w-6 text-muted-foreground" />
-              Institutional Policies &amp; Governance
+              Hospital settings
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Configure hospital-wide clinical safety rules, PHI privacy policies, and operational thresholds.
+              Saving preferences records your choices. It does not turn on services or change access rules.
             </p>
           </div>
 
@@ -66,7 +66,7 @@ export default function ManagementSettingsPage() {
             {saveSuccess && (
               <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium">
                 <Check className="h-3.5 w-3.5" />
-                Policies Saved
+                Settings saved.
               </span>
             )}
             <Button
@@ -82,7 +82,7 @@ export default function ManagementSettingsPage() {
               ) : (
                 <>
                   <Save className="mr-2 h-3.5 w-3.5" />
-                  Save Policies
+                  Save changes
                 </>
               )}
             </Button>
@@ -96,19 +96,19 @@ export default function ManagementSettingsPage() {
               <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
                 <Bell className="h-4 w-4" />
               </div>
-              Operational Telemetry Alerts
+              Hospital alerts
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 space-y-3">
             {[
-              { key: 'capacityWarnings', label: 'Ward Capacity & Bed Threshold Warnings', desc: 'Trigger executive alerts when any critical department exceeds 90% bed occupancy' },
-              { key: 'dailyRevenueSummary', label: 'Automated Daily Clinical Census & Revenue Summary', desc: 'Compile daily inpatient census and departmental billing summary at 18:00 IST' },
-              { key: 'staffingAlerts', label: 'Doctor-to-Patient Ratio Alerts', desc: 'Notify Directorate when cardiologist triage queues exceed safety thresholds' },
+              { key: 'capacityWarnings', label: 'Bed availability', desc: 'Alert staff when more than 90% of beds are in use.' },
+              { key: 'dailyRevenueSummary', label: 'Daily summary', desc: 'Summarize patient counts and billing at 6 pm IST.' },
+              { key: 'staffingAlerts', label: 'Staffing alerts', desc: 'Flag long waiting lists for doctors.' },
             ].map((item) => (
               <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-xs sm:text-sm text-foreground">{item.label}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{item.desc}</div>
                 </div>
                 <button
                   onClick={() => handleToggle(item.key as keyof typeof policies)}
@@ -128,19 +128,19 @@ export default function ManagementSettingsPage() {
               <div className="h-8 w-8 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center">
                 <Shield className="h-4 w-4" />
               </div>
-              Data Privacy &amp; HIPAA Governance
+              Patient privacy
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 space-y-3">
             {[
-              { key: 'enforce2FA', label: 'Mandate Two-Factor Authentication for Clinical Staff', desc: 'Enforce cryptographic secondary authentication on clinician consoles' },
-              { key: 'phiRedaction', label: 'Automatic Protected Health Information (PHI) Redaction', desc: 'Anonymize patient names and identifiers in exported administrative analytics' },
-              { key: 'auditLogging', label: 'Comprehensive EHR Access Audit Logging', desc: 'Record immutable audit logs for every patient record inspection by hospital staff' },
+              { key: 'enforce2FA', label: 'Two-step sign-in', desc: 'Ask care staff for a second check at sign-in.' },
+              { key: 'phiRedaction', label: 'Private reports', desc: 'Hide patient names and IDs in exported reports.' },
+              { key: 'auditLogging', label: 'Record access', desc: 'Log when staff open a patient record.' },
             ].map((item) => (
               <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-xs sm:text-sm text-foreground">{item.label}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{item.desc}</div>
                 </div>
                 <button
                   onClick={() => handleToggle(item.key as keyof typeof policies)}
@@ -160,18 +160,18 @@ export default function ManagementSettingsPage() {
               <div className="h-8 w-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center">
                 <Users className="h-4 w-4" />
               </div>
-              Clinical Staff Operations
+              Staff preferences
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 space-y-3">
             {[
-              { key: 'autoApproveSwaps', label: 'Automated Shift Scheduling Approvals', desc: 'Permit attending physicians to exchange duty shifts within the same clinical department' },
-              { key: 'publicDoctorProfiles', label: 'Public Clinician Registry Directory', desc: 'Display board certifications and availability on patient scheduling portal' },
+              { key: 'autoApproveSwaps', label: 'Shift swaps', desc: 'Allow doctors in the same department to swap shifts.' },
+              { key: 'publicDoctorProfiles', label: 'Doctor profiles', desc: 'Show qualifications and availability when patients book a visit.' },
             ].map((item) => (
               <div key={item.key} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/30 border border-border/40">
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-xs sm:text-sm text-foreground">{item.label}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{item.desc}</div>
                 </div>
                 <button
                   onClick={() => handleToggle(item.key as keyof typeof policies)}

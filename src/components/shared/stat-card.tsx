@@ -47,16 +47,16 @@ export function StatCard({
       <div className={cn("bg-card border border-border rounded-lg p-5 shadow-xs hover:border-foreground/20 transition-colors", className)}>
         <div className="flex items-start justify-between">
           <div className="space-y-1.5">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{title}</span>
+            <span className="text-xs font-mediumr text-muted-foreground">{title}</span>
             <div className="flex items-baseline gap-2">
               <div className="text-2xl font-bold font-mono tracking-tight text-foreground">{value}</div>
               {trend && (
                 <span className={cn(
-                  "text-xs font-mono font-medium",
+                  "text-xs font-medium",
                   trend.isPositive ? "text-emerald-500" : "text-primary"
                 )}>
                   {trend.isPositive ? '+' : '-'}{Math.abs(trend.value)}%
-                  {trend.label && <span className="text-muted-foreground ml-1 font-sans text-[10px]">{trend.label}</span>}
+                  {trend.label && <span className="text-muted-foreground ml-1 font-sans text-xs">{trend.label}</span>}
                 </span>
               )}
             </div>

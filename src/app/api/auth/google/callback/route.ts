@@ -22,21 +22,24 @@ export async function GET(req: NextRequest) {
     return result;
   }
   const failure = "/login?error=google";
-  async function denied() {
+  async function denied(reason: string) {
+    console.error("[google/callback] Denied:", reason);
     await writeAuditLog({ action: "GOOGLE_FAILURE", category: "auth" });
     return redirect(failure);
   }
   const config = googleConfig();
-  if (error || !code || !config) return denied();
+  if (error || !code || !config) return denied(`oauth_params_or_config error=${error} hasCode=${Boolean(code)} hasConfig=${Boolean(config)}`);
   const { clientId, clientSecret } = config;
 
   try {
     const flow = JSON.parse(req.cookies.get("google_flow")?.value || "{}");
-    if (!flow.state || flow.state !== url.searchParams.get("state")) return denied();
+    if (!flow.state || flow.state !== url.searchParams.get("state")) {
+      return denied(`state_mismatch hasCookieState=${Boolean(flow.state)}`);
+    }
     // 1. Exchange authorization code for tokens with Google's OAuth2 token endpoint
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(15000),
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         code,
@@ -50,26 +53,32 @@ export async function GET(req: NextRequest) {
     const tokenData = await tokenResponse.json();
 
     if (!tokenResponse.ok || !tokenData.access_token) {
-      return denied();
+      return denied(`token_exchange_failed status=${tokenResponse.status} err=${tokenData.error || "unknown"} redirectUri=${redirectUri}`);
     }
 
     // 2. Fetch authenticated user profile using access token
     const userInfoResponse = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(15000),
       headers: { Authorization: `Bearer ${tokenData.access_token}` },
     });
 
     const userInfo = await userInfoResponse.json();
 
     if (!userInfoResponse.ok || !userInfo.email || userInfo.email_verified !== true) {
-      return denied();
+      return denied(`userinfo_failed status=${userInfoResponse.status} verified=${userInfo.email_verified}`);
     }
 
     const email = userInfo.email.trim().toLowerCase();
     // Email-based matching is only safe where Google controls the address.
-    if (!email.endsWith("@gmail.com") && !userInfo.hd) return denied();
+    if (!email.endsWith("@gmail.com") && !userInfo.hd) {
+      return denied(`domain_not_allowed hd=${userInfo.hd || "none"}`);
+    }
     const name = userInfo.name || userInfo.given_name || email.split("@")[0];
     const avatar = userInfo.picture || null;
+
+    // Pre-hash random password outside the DB transaction so Serializable lock isn't held during bcrypt
+    const randomSecret = crypto.randomUUID() + crypto.randomBytes(16).toString("hex");
+    const preHashedPassword = await bcrypt.hash(randomSecret, 10);
 
     // 3. Find or create user in Postgres
     const user = await serial(async tx => {
@@ -78,23 +87,18 @@ export async function GET(req: NextRequest) {
         include: { patientProfile: true },
       });
 
-
       if (!user) {
-        const randomSecret = crypto.randomUUID() + crypto.randomBytes(16).toString("hex");
-        const hashedPassword = await bcrypt.hash(randomSecret, 10);
-
         user = await tx.user.create({
           data: {
             name,
             email,
-            password: hashedPassword,
+            password: preHashedPassword,
             role: "patient",
             avatar,
             patientProfile: { create: {} },
           },
           include: { patientProfile: true },
         });
-
       }
       await writeAuditLog({ userId: user.id, category: "auth", action: user.isActive ? "GOOGLE_LOGIN" : "GOOGLE_FAILURE" }, tx);
       return user;
@@ -120,7 +124,7 @@ export async function GET(req: NextRequest) {
     });
 
     return response;
-  } catch {
-    return denied();
+  } catch (err) {
+    return denied(`exception: ${err instanceof Error ? err.message : String(err)}`);
   }
 }

@@ -64,6 +64,7 @@ export async function POST(req: NextRequest) {
       );
     }
     const input = parsed.data;
+    if (!payload && input.targetPatientUserId) return NextResponse.json({ error: "Sign in again." }, { status: 401 });
     if (payload?.role === "patient" && input.targetPatientUserId && input.targetPatientUserId !== payload.id) {
       return forbidden(payload?.id,"Forbidden");
     }
@@ -128,7 +129,7 @@ export async function POST(req: NextRequest) {
       const detail = await mlRes.text().catch(() => "");
       console.error(`[predictions/route] ML service returned ${mlRes.status}: ${detail}`);
       return NextResponse.json(
-        { error: `Inference pipeline returned HTTP status ${mlRes.status}` },
+        { error: "Could not calculate the risk. Please try again later." },
         { status: 502 }
       );
     }

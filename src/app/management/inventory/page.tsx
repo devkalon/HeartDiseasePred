@@ -25,7 +25,7 @@ export default function ManagementInventoryPage() {
           <CardContent>
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Package className="h-16 w-16 text-muted-foreground/30 mb-4" />
-              <h3 className="font-semibold text-lg mb-2">Inventory tracking not yet implemented</h3>
+              <h3 className="font-semibold text-lg mb-2">Inventory tracking is unavailable</h3>
               <p className="text-muted-foreground text-sm max-w-md">
                 This page will track medical equipment, medications, and supplies with stock level alerts and reorder management. Implementation is pending backend integration.
               </p>

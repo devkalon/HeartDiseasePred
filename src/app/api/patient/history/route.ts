@@ -36,38 +36,6 @@ export async function GET(req: NextRequest) {
       return {records,ecgRecords,userProfile,count:await tx.predictionRecord.count({where:query.where})};
     });
 
-    const latest = records[0];
-    if (latest && searchParams.get("explainLatest") === "1") {
-      const models = new Map([
-        ["Stacking Ensemble", "stacking"], ["stacking", "stacking"],
-        ["XGBoost", "xgb"], ["LightGBM", "lgbm"], ["Random Forest", "rf"],
-      ]);
-      const model = models.get(latest.modelUsed);
-      if (model) {
-        try {
-          const response = await fetch(`${process.env.ML_API_URL || "http://localhost:8000"}/api/v1/predict`, {
-            method: "POST",
-            signal: AbortSignal.timeout(10000),
-            headers: { "Content-Type": "application/json", "X-API-Key": process.env.ML_API_KEY || "" },
-            body: JSON.stringify({
-              model_type: model, age: latest.age, sex: latest.sex, chest_pain_type: latest.cp,
-              resting_bp: latest.trestbps, cholesterol: latest.chol, fasting_blood_sugar: latest.fbs,
-              resting_ecg: latest.restecg, max_heart_rate: latest.thalach, exercise_angina: latest.exang,
-              oldpeak: latest.oldpeak, st_slope: latest.slope, ca: latest.ca, thal: latest.thal,
-            }),
-          });
-          if (response.ok) {
-            const data = await response.json();
-            if (models.get(data.model_used) === model && Math.abs(data.risk_probability - latest.confidence) < 1e-7) {
-              Object.assign(latest, { explanation: data.explanation });
-            }
-          }
-        } catch {
-          console.warn("Latest assessment explanation unavailable");
-        }
-      }
-    }
-
     return NextResponse.json({
       records:records.slice(0,pageSize),ecgRecords:ecgRecords.slice(0,pageSize),
       more:records.length>pageSize||ecgRecords.length>pageSize,

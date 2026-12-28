@@ -154,10 +154,10 @@ export default function AdminUsersPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Users className="h-6 w-6 text-blue-500" /> All System Users & Administration
+              <Users className="h-6 w-6 text-blue-500" /> User accounts
             </h1>
             <p className="text-muted-foreground text-sm">
-              Manage accounts, roles, and administrative hospital assignments
+              Manage who can sign in and which hospital they belong to.
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -222,7 +222,7 @@ export default function AdminUsersPage() {
             {loading ? (
               <div className="py-16 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
                 <RefreshCw className="h-6 w-6 animate-spin text-primary" />
-                <p className="text-sm">Loading user directory...</p>
+                <p className="text-sm">Loading accounts...</p>
               </div>
             ) : users.length === 0 ? (
               <div className="py-16 text-center text-muted-foreground">No accounts found.</div>
@@ -233,8 +233,8 @@ export default function AdminUsersPage() {
                     <th className="p-4 text-left">User</th>
                     <th className="p-4 text-left">Email & Contact</th>
                     <th className="p-4 text-left">Role</th>
-                    <th className="p-4 text-left">Administration Unit</th>
-                    <th className="p-4 text-left">Predictions</th>
+                    <th className="p-4 text-left">Hospital</th>
+                    <th className="p-4 text-left">Assessments</th>
                     <th className="p-4 text-left">Status</th>
                   </tr>
                 </thead>
@@ -251,7 +251,7 @@ export default function AdminUsersPage() {
                             <div>
                               <div className="font-medium">{u.name}</div>
                               {u.specialization && (
-                                <div className="text-[11px] text-muted-foreground">{u.specialization}</div>
+                                <div className="text-xs text-muted-foreground">{u.specialization}</div>
                               )}
                             </div>
                           </div>
@@ -335,10 +335,10 @@ export default function AdminUsersPage() {
                         value={formData.role}
                         onChange={(e) => setFormData({ ...formData, role: e.target.value as SystemUser['role'] })}
                       >
-                        <option value="doctor">Doctor / Physician</option>
+                        <option value="doctor">Doctor</option>
                         <option value="patient">Patient</option>
                         <option value="management">Hospital Management</option>
-                        <option value="admin">System Admin</option>
+                        <option value="admin">Administrator</option>
                       </select>
                     </div>
                     <div>

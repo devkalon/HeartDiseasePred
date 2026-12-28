@@ -21,7 +21,7 @@ export default function ManagementBillingPage() {
               Hospital billing, insurance claims, and payment tracking
             </p>
           </div>
-          <Badge variant="outline" className="text-[10px] font-mono uppercase">
+          <Badge variant="outline" className="text-xs font-medium">
             Integration Pending
           </Badge>
         </div>
@@ -42,7 +42,7 @@ export default function ManagementBillingPage() {
               <h3 className="text-base font-bold text-foreground">
                 No Billing Transactions Yet
               </h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 Financial invoicing, reimbursement processing, and claims auditing require connecting your hospital&apos;s billing or ERP system.
               </p>
             </div>
@@ -52,7 +52,7 @@ export default function ManagementBillingPage() {
                 <AlertCircle className="h-4 w-4 text-primary" />
                 Operational Overview
               </div>
-              <p className="text-muted-foreground leading-relaxed text-[11px]">
+              <p className="text-muted-foreground leading-relaxed text-xs">
                 Hospital administrators can review active physicians, registered patients, and assessment activity from the Management Overview.
               </p>
             </div>

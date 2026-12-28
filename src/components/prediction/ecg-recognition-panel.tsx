@@ -59,7 +59,7 @@ const RISK_BADGE_COLORS: Record<string, string> = {
   low: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
   medium: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30",
   high: "bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30",
-  critical: "bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30 animate-pulse",
+  critical: "bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30",
 };
 
 export function ECGRecognitionPanel({
@@ -136,7 +136,7 @@ export function ECGRecognitionPanel({
       const data: ECGResult = await res.json();
       setResult(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to analyze uploaded ECG file.');
+      setError(err instanceof Error ? err.message : 'We couldn’t read this ECG. Check the file and try again.');
     } finally {
       setIsAnalyzing(false);
     }
@@ -165,7 +165,7 @@ export function ECGRecognitionPanel({
       const data: ECGResult = await res.json();
       setResult(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to analyze benchmark case.');
+      setError(err instanceof Error ? err.message : 'We couldn’t load the example. Try again.');
     } finally {
       setIsAnalyzing(false);
     }
@@ -194,7 +194,7 @@ export function ECGRecognitionPanel({
       const data: ECGResult = await res.json();
       setResult(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to analyze Holter beat.');
+      setError(err instanceof Error ? err.message : 'We couldn’t check this heartbeat. Try again.');
     } finally {
       setIsAnalyzing(false);
     }
@@ -215,7 +215,7 @@ export function ECGRecognitionPanel({
             setResult(null);
           }}
           className={cn(
-            "flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all",
+            "min-w-0 flex-1 flex items-center justify-center gap-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all",
             modality === '12lead'
               ? "bg-card text-foreground shadow-xs border border-border"
               : "text-muted-foreground hover:text-foreground"
@@ -234,7 +234,7 @@ export function ECGRecognitionPanel({
             setResult(null);
           }}
           className={cn(
-            "flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all",
+            "min-w-0 flex-1 flex items-center justify-center gap-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all",
             modality === 'holter'
               ? "bg-card text-foreground shadow-xs border border-border"
               : "text-muted-foreground hover:text-foreground"
@@ -261,17 +261,17 @@ export function ECGRecognitionPanel({
             <CardTitle className="text-base font-semibold flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-emerald-500" />
               {modality === '12lead' ? (
-                <>12-Lead Multi-Dataset Benchmark Cases (PTB-XL + Chapman + PTB)</>
+                <>Sample 12-lead ECGs</>
               ) : (
-                <>MIT-BIH Ambulatory Arrhythmia Beat Cases (AAMI Inter-Patient)</>
+                <>Sample heartbeats</>
               )}
             </CardTitle>
-            <span className="text-xs text-muted-foreground font-mono">1-Click Live AI Verification</span>
+            <span className="text-xs text-muted-foreground font-mono">Try a sample ECG</span>
           </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             {modality === '12lead'
-              ? "Evaluate full 12-lead waveforms across Ischemia, Infarction, Conduction Blocks, and Atrial Fibrillation/Flutter."
-              : "Evaluate single-beat ambulatory telemetry from independent test patients across premature contractions, ventricular ectopy, and fusion beats."}
+              ? "Choose a sample to see how different heart rhythms appear on an ECG."
+              : "Choose a sample heartbeat from a wearable monitor."}
           </p>
         </CardHeader>
         <CardContent>
@@ -298,13 +298,13 @@ export function ECGRecognitionPanel({
                   )}
                 >
                   <span className={cn(
-                    "px-1.5 py-0.5 rounded text-[10px] font-mono font-bold mb-1 border",
+                    "px-1.5 py-0.5 rounded text-xs font-bold mb-1 border",
                     CLASS_BADGE_COLORS[btn.key] || "bg-muted text-foreground"
                   )}>
                     {btn.key}
                   </span>
-                  <span className="text-xs font-medium text-foreground line-clamp-1">{btn.label}</span>
-                  <span className="text-[10px] text-muted-foreground mt-0.5">{btn.sub}</span>
+                  <span className="text-xs font-medium text-foreground break-words">{btn.label}</span>
+                  <span className="text-xs text-muted-foreground mt-0.5">{btn.sub}</span>
                 </button>
               ))}
             </div>
@@ -330,13 +330,13 @@ export function ECGRecognitionPanel({
                   )}
                 >
                   <span className={cn(
-                    "px-1.5 py-0.5 rounded text-[10px] font-mono font-bold mb-1 border",
+                    "px-1.5 py-0.5 rounded text-xs font-bold mb-1 border",
                     CLASS_BADGE_COLORS[btn.key] || "bg-muted text-foreground"
                   )}>
                     Class {btn.key}
                   </span>
-                  <span className="text-xs font-medium text-foreground line-clamp-1">{btn.label}</span>
-                  <span className="text-[10px] text-muted-foreground mt-0.5">{btn.sub}</span>
+                  <span className="text-xs font-medium text-foreground break-words">{btn.label}</span>
+                  <span className="text-xs text-muted-foreground mt-0.5">{btn.sub}</span>
                 </button>
               ))}
             </div>
@@ -353,8 +353,8 @@ export function ECGRecognitionPanel({
           <CardTitle className="text-base font-semibold flex items-center gap-2">
             <Upload className={cn("h-4 w-4", modality === '12lead' ? "text-emerald-500" : "text-primary")} />
             {modality === '12lead'
-              ? "Upload 12-Lead Electrocardiogram File"
-              : "Upload Ambulatory Beat File (Wearable / Holter Single Beat)"}
+              ? "Upload a 12-lead ECG"
+              : "Upload one heartbeat from a monitor"}
           </CardTitle>
           <p className="text-xs text-muted-foreground">
             {modality === '12lead' ? (
@@ -388,15 +388,15 @@ export function ECGRecognitionPanel({
                 {selectedFile
                   ? selectedFile.name
                   : (modality === '12lead'
-                      ? "Drag & drop an ECG file here, or click to browse"
-                      : "Drag & drop a Holter single-beat file here, or click to browse")}
+                      ? "Select or drop an ECG file here"
+                      : "Select or drop a heartbeat file here")}
               </p>
               <p className="text-xs text-muted-foreground">
                 {selectedFile
                   ? `${(selectedFile.size / 1024).toFixed(1)} KB — Ready to analyze`
                   : (modality === '12lead'
-                      ? "12-Lead Hospital Recording (PTB, Chapman, or Generic Multi-Lead Table)"
-                      : "Ambulatory Beat CSV (128-sample MIT-BIH format, e.g. sample_beat_v.csv)")}
+                      ? "Use a file with all 12 leads."
+                      : "Use 128 samples for a single heartbeat.")}
               </p>
             </div>
           </div>
@@ -421,7 +421,7 @@ export function ECGRecognitionPanel({
                 ) : (
                   <>
                     <HeartPulse className="h-4 w-4" />
-                    {modality === '12lead' ? "Analyze 12-Lead ECG" : "Analyze Ambulatory Beat"}
+                    {modality === '12lead' ? "Analyze 12-Lead ECG" : "Check heartbeat"}
                   </>
                 )}
               </Button>
@@ -448,11 +448,11 @@ export function ECGRecognitionPanel({
               <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               <span>ECG Analysis Complete</span>
               {result.savedToDatabase ? (
-                <Badge variant="outline" className="text-[10px] font-mono border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5">
-                  Saved to Patient Record
+                <Badge variant="outline" className="text-xs border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5">
+                  Saved to the patient’s record
                 </Badge>
               ) : (
-                <Badge variant="outline" className="text-[10px] font-mono border-amber-500/30 text-amber-600 dark:text-amber-400 bg-amber-500/5">
+                <Badge variant="outline" className="text-xs border-amber-500/30 text-amber-600 dark:text-amber-400 bg-amber-500/5">
                   {result.saveFailed ? 'Cloud save failed. Retry the upload.' : 'Temporary Session (Not Saved)'}
                 </Badge>
               )}
@@ -492,7 +492,7 @@ export function ECGRecognitionPanel({
             )}>
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <Badge variant="outline" className={cn("font-mono text-xs uppercase px-2.5 py-0.5", RISK_BADGE_COLORS[result.risk_level])}>
+                  <Badge variant="outline" className={cn("text-xs uppercase px-2.5 py-0.5", RISK_BADGE_COLORS[result.risk_level])}>
                     {result.risk_level} Risk Tier
                   </Badge>
                   <span className="text-xs text-muted-foreground font-mono">
@@ -508,7 +508,7 @@ export function ECGRecognitionPanel({
                 <div className="text-2xl font-mono font-bold text-foreground">
                   {result.confidence}%
                 </div>
-                <div className="text-[11px] text-muted-foreground font-mono uppercase">
+                <div className="text-xs text-muted-foreground font-medium">
                   Confidence Score
                 </div>
               </div>
@@ -519,24 +519,24 @@ export function ECGRecognitionPanel({
               <div className="rounded-xl border border-border/80 bg-muted/30 p-4 space-y-1.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                   <Stethoscope className="h-4 w-4 text-primary" />
-                  Clinical Protocol &amp; Interpretation
+                  What the result means
                 </div>
-                <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                <p className="text-sm sm:text-sm text-foreground/90 leading-relaxed">
                   {result.clinical_recommendation}
                 </p>
               </div>
 
               {/* Multi-Class Probability Gauges */}
               <div>
-                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-                  Diagnostic Class Probabilities
+                <h4 className="text-xs font-semibold text-muted-foreground font-mediumr mb-3">
+                  Possible results and their scores
                 </h4>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                   {Object.entries(result.probabilities || {}).map(([clsKey, prob]) => {
                     const pct = Math.round(prob * 100);
                     return (
                       <div key={clsKey} className="rounded-xl border border-border/70 p-3 bg-muted/15 space-y-2">
-                        <div className="flex items-center justify-between text-xs font-mono">
+                        <div className="flex items-center justify-between text-xs">
                           <span className="font-bold text-foreground">{clsKey}</span>
                           <span className={pct >= 50 ? "font-bold text-emerald-500" : "text-muted-foreground"}>
                             {pct}%
@@ -563,8 +563,8 @@ export function ECGRecognitionPanel({
               {/* Waveform Visualization: 12-Lead vs Single Beat */}
               {result.modality === 'holter' && result.beat_points && (
                 <div>
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-                    Holter Ambulatory Waveform Analysis
+                  <h4 className="text-xs font-semibold text-muted-foreground font-mediumr mb-3">
+                    Heartbeat recording
                   </h4>
                   <ECGBeatViewer
                     beatPoints={result.beat_points}
@@ -576,8 +576,8 @@ export function ECGRecognitionPanel({
 
               {result.leads && Object.keys(result.leads).length > 0 && (
                 <div>
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-                    Reconstructed 12-Lead Continuous Waveforms
+                  <h4 className="text-xs font-semibold text-muted-foreground font-mediumr mb-3">
+                    12-lead ECG recording
                   </h4>
                   <ECGLeadViewer
                     leads={result.leads}
